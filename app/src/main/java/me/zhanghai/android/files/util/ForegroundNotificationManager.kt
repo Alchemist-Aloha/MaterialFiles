@@ -17,16 +17,30 @@ class ForegroundNotificationManager(private val service: Service) {
 
     private var foregroundId = 0
 
+    /**
+     * This isn't allowed if the app went to background before the first notification, but that must
+     * not fail the work being done. Calling this again retries.
+     */
+    @SuppressLint("MissingPermission")
+    private fun startForeground(id: Int, notification: Notification) {
+        try {
+            service.startForeground(id, notification)
+        } catch (e: IllegalStateException) {
+            e.printStackTrace()
+            notificationManager.notify(id, notification)
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun notify(id: Int, notification: Notification) {
         synchronized(notifications) {
             if (notifications.isEmpty()) {
-                service.startForeground(id, notification)
+                startForeground(id, notification)
                 notifications[id] = notification
                 foregroundId = id
             } else {
                 if (id == foregroundId) {
-                    service.startForeground(id, notification)
+                    startForeground(id, notification)
                 } else {
                     notificationManager.notify(id, notification)
                 }
@@ -43,11 +57,13 @@ class ForegroundNotificationManager(private val service: Service) {
             if (id == foregroundId) {
                 if (notifications.size == 1) {
                     service.stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    // In case we were never allowed to be in foreground.
+                    notificationManager.cancel(id)
                     notifications -= id
                     foregroundId = 0
                 } else {
                     notifications.entries.find { it.key != id }!!.let {
-                        service.startForeground(it.key, it.value)
+                        startForeground(it.key, it.value)
                         foregroundId = it.key
                     }
                     notificationManager.cancel(id)
