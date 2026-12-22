@@ -193,10 +193,9 @@ internal class LocalLinuxWatchService : AbstractWatchService<LocalLinuxWatchKey>
                                     try {
                                         Syscall.inotify_rm_watch(inotifyFd, wd)
                                     } catch (e: SyscallException) {
-                                        continuation.resumeWithException(
-                                            e.toFileSystemException(key.watchable().toString())
-                                        )
-                                        return@post
+                                        // The watch is already gone if the file was deleted.
+                                        e.toFileSystemException(key.watchable().toString())
+                                            .printStackTrace()
                                     }
                                     key.setInvalid()
                                 }
