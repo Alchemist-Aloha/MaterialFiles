@@ -78,6 +78,8 @@ internal object FtpCopyMove {
                         try {
                             targetOutputStream.close()
                         } catch (e: IOException) {
+                            // The server may only report a failure at the end.
+                            successful = false
                             throw e.toFileSystemExceptionForFtp(target.toString())
                         } finally {
                             if (!successful) {

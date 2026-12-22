@@ -83,7 +83,12 @@ internal object WebDavCopyMove {
                         try {
                             targetOutputStream.close()
                         } catch (e: DavException) {
+                            // The server may only report a failure at the end.
+                            successful = false
                             throw e.toFileSystemException(target.toString())
+                        } catch (e: IOException) {
+                            successful = false
+                            throw e
                         } finally {
                             if (!successful) {
                                 try {
