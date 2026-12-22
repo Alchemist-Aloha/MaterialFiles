@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.annotation.MainThread
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
@@ -18,6 +20,7 @@ import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.removeFirst
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.compat.removeFirstCompat
@@ -97,9 +100,34 @@ class FileJobService : Service() {
 
         private val pendingJobs = mutableListOf<FileJob>()
 
+        private val jobProgressMap = ConcurrentHashMap<Int, MutableLiveData<FileJobProgress>>()
+
         val runningJobCount: Int
             @MainThread
             get() = instance?.jobCount ?: 0
+
+        fun observeJobProgress(id: Int): LiveData<FileJobProgress> =
+            jobProgressMap[id] ?: MutableLiveData(FileJobProgress(isFinished = true))
+
+        internal fun updateJobProgress(
+            id: Int,
+            transferredSize: Long,
+            totalSize: Long,
+            bytesPerSecond: Long
+        ) {
+            jobProgressMap[id]?.postValue(
+                FileJobProgress(
+                    transferredSize = transferredSize,
+                    totalSize = totalSize,
+                    bytesPerSecond = bytesPerSecond,
+                    isFinished = false
+                )
+            )
+        }
+
+        internal fun finishJobProgress(id: Int) {
+            jobProgressMap.remove(id)?.postValue(FileJobProgress(isFinished = true))
+        }
 
         @MainThread
         private fun startJob(job: FileJob, context: Context) {
@@ -139,8 +167,11 @@ class FileJobService : Service() {
             startJob(MoveFileJob(sources, targetDirectory), context)
         }
 
-        fun installApk(file: Path, context: Context) {
-            startJob(InstallApkJob(file), context)
+        fun installApk(file: Path, context: Context): Int {
+            val job = InstallApkJob(file)
+            jobProgressMap[job.id] = MutableLiveData(FileJobProgress())
+            startJob(job, context)
+            return job.id
         }
 
         fun open(file: Path, mimeType: MimeType, withChooser: Boolean, context: Context) {
@@ -197,7 +228,9 @@ class FileJobService : Service() {
 
         @MainThread
         fun cancelJob(id: Int) {
-            pendingJobs.removeFirst { it.id == id }
+            if (pendingJobs.removeFirst { it.id == id } != null) {
+                finishJobProgress(id)
+            }
             instance?.cancelJob(id)
         }
     }

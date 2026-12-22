@@ -1245,7 +1245,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (uri != null) {
             startActivitySafe(uri.createInstallPackageIntent())
         } else {
-            FileJobService.installApk(path, requireContext())
+            val jobId = FileJobService.installApk(path, requireContext())
+            InstallApkProgressDialogFragment.show(jobId, path, this)
         }
     }
 

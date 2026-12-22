@@ -423,7 +423,11 @@ private fun FileJob.postTransferCountNotification(
     postNotification(title, text, null, null, max, progress, indeterminate, true)
 }
 
-private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
+private class TransferInfo(
+    scanInfo: ScanInfo,
+    val target: Path?,
+    private val onProgressChanged: ((transferredSize: Long, totalSize: Long) -> Unit)? = null
+) {
     var fileCount: Int = scanInfo.fileCount
         private set
     var transferredFileCount = 0
@@ -448,6 +452,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
         } catch (e: IOException) {
             e.printStackTrace()
         }
+        onProgressChanged?.invoke(transferredSize, size)
     }
 
     fun skipFile(path: Path) {
@@ -459,6 +464,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
         } catch (e: IOException) {
             e.printStackTrace()
         }
+        onProgressChanged?.invoke(transferredSize, size)
     }
 
     fun skipFileIgnoringSize() {
@@ -467,6 +473,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 
     fun addToTransferredSize(size: Long) {
         transferredSize += size
+        onProgressChanged?.invoke(transferredSize, this.size)
     }
 
     fun shouldPostNotification(): Boolean {
@@ -1529,11 +1536,22 @@ private fun FileJob.open(
             throwIfInterrupted()
         }
     }
+    val startTimeNanos = System.nanoTime()
+    val reportProgress: (Long, Long) -> Unit = { transferred, total ->
+        val elapsedNanos = System.nanoTime() - startTimeNanos
+        val bytesPerSecond = if (elapsedNanos >= 250_000_000L && transferred > 0L) {
+            (transferred * 1_000_000_000.0 / elapsedNanos).toLong()
+        } else {
+            0L
+        }
+        FileJobService.updateJobProgress(id, transferred, total, bytesPerSecond)
+    }
+    reportProgress(0L, scanInfo.size)
     val cacheDirectory = Paths.get(cacheDirectory.path, "open_cache")
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
-    val transferInfo = TransferInfo(scanInfo, cacheDirectory)
+    val transferInfo = TransferInfo(scanInfo, cacheDirectory, reportProgress)
     val actionAllInfo = ActionAllInfo(replace = true)
     val copied = copy(
         file, targetFile, isExtract, transferInfo, actionAllInfo, followLinks = !isExtract
@@ -1541,6 +1559,7 @@ private fun FileJob.open(
     if (!copied) {
         return
     }
+    reportProgress(scanInfo.size, scanInfo.size)
     BackgroundActivityStarter.startActivity(
         intentCreator(targetFile), getString(notificationTitleFormatRes, targetFileName),
         getString(notificationTextRes), service

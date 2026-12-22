@@ -233,6 +233,11 @@
     <string name="file_open_as_type_video">Video</string>
     <string name="file_open_as_type_directory">Folder</string>
     <string name="file_open_as_type_any">Other</string>
+    <string name="file_install_apk_downloading_title_format">Downloading “%1$s”</string>
+    <string name="file_install_apk_extracting_title_format">Extracting “%1$s”</string>
+    <string name="file_install_apk_progress_speed_format">%1$s / %2$s • %3$s/s</string>
+    <string name="file_install_apk_progress_percentage_format">%1$d%%</string>
+    <string name="file_install_apk_preparing">Preparing…</string>
     <string name="file_install_apk_from_background_title_format">“%1$s” is ready to be installed</string>
     <string name="file_install_apk_from_background_text">Tap to install</string>
     <string name="file_open_from_background_title_format">“%1$s” is ready to be opened</string>

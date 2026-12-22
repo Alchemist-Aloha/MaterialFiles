@@ -28,6 +28,7 @@ abstract class FileJob {
             e.printStackTrace()
             service.showToast(e.toString())
         } finally {
+            FileJobService.finishJobProgress(id)
             service.notificationManager.cancel(id)
         }
     }
