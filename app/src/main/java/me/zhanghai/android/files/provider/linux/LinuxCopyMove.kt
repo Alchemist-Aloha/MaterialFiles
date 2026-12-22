@@ -170,9 +170,10 @@ internal object LinuxCopyMove {
                         e2.addSuppressed(e.toFileSystemException(target.toString()))
                         throw e2.toFileSystemException(target.toString())
                     }
+                } else {
+                    e.maybeThrowInvalidFileNameException(target.toString())
+                    throw e.toFileSystemException(target.toString())
                 }
-                e.maybeThrowInvalidFileNameException(target.toString())
-                throw e.toFileSystemException(target.toString())
             }
             copyOptions.progressListener?.invoke(sourceStat.st_size)
         } else {

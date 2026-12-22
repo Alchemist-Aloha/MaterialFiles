@@ -134,9 +134,10 @@ internal object SmbCopyMove {
                         e2.addSuppressed(exception)
                         throw e2.toFileSystemException(target.toString())
                     }
+                } else {
+                    e.maybeThrowInvalidFileNameException(target.toString())
+                    throw exception
                 }
-                e.maybeThrowInvalidFileNameException(target.toString())
-                throw e.toFileSystemException(target.toString())
             }
             copyOptions.progressListener?.invoke(sourceInformation.endOfFile)
         } else {
