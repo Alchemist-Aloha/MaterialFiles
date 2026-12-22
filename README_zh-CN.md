@@ -8,6 +8,23 @@
 
 [在 Transifex 上帮助翻译](https://www.transifex.com/zhanghai/MaterialFiles/)（[搜索 Android 和 GNOME 的翻译](https://translations.zhanghai.me/)、[微软语言资源](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources)、[MIME 类型翻译](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po)）
 
+## 此分支的更改
+
+这是 [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialFiles) 的一个分支。上方的徽章和下载链接指向原版应用，其中不包含以下更改：
+
+- SFTP 和 SMB 速度：传输时同时发送多个请求，文件夹加载更快并且边加载边显示，搜索时同时读取多个文件夹。
+- 流式播放：在其他应用中播放远程文件更流畅，减少不必要的读取，并且可以从连接中断中恢复。
+- FTP 和 WebDAV 可靠性：加入 FTP 超时、检测不完整的 FTP 传输，并修复 WebDAV 上传可能卡住的问题。
+- 压缩文件和排序：更快地提取包含大量文件的压缩文件，更快地排序大型文件夹。
+- 远程缩略图：保存在磁盘上，无需重复下载。
+- 安装 APK：安装远程服务器上或压缩文件中的 APK 时显示下载进度。
+- 文件图标：使用 [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) 的文件和文件夹图标，根据文件名、扩展名或文件夹名选择。
+- 无跟踪：移除了 Firebase Analytics 和 Crashlytics。
+- 更少的依赖：需要 Android 8.0+（原为 6.0+），因此可以用系统功能替代多个依赖库，其余的大多已更新。
+- 更小的 APK：可以选择为每种 CPU 类型单独构建发行版 APK：`./gradlew assembleRelease -PenableAbiSplits=true`。
+
+部分性能改进改编自其他分支：[pgaskin](https://github.com/pgaskin/MaterialFiles)、[jtn0123](https://github.com/jtn0123/MaterialFiles)、[Axiz23](https://github.com/Axiz23/MaterialFiles)、[hibobmaster](https://github.com/hibobmaster/MaterialFiles)、[AoThen](https://github.com/AoThen/MaterialFiles)、[KLGIT886](https://github.com/KLGIT886/MaterialFiles)、[xxparthparekhxx](https://github.com/xxparthparekhxx/MaterialFiles)、[OpenManager](https://github.com/uamo11/OpenManager) 和 [FM-Plus-Ultra](https://github.com/vincent71711/FM-Plus-Ultra)。
+
 ## 预览
 
 <p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />

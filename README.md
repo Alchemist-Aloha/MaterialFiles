@@ -10,6 +10,23 @@ An open source Material Design file manager, for Android 8.0+.
 
 [Help translation on Transifex](https://www.transifex.com/zhanghai/MaterialFiles/) ([Search Android & GNOME translations](https://translations.zhanghai.me/), [Microsoft language resources](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources), [MIME type translations](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po))
 
+## Changes in this fork
+
+This is a fork of [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialFiles). The badges and download links above are for the original app, which doesn't include these changes:
+
+- SFTP and SMB speed: Transfers send several requests at once, folders load faster and show files as they arrive, and searches read several folders at a time.
+- Streaming: Playing remote files in other apps is smoother, reads less unneeded data and recovers from dropped connections.
+- FTP and WebDAV reliability: Added FTP timeouts, detection of incomplete FTP transfers, and a fix for WebDAV uploads that could hang.
+- Archives and sorting: Faster extraction of archives with many files, and faster sorting of large folders.
+- Remote thumbnails: Kept on disk, so they don't have to be downloaded again.
+- Installing APKs: Shows download progress for APKs on remote servers or inside archives.
+- File icons: File and folder icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), chosen by file name, extension or folder name.
+- No tracking: Removed Firebase Analytics and Crashlytics.
+- Fewer dependencies: Requires Android 8.0+ (originally 6.0+), which allowed replacing several libraries with platform features. Most of the remaining ones are updated.
+- Smaller APKs: Optional separate release APKs for each CPU type, with `./gradlew assembleRelease -PenableAbiSplits=true`.
+
+Some of the performance work is adapted from other forks: [pgaskin](https://github.com/pgaskin/MaterialFiles), [jtn0123](https://github.com/jtn0123/MaterialFiles), [Axiz23](https://github.com/Axiz23/MaterialFiles), [hibobmaster](https://github.com/hibobmaster/MaterialFiles), [AoThen](https://github.com/AoThen/MaterialFiles), [KLGIT886](https://github.com/KLGIT886/MaterialFiles), [xxparthparekhxx](https://github.com/xxparthparekhxx/MaterialFiles), [OpenManager](https://github.com/uamo11/OpenManager) and [FM-Plus-Ultra](https://github.com/vincent71711/FM-Plus-Ultra).
+
 ## Preview
 
 <p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />
