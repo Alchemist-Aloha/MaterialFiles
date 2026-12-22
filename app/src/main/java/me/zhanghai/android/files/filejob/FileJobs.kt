@@ -1096,6 +1096,17 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
         }
     }
 
+    private fun isDirectoryEmpty(directory: Path): Boolean =
+        try {
+            directory.newDirectoryStream().use { !it.iterator().hasNext() }
+        } catch (e: IOException) {
+            e.printStackTrace()
+            false
+        } catch (e: DirectoryIteratorException) {
+            e.printStackTrace()
+            false
+        }
+
     @Throws(IOException::class)
     private fun moveRecursively(
         source: Path,
@@ -1154,6 +1165,10 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             ): FileVisitResult? {
                 if (exception != null) {
                     throw exception
+                }
+                // Some providers delete recursively, which must not include files that were skipped.
+                if (!isDirectoryEmpty(directory)) {
+                    return FileVisitResult.CONTINUE
                 }
                 delete(directory, null, actionAllInfo)
                 throwIfInterrupted()
