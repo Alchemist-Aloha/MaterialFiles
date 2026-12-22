@@ -146,7 +146,12 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
         override fun write(b: ByteArray, off: Int, len: Int) {
             val buffer = ByteBuffer.wrap(b, off, len)
             while (buffer.hasRemaining()) {
+                val position = buffer.position()
                 Archive.writeData(archive, buffer)
+                if (buffer.position() == position) {
+                    // The file has grown and nothing more fits into its entry.
+                    break
+                }
             }
         }
     }
