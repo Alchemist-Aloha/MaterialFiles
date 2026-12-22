@@ -10,6 +10,7 @@ import com.hierynomus.sshj.transport.cipher.GcmCipher
 import com.hierynomus.sshj.transport.cipher.GcmCiphers
 import net.schmizz.keepalive.KeepAliveProvider
 import net.schmizz.sshj.DefaultConfig
+import net.schmizz.sshj.SecurityProfile
 import net.schmizz.sshj.common.Factory
 import net.schmizz.sshj.common.SSHRuntimeException
 import net.schmizz.sshj.common.SecurityUtils
@@ -27,8 +28,10 @@ import javax.crypto.spec.SecretKeySpec
  * transport uses hardware acceleration instead of pure-Java BouncyCastle.
  *
  * BouncyCastle remains registered for KEX, host keys, and key file parsing.
+ *
+ * Legacy algorithms remain enabled because many NAS devices and routers support nothing better.
  */
-class SftpSshConfig : DefaultConfig() {
+class SftpSshConfig : DefaultConfig(SecurityProfile.LEGACY) {
     init {
         // Unlike the default heartbeat, this detects when the server is gone.
         keepAliveProvider = KeepAliveProvider.KEEP_ALIVE
@@ -243,7 +246,7 @@ class SftpSshConfig : DefaultConfig() {
                 )
             ).filter(::testCipherFactory)
             val preferredNames = preferred.mapTo(mutableSetOf()) { it.name }
-            val fallback = DefaultConfig().cipherFactories.filter { it.name !in preferredNames }
+            val fallback = DefaultConfig(SecurityProfile.LEGACY).cipherFactories.filter { it.name !in preferredNames }
             preferred + fallback
         }
 
@@ -257,7 +260,7 @@ class SftpSshConfig : DefaultConfig() {
                 NativeMacFactory("hmac-sha1", "HmacSHA1", 20, 20, false)
             ).filter(::testMacFactory)
             val preferredNames = preferred.mapTo(mutableSetOf()) { it.name }
-            val fallback = DefaultConfig().macFactories.filter { it.name !in preferredNames }
+            val fallback = DefaultConfig(SecurityProfile.LEGACY).macFactories.filter { it.name !in preferredNames }
             preferred + fallback
         }
 
