@@ -18,8 +18,6 @@ import coil.fetch.DrawableResult
 import coil.fetch.FetchResult
 import coil.fetch.Fetcher
 import coil.request.Options
-import coil.request.videoFrameOption
-import coil.request.videoFramePercent
 import me.zhanghai.android.files.compat.getFrameAtTimeCompat
 import me.zhanghai.android.files.compat.getScaledFrameAtTimeCompat
 import me.zhanghai.android.files.compat.use
@@ -62,12 +60,10 @@ class VideoFrameFetcher(
                     ?.toLongOrNull() ?: 0L
             // 1/3 is the first percentage tried by totem-video-thumbnailer.
             // @see https://gitlab.gnome.org/GNOME/totem/-/blob/master/src/totem-video-thumbnailer.c#L543
-            val framePercent = options.parameters.videoFramePercent() ?: (1.0 / 3.0)
             val frameMicros = TimeUnit.MICROSECONDS.convert(
-                (framePercent * durationMillis).roundToLong(), TimeUnit.MILLISECONDS
+                (durationMillis / 3.0).roundToLong(), TimeUnit.MILLISECONDS
             )
-            val frameOption = options.parameters.videoFrameOption()
-                ?: MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+            val frameOption = MediaMetadataRetriever.OPTION_CLOSEST_SYNC
             val bitmapParams = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 MediaMetadataRetriever.BitmapParams().apply { preferredConfig = options.config }
             } else {

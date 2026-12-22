@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.provider.common
 
 import android.system.OsConstants
-import java8.nio.file.attribute.FileAttribute
-import java8.nio.file.attribute.PosixFilePermission
+import java.nio.file.attribute.FileAttribute
+import java.nio.file.attribute.PosixFilePermission
 import me.zhanghai.android.files.util.enumSetOf
 import me.zhanghai.android.files.util.hasBits
 

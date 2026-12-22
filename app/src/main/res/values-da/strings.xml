@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Fandt ingen applikation til at håndtere denne handling</string>
     <string name="open_settings">Åbn indstillinger</string>
-    <string name="shortcut_created">Genvej oprettet</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>

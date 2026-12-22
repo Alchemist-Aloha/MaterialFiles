@@ -23,7 +23,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.obtainStyledAttributesCompat
 import me.zhanghai.android.files.compat.setTextAppearanceCompat
 import me.zhanghai.android.files.compat.use
@@ -173,7 +172,7 @@ class NavigationListAdapter(
                     )
                     binding.itemLayout.background =
                         viewAttributes.itemBackground?.constantState?.newDrawable()
-                    binding.itemLayout.foregroundCompat =
+                    binding.itemLayout.foreground =
                         viewAttributes.itemForeground?.constantState?.newDrawable()
                     binding.iconImage.updateLayoutParams {
                         width = viewAttributes.itemIconSize

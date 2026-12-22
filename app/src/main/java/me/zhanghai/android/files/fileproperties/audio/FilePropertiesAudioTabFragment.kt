@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties.audio
 
-import java8.nio.file.Path
+import java.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R

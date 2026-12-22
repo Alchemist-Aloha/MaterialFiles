@@ -36,13 +36,6 @@
     </notice>
 
     <notice>
-        <name>Stetho</name>
-        <url>https://github.com/facebook/stetho</url>
-        <copyright>Copyright 2015 Facebook Inc.</copyright>
-        <license>BSD 3-Clause License</license>
-    </notice>
-
-    <notice>
         <name>dav4jvm</name>
         <url>https://github.com/bitfireAT/dav4jvm</url>
         <copyright>Copyright 2015 dav4jvm contributors</copyright>
@@ -64,30 +57,9 @@
     </notice>
 
     <notice>
-        <name>Material Shadow 9-Patch</name>
-        <url>https://github.com/h6ah4i/android-materialshadowninepatch</url>
-        <copyright>Copyright 2015 Haruki Hasegawa</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>Advanced RecyclerView</name>
-        <url>https://github.com/h6ah4i/android-advancedrecyclerview</url>
-        <copyright>Copyright 2015 Haruki Hasegawa</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
         <name>SMBJ</name>
         <url>https://github.com/hierynomus/smbj</url>
         <copyright>Copyright 2016 SMBJ Contributors</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>ThreeTenABP</name>
-        <url>https://github.com/JakeWharton/ThreeTenABP</url>
-        <copyright>Copyright 2015 Jake Wharton</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
 
@@ -109,13 +81,6 @@
         <name>Apache Commons Net</name>
         <url>https://commons.apache.org/proper/commons-net/</url>
         <copyright>Copyright 2003 The Apache Software Foundation</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>Insetter</name>
-        <url>https://github.com/chrisbanes/insetter</url>
-        <copyright>Copyright 2019 Google LLC</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
 
@@ -157,13 +122,6 @@
     <notice>
         <name>AndroidFastScroll</name>
         <url>https://github.com/zhanghai/AndroidFastScroll</url>
-        <copyright>Copyright 2019 Google LLC</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>AndroidForegroundCompat</name>
-        <url>https://github.com/google/AndroidForegroundCompat</url>
         <copyright>Copyright 2019 Google LLC</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
@@ -215,27 +173,6 @@
         <url>https://github.com/zhanghai/libselinux-android</url>
         <copyright>Copyright 2019 Hai Zhang</copyright>
         <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>AndroidRetroFile</name>
-        <url>https://github.com/zhanghai/AndroidRetroFile</url>
-        <copyright>Copyright 2018 Hai Zhang</copyright>
-        <license>GNU General Public License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>SystemUiHelper</name>
-        <url>https://github.com/zhanghai/SystemUiHelper</url>
-        <copyright>Copyright 2015 Hai Zhang</copyright>
-        <license>Apache Software License 2.0</license>
-    </notice>
-
-    <notice>
-        <name>android-retrostreams</name>
-        <url>https://github.com/retrostreams/android-retrostreams</url>
-        <copyright>Copyright 1994 Oracle and/or its affiliates</copyright>
-        <license>GNU General Public License 2.0</license>
     </notice>
 
     <notice>

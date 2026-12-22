@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.FileSystem
+import java.nio.file.FileSystem
 
 interface ByteStringListPathCreator {
     fun getPath(first: ByteString, vararg more: ByteString): ByteStringListPath<*>

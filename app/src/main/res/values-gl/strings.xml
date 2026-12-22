@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Non se atopou ningunha aplicación para xestionar esta acción</string>
     <string name="open_settings">Abrir configuración</string>
-    <string name="shortcut_created">Atallo creado</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>

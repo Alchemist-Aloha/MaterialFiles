@@ -5,9 +5,9 @@
 
 package me.zhanghai.android.files.provider.content.resolver
 
-import java8.nio.file.AccessDeniedException
-import java8.nio.file.FileSystemException
-import java8.nio.file.NoSuchFileException
+import java.nio.file.AccessDeniedException
+import java.nio.file.FileSystemException
+import java.nio.file.NoSuchFileException
 import java.io.FileNotFoundException
 
 class ResolverException : Exception {

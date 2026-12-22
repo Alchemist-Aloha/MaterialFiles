@@ -44,6 +44,11 @@ abstract class SimpleAdapter<T, VH : RecyclerView.ViewHolder> : RecyclerView.Ada
         notifyItemChanged(position)
     }
 
+    fun move(fromPosition: Int, toPosition: Int) {
+        _list.add(toPosition, _list.removeAt(fromPosition))
+        notifyItemMoved(fromPosition, toPosition)
+    }
+
     fun remove(position: Int): T {
         val item = _list.removeAt(position)
         notifyItemRemoved(position)

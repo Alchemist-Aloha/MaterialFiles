@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import android.system.OsConstants
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.BasicFileAttributes
 
 // https://www.gnu.org/software/libc/manual/html_node/Testing-File-Type.html
 enum class PosixFileType(val mode: Int) {

@@ -52,7 +52,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Нет приложений для обработки данного действия</string>
     <string name="open_settings">Открыть настройки</string>
-    <string name="shortcut_created">Ярлык создан</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d байт</item>

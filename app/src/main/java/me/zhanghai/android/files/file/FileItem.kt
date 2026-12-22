@@ -7,9 +7,9 @@ package me.zhanghai.android.files.file
 
 import android.os.Parcelable
 import androidx.annotation.WorkerThread
-import java8.nio.file.LinkOption
-import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.filelist.getCollationKeyForFileName

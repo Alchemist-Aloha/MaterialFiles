@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.provider.common
 
 import android.os.Parcelable
-import java8.nio.file.attribute.PosixFileAttributes
-import java8.nio.file.attribute.PosixFilePermission
+import java.nio.file.attribute.PosixFileAttributes
+import java.nio.file.attribute.PosixFilePermission
 
 interface PosixFileAttributes : PosixFileAttributes {
     fun type(): PosixFileType

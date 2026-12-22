@@ -29,7 +29,6 @@ import com.leinardi.android.speeddial.FabWithLabelView
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import com.leinardi.android.speeddial.SpeedDialView
 import kotlinx.parcelize.Parcelize
-import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.setTextAppearanceCompat
 import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.asColor
@@ -189,7 +188,7 @@ class ThemedSpeedDialView : SpeedDialView {
                 labelBackground.apply {
                     useCompatPadding = false
                     setContentPadding(0, 0, 0, 0)
-                    foregroundCompat = null
+                    foreground = null
                     (getChildAt(0) as TextView).apply {
                         setTextAppearanceCompat(
                             context.getResourceIdByAttr(

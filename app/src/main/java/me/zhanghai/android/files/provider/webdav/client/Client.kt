@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.webdav.client
 
-import java8.nio.file.Path as Java8Path
+import java.nio.file.Path as JavaPath
 import okhttp3.Response as OkHttpResponse
 import at.bitfire.dav4jvm.DavCollection
 import at.bitfire.dav4jvm.DavResource
@@ -32,7 +32,7 @@ import java.time.Instant
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.app.okHttpClient
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedOutputStream
@@ -90,7 +90,7 @@ object Client {
         } catch (e: IOException) {
             throw e.toDavException()
         }
-        LocalWatchService.onEntryCreated(path as Java8Path)
+        LocalWatchService.onEntryCreated(path as JavaPath)
     }
 
     @Throws(DavException::class)
@@ -100,7 +100,7 @@ object Client {
         } catch (e: IOException) {
             throw e.toDavException()
         }
-        LocalWatchService.onEntryCreated(path as Java8Path)
+        LocalWatchService.onEntryCreated(path as JavaPath)
     }
 
     @Throws(DavException::class)
@@ -111,7 +111,7 @@ object Client {
             throw e.toDavException()
         }
         collectionMemberCache -= path
-        LocalWatchService.onEntryDeleted(path as Java8Path)
+        LocalWatchService.onEntryDeleted(path as JavaPath)
     }
 
     @Throws(DavException::class)
@@ -126,8 +126,8 @@ object Client {
         }
         collectionMemberCache -= source
         collectionMemberCache -= target
-        LocalWatchService.onEntryDeleted(source as Java8Path)
-        LocalWatchService.onEntryCreated(target as Java8Path)
+        LocalWatchService.onEntryDeleted(source as JavaPath)
+        LocalWatchService.onEntryCreated(target as JavaPath)
     }
 
     @Throws(DavException::class)
@@ -208,7 +208,7 @@ object Client {
             val resource = DavResource(client, path.url)
             val patchSupport = resource.getPatchSupport()
             return NotifyEntryModifiedSeekableByteChannel(
-                FileByteChannel(resource, patchSupport, isAppend), path as Java8Path
+                FileByteChannel(resource, patchSupport, isAppend), path as JavaPath
             )
         } catch (e: IOException) {
             throw e.toDavException()
@@ -229,14 +229,14 @@ object Client {
         } catch (e: IOException) {
             throw e.toDavException()
         }
-        LocalWatchService.onEntryModified(path as Java8Path)
+        LocalWatchService.onEntryModified(path as JavaPath)
     }
 
     @Throws(DavException::class)
     fun put(path: Path): OutputStream =
         try {
             NotifyEntryModifiedOutputStream(
-                DavResource(getClient(path.authority), path.url).putCompat(), path as Java8Path
+                DavResource(getClient(path.authority), path.url).putCompat(), path as JavaPath
             )
         } catch (e: IOException) {
             throw e.toDavException()

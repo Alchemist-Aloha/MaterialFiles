@@ -8,8 +8,8 @@ package me.zhanghai.android.files.util
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.storage.createOrLog

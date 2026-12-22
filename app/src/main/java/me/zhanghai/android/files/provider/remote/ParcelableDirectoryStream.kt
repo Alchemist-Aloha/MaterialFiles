@@ -8,9 +8,9 @@ package me.zhanghai.android.files.provider.remote
 import android.os.Parcel
 import android.os.Parcelable
 import java.io.IOException
-import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.DirectoryStream
-import java8.nio.file.Path
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryStream
+import java.nio.file.Path
 import me.zhanghai.android.files.provider.common.PathListDirectoryStream
 import me.zhanghai.android.files.util.ParcelSlicedList
 import me.zhanghai.android.files.util.readParcelable

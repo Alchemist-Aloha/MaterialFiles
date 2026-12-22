@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.filelist
 
 import android.net.Uri
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.storage.createOrLog
 import me.zhanghai.android.files.util.asPathNameOrNull

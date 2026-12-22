@@ -5,11 +5,11 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.ClosedWatchServiceException
-import java8.nio.file.WatchEvent
-import java8.nio.file.WatchKey
-import java8.nio.file.WatchService
-import java8.nio.file.Watchable
+import java.nio.file.ClosedWatchServiceException
+import java.nio.file.WatchEvent
+import java.nio.file.WatchKey
+import java.nio.file.WatchService
+import java.nio.file.Watchable
 import java.io.IOException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit

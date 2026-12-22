@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.common
 
 import android.os.Parcel
 import java.time.Instant
-import java8.nio.file.attribute.FileTime
+import java.nio.file.attribute.FileTime
 import kotlinx.parcelize.Parceler
 import me.zhanghai.android.files.compat.readSerializableCompat
 

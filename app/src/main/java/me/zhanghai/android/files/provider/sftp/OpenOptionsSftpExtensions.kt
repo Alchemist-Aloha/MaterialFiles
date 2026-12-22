@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.sftp
 
-import java8.nio.file.StandardOpenOption
+import java.nio.file.StandardOpenOption
 import me.zhanghai.android.files.provider.common.OpenOptions
 import me.zhanghai.android.files.util.enumSetOf
 import net.schmizz.sshj.sftp.OpenMode

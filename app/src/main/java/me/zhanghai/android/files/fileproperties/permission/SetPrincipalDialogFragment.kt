@@ -14,7 +14,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java8.nio.file.Path
+import java.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.databinding.SetPrincipalDialogBinding
 import me.zhanghai.android.files.file.FileItem

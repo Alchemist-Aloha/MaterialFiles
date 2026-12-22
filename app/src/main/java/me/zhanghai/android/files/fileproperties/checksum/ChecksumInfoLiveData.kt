@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.fileproperties.checksum
 
 import android.os.AsyncTask
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.fileproperties.PathObserverLiveData
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.util.Failure

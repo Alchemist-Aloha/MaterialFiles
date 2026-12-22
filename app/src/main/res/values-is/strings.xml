@@ -52,7 +52,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Ekkert forrit fannst sem getur meðhöndlað þessa aðgerð</string>
     <string name="open_settings">Opna stillingar</string>
-    <string name="shortcut_created">Útbjó flýtileið</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d bæti</item>

@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.settings
 
+import android.text.method.DigitsKeyListener
 import android.content.Context
 import android.content.res.TypedArray
 import android.os.Parcelable
@@ -14,7 +15,6 @@ import androidx.annotation.StyleRes
 import androidx.preference.EditTextPreference.OnBindEditTextListener
 import com.takisoft.preferencex.EditTextPreference
 import kotlinx.parcelize.Parcelize
-import me.zhanghai.android.files.compat.DigitsKeyListenerCompat
 import me.zhanghai.android.files.util.ParcelableState
 
 class NonNegativeIntegerPreference : EditTextPreference {
@@ -52,7 +52,7 @@ class NonNegativeIntegerPreference : EditTextPreference {
 
     init {
         onBindEditTextListener = OnBindEditTextListener {
-            it.keyListener = DigitsKeyListenerCompat.getInstance(null, false, false)
+            it.keyListener = DigitsKeyListener.getInstance(null, false, false)
         }
     }
 

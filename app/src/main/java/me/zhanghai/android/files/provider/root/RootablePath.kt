@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.root
 
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 import java.io.IOException

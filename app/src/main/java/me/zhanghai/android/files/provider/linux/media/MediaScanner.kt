@@ -12,7 +12,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
-import java8.nio.channels.FileChannel
+import java.nio.channels.FileChannel
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.hiddenapi.RestrictedHiddenApi

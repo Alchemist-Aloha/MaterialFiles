@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.Path
-import java8.nio.file.StandardWatchEventKinds
-import java8.nio.file.WatchEvent
-import java8.nio.file.WatchKey
+import java.nio.file.Path
+import java.nio.file.StandardWatchEventKinds
+import java.nio.file.WatchEvent
+import java.nio.file.WatchKey
 
 abstract class AbstractWatchKey<K : AbstractWatchKey<K, P>, P : Path>(
     private val watchService: AbstractWatchService<K>,

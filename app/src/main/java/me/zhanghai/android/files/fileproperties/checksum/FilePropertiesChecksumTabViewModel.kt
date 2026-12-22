@@ -7,7 +7,7 @@ package me.zhanghai.android.files.fileproperties.checksum
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.util.Stateful
 
 class FilePropertiesChecksumTabViewModel(path: Path) : ViewModel() {

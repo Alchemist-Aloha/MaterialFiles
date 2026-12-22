@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.content
 
-import java8.nio.file.StandardOpenOption
+import java.nio.file.StandardOpenOption
 import me.zhanghai.android.files.provider.common.OpenOptions
 
 internal fun OpenOptions.toContentMode(): String =

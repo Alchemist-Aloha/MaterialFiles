@@ -7,7 +7,7 @@ package me.zhanghai.android.files.fileproperties.permission
 
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filejob.FileJobService

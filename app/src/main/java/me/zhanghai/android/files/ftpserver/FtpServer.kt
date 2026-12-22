@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.ftpserver
 
-import java8.nio.file.Path
+import java.nio.file.Path
 import org.apache.ftpserver.ConnectionConfigFactory
 import org.apache.ftpserver.FtpServer
 import org.apache.ftpserver.FtpServerFactory

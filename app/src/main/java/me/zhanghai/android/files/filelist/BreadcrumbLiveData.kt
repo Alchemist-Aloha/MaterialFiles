@@ -8,7 +8,7 @@ package me.zhanghai.android.files.filelist
 import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.util.valueCompat
 

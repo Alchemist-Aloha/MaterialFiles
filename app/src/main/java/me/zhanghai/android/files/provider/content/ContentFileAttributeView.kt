@@ -7,8 +7,8 @@ package me.zhanghai.android.files.provider.content
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.attribute.BasicFileAttributeView
-import java8.nio.file.attribute.FileTime
+import java.nio.file.attribute.BasicFileAttributeView
+import java.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.content.resolver.Resolver
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.util.readParcelable

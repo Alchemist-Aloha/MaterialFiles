@@ -49,8 +49,8 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.leinardi.android.speeddial.SpeedDialView
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import kotlin.math.roundToInt
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
@@ -1241,12 +1241,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun installApk(file: FileItem) {
         val path = file.path
-        val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        val uri =
             if (!path.isArchivePath && !path.isRemotePath) path.fileProviderUri else null
-        } else {
-            // PackageInstaller only supports file URI before N.
-            if (path.isLinuxPath) Uri.fromFile(path.toFile()) else null
-        }
         if (uri != null) {
             startActivitySafe(uri.createInstallPackageIntent())
         } else {
@@ -1421,9 +1417,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             )
             .build()
         ShortcutManagerCompat.requestPinShortcut(context, shortcutInfo, null)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            showToast(R.string.shortcut_created)
-        }
     }
 
     override fun showPropertiesDialog(file: FileItem) {

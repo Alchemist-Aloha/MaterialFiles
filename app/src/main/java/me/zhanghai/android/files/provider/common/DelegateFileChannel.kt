@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.channels.FileChannel
+import java.nio.channels.FileChannel
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.MappedByteBuffer

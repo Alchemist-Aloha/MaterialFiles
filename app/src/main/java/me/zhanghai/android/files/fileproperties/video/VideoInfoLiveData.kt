@@ -9,7 +9,7 @@ import android.media.MediaMetadataRetriever
 import android.os.AsyncTask
 import android.util.Size
 import java.time.Duration
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.compat.use
 import me.zhanghai.android.files.fileproperties.PathObserverLiveData
 import me.zhanghai.android.files.fileproperties.date

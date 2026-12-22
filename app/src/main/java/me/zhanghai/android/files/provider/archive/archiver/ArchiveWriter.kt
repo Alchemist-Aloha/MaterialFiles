@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.archive.archiver
 
-import java8.nio.channels.SeekableByteChannel
-import java8.nio.file.LinkOption
-import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileAttributes
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileType

@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.fileproperties
 
 import android.os.AsyncTask
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.util.Failure

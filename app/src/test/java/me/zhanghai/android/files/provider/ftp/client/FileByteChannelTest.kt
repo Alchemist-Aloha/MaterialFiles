@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.ftp.client
 
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.ftp.FtpFileSystemProvider
 import org.apache.ftpserver.FtpServer
 import org.apache.ftpserver.FtpServerFactory

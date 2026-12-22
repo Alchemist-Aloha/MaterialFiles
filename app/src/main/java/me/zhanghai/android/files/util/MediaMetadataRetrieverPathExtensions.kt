@@ -9,8 +9,8 @@ import android.media.MediaDataSource
 import android.media.MediaMetadataRetriever
 import java.io.IOException
 import java.nio.ByteBuffer
-import java8.nio.channels.SeekableByteChannel
-import java8.nio.file.Path
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.Path
 import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver

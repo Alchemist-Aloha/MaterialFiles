@@ -23,8 +23,8 @@ import coil.fetch.SourceResult
 import coil.key.Keyer
 import coil.request.Options
 import coil.size.Dimension
-import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.use
 import me.zhanghai.android.files.file.MimeType

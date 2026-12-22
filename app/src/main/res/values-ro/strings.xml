@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Nu a fost găsită o aplicație pentru a gestiona această acțiune</string>
     <string name="open_settings">Deschide setările</string>
-    <string name="shortcut_created">Scurtătură creată</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d octet</item>

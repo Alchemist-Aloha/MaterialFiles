@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Не е намерено приложение, което да извърши действието</string>
     <string name="open_settings">Настройки</string>
-    <string name="shortcut_created">Прекият път е създаден</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d байт</item>

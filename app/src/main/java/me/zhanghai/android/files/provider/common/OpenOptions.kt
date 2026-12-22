@@ -5,9 +5,9 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.LinkOption
-import java8.nio.file.OpenOption
-import java8.nio.file.StandardOpenOption
+import java.nio.file.LinkOption
+import java.nio.file.OpenOption
+import java.nio.file.StandardOpenOption
 
 class OpenOptions(
     val read: Boolean,

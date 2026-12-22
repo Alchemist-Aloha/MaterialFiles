@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.root
 
-import java8.nio.file.FileSystem
-import java8.nio.file.LinkOption
-import java8.nio.file.Path
-import java8.nio.file.attribute.FileAttributeView
+import java.nio.file.FileSystem
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.attribute.FileAttributeView
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemProvider
 import me.zhanghai.android.files.provider.remote.RemoteInterface
 import java.net.URI

@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.provider.remote
 
-import java8.nio.file.attribute.BasicFileAttributes
-import java8.nio.file.spi.FileSystemProvider
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.common.PathObservableProvider
 import me.zhanghai.android.files.provider.common.Searchable
 import me.zhanghai.android.files.util.RemoteCallback

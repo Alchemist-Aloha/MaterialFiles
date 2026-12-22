@@ -9,6 +9,7 @@ import android.content.Context
 import android.graphics.Color
 import android.net.Uri
 import android.os.Message
+import android.text.TextUtils
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -16,7 +17,6 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
-import de.psdev.licensesdialog.model.Notices
 import me.zhanghai.android.files.compat.scrollIndicatorsCompat
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.getColorByAttr
@@ -25,41 +25,31 @@ import me.zhanghai.android.files.util.startActivitySafe
 import java.nio.charset.StandardCharsets
 import kotlin.math.roundToInt
 
-/**
- * @see de.psdev.licensesdialog.LicensesDialog
- */
-fun AlertDialog.Builder.setLicensesView(notices: Notices): AlertDialog.Builder {
+fun AlertDialog.Builder.setLicensesView(notices: List<LicenseNotice>): AlertDialog.Builder {
     val context = context
     val html = createHtml(notices, context)
     return setView(createView(html, context))
 }
 
-private fun createHtml(notices: Notices, context: Context): String =
+private fun createHtml(notices: List<LicenseNotice>, context: Context): String =
     StringBuilder().apply {
         append("<!DOCTYPE html><html lang=\"en-US\"><head><meta charset=\"utf-8\"><style>")
         append(createStyle(context))
         append("</style></head><body><ul>")
-        for (notice in notices.notices) {
+        for (notice in notices) {
             append("<li><div>")
             append(notice.name)
-            val url = notice.url
-            if (!url.isNullOrEmpty()) {
-                append(" (<a href=\"")
-                append(url)
-                append("\" target=\"_blank\">")
-                append(url)
-                append("</a>)")
-            }
-            append("</div><pre>")
-            val copyright = notice.copyright
-            if (!copyright.isNullOrEmpty()) {
-                append(copyright)
-                append("<br><br>")
-            }
-            val license = notice.license
-            if (license != null) {
-                append(license.getSummaryText(context))
-            }
+            append(" (<a href=\"")
+            append(notice.url)
+            append("\" target=\"_blank\">")
+            append(notice.url)
+            append("</a>)</div><pre>")
+            append(notice.copyright)
+            append("<br><br>")
+            append(
+                context.resources.openRawResource(notice.licenseTextRes).bufferedReader()
+                    .use { TextUtils.htmlEncode(it.readText()) }
+            )
             append("</pre></li>")
         }
         append("</ul></body></html>")

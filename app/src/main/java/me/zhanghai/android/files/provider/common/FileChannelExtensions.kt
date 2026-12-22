@@ -6,8 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import android.os.ParcelFileDescriptor
-import java8.nio.channels.FileChannel
-import java8.nio.channels.FileChannels
+import java.nio.channels.FileChannel
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
@@ -24,13 +23,11 @@ fun KClass<FileChannel>.open(fd: FileDescriptor, flags: Int): FileChannel {
             throw IOException(e)
         }
     }
-    return FileChannels.from(NioUtilsCompat.newFileChannel(closeable, fd, flags))
+    return NioUtilsCompat.newFileChannel(closeable, fd, flags)
 }
 
 fun KClass<FileChannel>.open(pfd: ParcelFileDescriptor, mode: String): FileChannel =
-    FileChannels.from(
-        NioUtilsCompat.newFileChannel(
-            pfd, pfd.fileDescriptor,
-            ParcelFileDescriptor::class.modeToFlags(ParcelFileDescriptor.parseMode(mode))
-        )
+    NioUtilsCompat.newFileChannel(
+        pfd, pfd.fileDescriptor,
+        ParcelFileDescriptor::class.modeToFlags(ParcelFileDescriptor.parseMode(mode))
     )

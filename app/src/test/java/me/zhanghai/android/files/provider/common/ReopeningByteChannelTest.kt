@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.channels.SeekableByteChannel
-import java8.nio.file.NoSuchFileException
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.NoSuchFileException
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedChannelException

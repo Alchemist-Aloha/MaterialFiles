@@ -6,9 +6,9 @@
 package me.zhanghai.android.files.provider.smb
 
 import com.hierynomus.msfscc.fileinformation.FileBasicInformation
-import java8.nio.file.attribute.BasicFileAttributeView
-import java8.nio.file.attribute.BasicFileAttributes
-import java8.nio.file.attribute.FileTime
+import java.nio.file.attribute.BasicFileAttributeView
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.smb.client.Client
 import me.zhanghai.android.files.provider.smb.client.ClientException
 import me.zhanghai.android.files.provider.smb.client.FileInformation

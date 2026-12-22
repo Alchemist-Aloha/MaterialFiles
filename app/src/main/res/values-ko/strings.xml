@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">해당 작업을 위한 애플리케이션이 없습니다</string>
     <string name="open_settings">설정 열기</string>
-    <string name="shortcut_created">바로가기가 생성되었습니다</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="other">%1$,d 바이트</item>

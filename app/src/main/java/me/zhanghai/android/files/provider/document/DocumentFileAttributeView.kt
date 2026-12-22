@@ -8,8 +8,8 @@ package me.zhanghai.android.files.provider.document
 import android.os.Parcel
 import android.os.Parcelable
 import android.provider.DocumentsContract
-import java8.nio.file.attribute.BasicFileAttributeView
-import java8.nio.file.attribute.FileTime
+import java.nio.file.attribute.BasicFileAttributeView
+import java.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.content.resolver.getInt
 import me.zhanghai.android.files.provider.content.resolver.getLong

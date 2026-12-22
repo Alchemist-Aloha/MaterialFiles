@@ -7,7 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.compat.writeParcelableListCompat
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.util.LinkedMapSet

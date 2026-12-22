@@ -9,7 +9,7 @@ import android.content.Context
 import android.util.AttributeSet
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.util.valueCompat
 
 class DefaultDirectoryPreference : PathPreference {

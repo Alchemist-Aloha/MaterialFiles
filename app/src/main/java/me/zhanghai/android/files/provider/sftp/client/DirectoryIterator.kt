@@ -8,7 +8,7 @@ package me.zhanghai.android.files.provider.sftp.client
 import java.io.Closeable
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import java8.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryIteratorException
 import me.zhanghai.android.files.provider.common.CloseableIterator
 import net.schmizz.concurrent.Promise
 import net.schmizz.sshj.sftp.FileAttributes

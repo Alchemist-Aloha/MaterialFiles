@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.fileproperties
 
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.filelist.PathObserver
 import me.zhanghai.android.files.util.CloseableLiveData
 

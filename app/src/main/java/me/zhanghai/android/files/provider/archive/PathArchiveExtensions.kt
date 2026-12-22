@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.provider.archive
 
-import java8.nio.file.Path
-import java8.nio.file.ProviderMismatchException
+import java.nio.file.Path
+import java.nio.file.ProviderMismatchException
 
 fun Path.archiveAddPassword(password: String) {
     this as? ArchivePath ?: throw ProviderMismatchException(toString())

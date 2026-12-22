@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.provider.document
 
 import android.net.Uri
-import java8.nio.file.FileAlreadyExistsException
-import java8.nio.file.StandardCopyOption
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
