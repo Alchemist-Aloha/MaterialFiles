@@ -23,8 +23,12 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
 import java.nio.file.Path
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
@@ -180,13 +184,19 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     }
 
     override fun delete(path: Path) {
-        try {
-            path.delete()
-        } catch (e: IOException) {
-            e.printStackTrace()
-            showToast(e.toString())
-            return
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) { path.delete() }
+            } catch (e: IOException) {
+                e.printStackTrace()
+                showToast(e.toString())
+                return@launch
+            }
+            onDeleted(path)
         }
+    }
+
+    private fun onDeleted(path: Path) {
         paths.removeAll(listOf(path))
         if (paths.isEmpty()) {
             finish()
