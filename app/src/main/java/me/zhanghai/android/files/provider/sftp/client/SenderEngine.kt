@@ -125,7 +125,11 @@ class SenderEngine private constructor(private val sshClient: SSHClient) : SFTPE
         @Throws(IOException::class)
         override fun close() {
             try {
-                super.close()
+                // Closing after an interrupt still has to reach the server, or it would keep the
+                // file open until the session ends.
+                engine.request(newRequest(PacketType.CLOSE), isCancellable = false)
+                    .retrieve(engine.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+                    .ensureStatusPacketIsOK()
             } finally {
                 onClosed?.invoke()
                 onClosed = null
