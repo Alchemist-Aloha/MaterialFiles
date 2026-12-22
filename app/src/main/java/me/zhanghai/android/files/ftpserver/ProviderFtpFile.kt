@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ftpserver
 
+import java.nio.file.DirectoryIteratorException
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.FileTime
@@ -174,13 +175,16 @@ class ProviderFtpFile(
     }
 
     override fun listFiles(): List<ProviderFtpFile>? {
-        val directoryStream = try {
-            path.newDirectoryStream()
+        val paths = try {
+            path.newDirectoryStream().use { it.toList() }
         } catch (e: IOException) {
             e.printStackTrace()
             return null
+        } catch (e: DirectoryIteratorException) {
+            e.printStackTrace()
+            return null
         }
-        return directoryStream.map {
+        return paths.map {
             ProviderFtpFile(path.resolve(it), relativePath.resolve(it), user)
         }.sorted()
     }
