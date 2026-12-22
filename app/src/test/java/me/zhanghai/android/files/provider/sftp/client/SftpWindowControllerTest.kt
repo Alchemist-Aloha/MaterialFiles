@@ -23,7 +23,6 @@ class SftpWindowControllerTest {
             initialWindow = SftpWindowController.INITIAL_READ_WINDOW,
             chunkSize = 64 * 1024,
             cap = null,
-            timeoutMillis = 30_000L,
             clock = clock
         )
         assertEquals(2, controller.window)
@@ -41,8 +40,6 @@ class SftpWindowControllerTest {
             controller.onReply(sent, 64 * 1024, waited = true, chunkSize = 64 * 1024)
         }
         assertEquals(7, controller.window)
-        assertTrue(controller.samples >= SftpWindowController.MIN_SAMPLES_FOR_TIMEOUT)
-        assertEquals(SftpWindowController.MIN_TIMEOUT_MILLIS, controller.timeoutMillis())
     }
 
     @Test
@@ -52,7 +49,6 @@ class SftpWindowControllerTest {
             initialWindow = 2,
             chunkSize = 64 * 1024,
             cap = 32,
-            timeoutMillis = 30_000L,
             clock = clock
         )
         repeat(10) {
@@ -82,13 +78,11 @@ class SftpWindowControllerTest {
             initialWindow = 2,
             chunkSize = 64 * 1024,
             cap = 16,
-            timeoutMillis = 30_000L,
             clock = clock
         )
         val sent = clock.now
         clock.now += 50_000_000L
         controller.onReply(sent, 64 * 1024, waited = false, chunkSize = 64 * 1024)
-        assertEquals(0, controller.samples)
         assertEquals(-1L, controller.srttNs)
         assertEquals(2, controller.window)
     }
@@ -100,13 +94,11 @@ class SftpWindowControllerTest {
             initialWindow = 2,
             chunkSize = 64 * 1024,
             cap = 16,
-            timeoutMillis = 30_000L,
             clock = clock
         )
         val sent = clock.now
         clock.now += 20_000_000L
         controller.onReply(sent, 64 * 1024, waited = true, chunkSize = 64 * 1024)
-        assertEquals(1, controller.samples)
         assertEquals(20_000_000L, controller.srttNs)
         assertEquals(3, controller.window)
 
@@ -114,7 +106,6 @@ class SftpWindowControllerTest {
             clock.now += 1_000_000L
             controller.onReply(sent, 64 * 1024, waited = false, chunkSize = 64 * 1024)
         }
-        assertEquals(1, controller.samples)
         assertEquals(20_000_000L, controller.srttNs)
         assertEquals(6, controller.window)
     }
@@ -126,7 +117,6 @@ class SftpWindowControllerTest {
             initialWindow = 2,
             chunkSize = 256 * 1024,
             cap = null,
-            timeoutMillis = 30_000L,
             maxBytes = 4 * 1024 * 1024,
             clock = clock
         )

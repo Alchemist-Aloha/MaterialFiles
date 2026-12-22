@@ -10,6 +10,7 @@ import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -21,6 +22,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.stopForegroundCompat
 import me.zhanghai.android.files.util.NotificationChannelTemplate
 import me.zhanghai.android.files.util.NotificationTemplate
+import me.zhanghai.android.files.util.WakeWifiLock
 
 val openFileServiceNotificationTemplate =
     NotificationTemplate(
@@ -55,7 +57,7 @@ class OpenFileService : Service() {
     override fun onBind(intent: Intent): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (count == 0) {
+        if (tracker.openCount == 0) {
             stopSelf()
         }
         return START_NOT_STICKY
@@ -74,29 +76,47 @@ class OpenFileService : Service() {
         private const val TAG = "OpenFileService"
 
         private val handler = Handler(Looper.getMainLooper())
-        private var count = 0
         private var instance: OpenFileService? = null
 
+        // Players see a local file, so they won't keep Wi-Fi awake by themselves.
+        private val wakeWifiLock by lazy { WakeWifiLock(OpenFileService::class.java.simpleName) }
+
+        private val idleCheckRunnable = Runnable { tracker.onIdleCheck() }
+
+        private val tracker: OpenFileTracker = OpenFileTracker(
+            startService = ::startService,
+            stopService = { instance?.stopSelf() },
+            setLocked = { wakeWifiLock.isAcquired = it },
+            scheduleIdleCheck = {
+                handler.removeCallbacks(idleCheckRunnable)
+                handler.postDelayed(idleCheckRunnable, it)
+            },
+            currentTimeMillis = SystemClock::elapsedRealtime
+        )
+
+        private fun startService(): Boolean =
+            try {
+                ContextCompat.startForegroundService(
+                    application, Intent(application, OpenFileService::class.java)
+                )
+                true
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "Unable to start foreground service", e)
+                false
+            }
+
         fun onFileOpened() {
-            handler.post {
-                if (count++ == 0) {
-                    try {
-                        ContextCompat.startForegroundService(
-                            application, Intent(application, OpenFileService::class.java)
-                        )
-                    } catch (e: IllegalStateException) {
-                        Log.w(TAG, "Unable to start foreground service", e)
-                    }
-                }
+            handler.post { tracker.onFileOpened() }
+        }
+
+        fun onFileRead() {
+            if (tracker.shouldNotifyRead()) {
+                handler.post { tracker.onFileRead() }
             }
         }
 
         fun onFileReleased() {
-            handler.post {
-                if (count > 0 && --count == 0) {
-                    instance?.stopSelf()
-                }
-            }
+            handler.post { tracker.onFileReleased() }
         }
     }
 }

@@ -48,21 +48,22 @@ import java.net.Inet4Address
 import java.net.UnknownHostException
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Future
-import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 object Client {
     @Volatile
     lateinit var authenticator: Authenticator
 
-    private val client = SMBClient(
-        SmbConfig.builder()
-            .withSecurityProvider(HybridSmbSecurityProvider())
-            .withSoTimeout(45, TimeUnit.SECONDS)
-            .build()
-    )
+    // Don't set a socket timeout: SMBJ is always reading from the socket, so that would close the
+    // connection and every open file whenever we are idle. Requests have their own timeouts.
+    internal val config = SmbConfig.builder()
+        .withSecurityProvider(HybridSmbSecurityProvider())
+        .build()
 
     private val sessions = mutableMapOf<Authority, Session>()
+    private val authorityLocks = ConcurrentHashMap<Authority, Any>()
 
     private val directoryFileInformationCache =
         Collections.synchronizedMap(WeakHashMap<Path, FileInformation>())
@@ -88,7 +89,9 @@ object Client {
         } catch (e: SMBRuntimeException) {
             throw ClientException(e)
         }
-        return FileByteChannel(file, isAppend)
+        return FileByteChannel(
+            file, isAppend, onConnectionFailure = { dropSession(path.authority, session) }
+        )
     }
 
     @Throws(ClientException::class)
@@ -606,29 +609,26 @@ object Client {
 
     @Throws(ClientException::class)
     private fun getSession(authority: Authority): Session {
-        synchronized(sessions) {
-            var session = sessions[authority]
-            if (session != null) {
-                val connection = session.connection
-                if (connection.isConnected) {
-                    return session
-                } else {
-                    session.closeSafe()
-                    connection.closeSafe()
-                    sessions -= authority
-                }
+        getConnectedSession(authority)?.let { return it }
+        // Only lock this authority, so that a slow server cannot block accessing the others.
+        synchronized(authorityLocks.computeIfAbsent(authority) { Any() }) {
+            getConnectedSession(authority)?.let { return it }
+            synchronized(sessions) { sessions.remove(authority) }?.let {
+                it.closeSafe()
+                it.connection.closeSafe()
             }
             val password = authenticator.getPassword(authority)
                 ?: throw ClientException("No password found for $authority")
             val hostAddress = resolveHostName(authority.host)
             val connection = try {
-                client.connect(hostAddress, authority.port)
+                // SMBClient locks itself when connecting, so it cannot be shared.
+                SMBClient(config).connect(hostAddress, authority.port)
             } catch (e: IOException) {
                 throw ClientException(e)
             }
             val authenticationContext =
                 AuthenticationContext(authority.username, password.toCharArray(), authority.domain)
-            session = try {
+            val session = try {
                 connection.authenticate(authenticationContext)
             } catch (e: SMBRuntimeException) {
                 // We need to close the connection here, otherwise future authentications reusing it
@@ -639,8 +639,28 @@ object Client {
             //  expected
             //}
             }!!
-            sessions[authority] = session
+            synchronized(sessions) { sessions[authority] = session }
             return session
+        }
+    }
+
+    private fun getConnectedSession(authority: Authority): Session? =
+        synchronized(sessions) { sessions[authority]?.takeIf { it.connection.isConnected } }
+
+    private fun dropSession(authority: Authority, session: Session) {
+        synchronized(sessions) {
+            if (sessions[authority] !== session) {
+                return
+            }
+            sessions -= authority
+        }
+        // Closing may block on an unresponsive connection.
+        thread(isDaemon = true, name = "SmbClient.dropSession") {
+            try {
+                session.connection.close(true)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 

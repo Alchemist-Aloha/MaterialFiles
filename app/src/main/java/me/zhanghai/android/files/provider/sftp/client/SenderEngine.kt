@@ -21,9 +21,11 @@ import java.io.InterruptedIOException
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * An SFTP session that sends every request from a dedicated non-interruptible daemon thread.
@@ -39,26 +41,38 @@ class SenderEngine private constructor(private val sshClient: SSHClient) : SFTPE
     ) { Thread(it, "SenderEngine").apply { isDaemon = true } }
         .apply { allowCoreThreadTimeOut(true) }
 
+    /** Files opened through [Client.openByteChannel], for balancing them across sessions. */
+    val openFileCount = AtomicInteger()
+
+    /** Drops the connection without waiting for the server, failing everything that uses it. */
+    fun disconnect() {
+        sshClient.socket.closeSafe()
+    }
+
     @Throws(IOException::class)
     override fun request(request: Request): Promise<Response, SFTPException> =
         request(request, isCancellable = true)
 
     @Throws(IOException::class)
     fun request(request: Request, isCancellable: Boolean): Promise<Response, SFTPException> {
-        val future = executor.submit(Callable {
-            try {
-                super@SenderEngine.request(request)
-            } catch (e: IOException) {
-                closeSafe()
-                throw e
-            }
-        })
+        val future = try {
+            executor.submit(Callable {
+                try {
+                    super@SenderEngine.request(request)
+                } catch (e: IOException) {
+                    closeSafe()
+                    throw e
+                }
+            })
+        } catch (e: RejectedExecutionException) {
+            throw IOException("SFTP session is closed", e)
+        }
         try {
             return future.get(2 * timeoutMs.toLong(), TimeUnit.MILLISECONDS)
         } catch (e: TimeoutException) {
             // The socket itself stopped accepting data (keep-alive cannot run while the write lock
             // is held), so close the socket to unblock callers immediately.
-            sshClient.socket.closeSafe()
+            disconnect()
             throw IOException("Timed out sending an SFTP request", e)
         } catch (e: InterruptedException) {
             if (isCancellable) {
@@ -104,7 +118,19 @@ class SenderEngine private constructor(private val sshClient: SSHClient) : SFTPE
         val rawHandle: ByteArray
             get() = handle
 
+        var onClosed: (() -> Unit)? = null
+
         public override fun newRequest(type: PacketType): Request = super.newRequest(type)
+
+        @Throws(IOException::class)
+        override fun close() {
+            try {
+                super.close()
+            } finally {
+                onClosed?.invoke()
+                onClosed = null
+            }
+        }
     }
 
     companion object {

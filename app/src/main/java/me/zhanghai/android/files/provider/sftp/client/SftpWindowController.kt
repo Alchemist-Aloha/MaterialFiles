@@ -5,14 +5,13 @@
 
 package me.zhanghai.android.files.provider.sftp.client
 
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.max
 
 /**
  * Adaptive congestion-style window controller for pipelined SFTP reads and writes.
  *
- * Estimates RTT via RFC 6298 (SRTT/RTTVAR), tracks a windowed minimum RTT and delivery rate to
+ * Estimates smoothed RTT as in RFC 6298, tracks a windowed minimum RTT and delivery rate to
  * estimate bandwidth-delay product (B x minRtt), ramps up in slow start without overshooting into
  * deep queues, backs off when RTT inflates, and resets cleanly on seeks while retaining learned
  * path measurements.
@@ -22,7 +21,6 @@ class SftpWindowController internal constructor(
     minWindow: Int,
     maxWindow: Int,
     private val maxBytes: Int,
-    private val timeoutCapMillis: Long,
     private val adaptive: Boolean,
     private val clock: Clock
 ) {
@@ -48,17 +46,11 @@ class SftpWindowController internal constructor(
     /** Smoothed round trip, -1 until measured. */
     var srttNs = -1L
         private set
-    var rttVarNs = 0L
-        private set
 
     /** Smallest round trip of the last [MIN_RTT_WINDOW_NS], -1 until measured. */
     var minRttNs = -1L
         private set
     private var minRttStampNs = 0L
-
-    /** Round trips measured, for [timeoutMillis]. */
-    var samples = 0
-        private set
 
     var slowStart = true
         private set
@@ -141,12 +133,9 @@ class SftpWindowController internal constructor(
     private fun updateRtt(rtt: Long) {
         if (srttNs < 0) {
             srttNs = rtt
-            rttVarNs = rtt / 2
         } else {
-            rttVarNs += (abs(srttNs - rtt) - rttVarNs) / 4
             srttNs += (rtt - srttNs) / 8
         }
-        samples++
     }
 
     private fun updateRate(now: Long) {
@@ -216,14 +205,6 @@ class SftpWindowController internal constructor(
         probing = false
     }
 
-    /** How long to wait for one reply: `clamp(SRTT + 4*RTTVAR, MIN_TIMEOUT_MILLIS, cap)`. */
-    fun timeoutMillis(): Long {
-        if (!adaptive || samples < MIN_SAMPLES_FOR_TIMEOUT) return timeoutCapMillis
-        val floor = minOf(MIN_TIMEOUT_MILLIS, timeoutCapMillis)
-        val rtoMillis = (srttNs + 4 * rttVarNs + NANOS_PER_MILLI - 1) / NANOS_PER_MILLI
-        return rtoMillis.coerceIn(floor, timeoutCapMillis)
-    }
-
     companion object {
         const val INITIAL_READ_WINDOW = 2
         const val INITIAL_WRITE_WINDOW = 4
@@ -242,12 +223,9 @@ class SftpWindowController internal constructor(
 
         const val MIN_RTT_WINDOW_NS = 10_000_000_000L
         const val PROBE_RTT_NS = 200_000_000L
-        const val MIN_TIMEOUT_MILLIS = 10_000L
-        const val MIN_SAMPLES_FOR_TIMEOUT = 4
 
         private const val MIN_RTT_SAMPLE_NS = 1_000L
         private const val MIN_RATE_INTERVAL_NS = 1_000_000L
-        private const val NANOS_PER_MILLI = 1_000_000L
         private const val NANOS_PER_SECOND = 1_000_000_000.0
         private const val UNSET = Long.MIN_VALUE
 
@@ -258,7 +236,6 @@ class SftpWindowController internal constructor(
             initialWindow: Int,
             chunkSize: Int,
             cap: Int?,
-            timeoutMillis: Long,
             maxBytes: Int = ADAPTIVE_WINDOW_BYTES,
             clock: Clock = Clock.SYSTEM
         ): SftpWindowController {
@@ -269,7 +246,6 @@ class SftpWindowController internal constructor(
                 minWindow = minWindow,
                 maxWindow = maxWindow,
                 maxBytes = maxBytes,
-                timeoutCapMillis = timeoutMillis,
                 adaptive = true,
                 clock = clock
             ).also { it.automaticCeiling = cap == null }
@@ -277,14 +253,12 @@ class SftpWindowController internal constructor(
 
         fun fixed(
             window: Int,
-            timeoutMillis: Long,
             clock: Clock = Clock.SYSTEM
         ): SftpWindowController = SftpWindowController(
             initialWindow = window,
             minWindow = window,
             maxWindow = window,
             maxBytes = ADAPTIVE_WINDOW_BYTES,
-            timeoutCapMillis = timeoutMillis,
             adaptive = false,
             clock = clock
         )

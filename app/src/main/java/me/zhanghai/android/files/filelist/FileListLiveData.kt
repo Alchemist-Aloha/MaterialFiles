@@ -6,78 +6,114 @@
 package me.zhanghai.android.files.filelist
 
 import android.os.AsyncTask
-import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.provider.sftp.isSftpPath
+import me.zhanghai.android.files.provider.smb.isSmbPath
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
-import me.zhanghai.android.files.util.valueCompat
-import java.io.IOException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Future
 
-class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List<FileItem>>>() {
+class FileListLiveData(
+    private val path: Path,
+    cachedFileList: List<FileItem>? = null
+) : CloseableLiveData<Stateful<List<FileItem>>>() {
     private var future: Future<Unit>? = null
 
     private val observer: PathObserver
 
+    /** Whether there was a change that needs another load, once we are active and not loading. */
+    private var isChanged = false
+
+    /** Identifies the last load, so that the ones it replaced can no longer post anything. */
     @Volatile
-    private var isChangedWhileInactive = false
+    private var currentLoad: Any? = null
+
+    @Volatile
+    private var isFileListComplete = cachedFileList != null
 
     init {
+        cachedFileList?.let { setValue(Loading(it)) }
         loadValue()
         observer = PathObserver(path) { onChangeObserved() }
     }
 
     fun loadValue() {
         future?.cancel(true)
-        value = Loading(value?.value)
+        val load = Any()
+        currentLoad = load
+        isChanged = false
+        var fileList = value?.value
+        setValue(Loading(fileList))
+        // Keep showing the previous files during a refresh.
+        val showProgress = !isFileListComplete
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
-            val value = try {
-                path.newDirectoryStream().use { directoryStream ->
-                    val fileList = mutableListOf<FileItem>()
-                    for (path in directoryStream) {
-                        try {
-                            fileList.add(path.loadFileItem())
-                        } catch (e: DirectoryIteratorException) {
-                            // TODO: Ignoring such a file can be misleading and we need to support
-                            //  files without information.
-                            e.printStackTrace()
-                        } catch (e: IOException) {
-                            e.printStackTrace()
+            fun postIfCurrent(value: Stateful<List<FileItem>>) {
+                if (currentLoad === load) {
+                    postValue(value)
+                }
+            }
+            try {
+                loadDirectory(
+                    path.newDirectoryStream(),
+                    if (path.isPipelinedRemotePath) REMOTE_PARALLELISM else 1,
+                    Path::loadFileItem, {
+                        if (showProgress) {
+                            fileList = it
+                            postIfCurrent(Loading(it))
                         }
                     }
-                    Success(fileList as List<FileItem>)
+                ) {
+                    if (currentLoad === load) {
+                        isFileListComplete = true
+                    }
+                    postIfCurrent(Success(it))
                 }
             } catch (e: Exception) {
-                Failure(valueCompat.value, e)
+                postIfCurrent(Failure(fileList, e))
             }
-            postValue(value)
         }
     }
 
     private fun onChangeObserved() {
-        if (hasActiveObservers()) {
-            loadValue()
-        } else {
-            isChangedWhileInactive = true
-        }
+        isChanged = true
+        maybeReloadValue()
     }
 
     override fun onActive() {
-        if (isChangedWhileInactive) {
+        maybeReloadValue()
+    }
+
+    override fun setValue(value: Stateful<List<FileItem>>) {
+        super.setValue(value)
+
+        maybeReloadValue()
+    }
+
+    private fun maybeReloadValue() {
+        // Restarting an unfinished load upon every change might never let it finish.
+        if (isChanged && hasActiveObservers() && value !is Loading) {
             loadValue()
-            isChangedWhileInactive = false
         }
     }
 
     override fun close() {
         observer.close()
+        currentLoad = null
         future?.cancel(true)
     }
+
+    companion object {
+        private const val REMOTE_PARALLELISM = 8
+    }
 }
+
+/** Whether listing this directory is slow, but safe to do with concurrent requests. */
+val Path.isPipelinedRemotePath: Boolean
+    get() = isSftpPath || isSmbPath

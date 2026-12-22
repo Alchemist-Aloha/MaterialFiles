@@ -23,4 +23,9 @@ public class FileAccessor {
             throws SMBRuntimeException {
         return file.readAsync(offset, length);
     }
+
+    /** The largest read supported by both SMBJ and the server. */
+    public static int getReadBufferSize(@NonNull File file) {
+        return file.share.getReadBufferSize();
+    }
 }

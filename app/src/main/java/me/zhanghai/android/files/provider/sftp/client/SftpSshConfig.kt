@@ -8,6 +8,7 @@ package me.zhanghai.android.files.provider.sftp.client
 import com.hierynomus.sshj.transport.cipher.BlockCiphers
 import com.hierynomus.sshj.transport.cipher.GcmCipher
 import com.hierynomus.sshj.transport.cipher.GcmCiphers
+import net.schmizz.keepalive.KeepAliveProvider
 import net.schmizz.sshj.DefaultConfig
 import net.schmizz.sshj.common.Factory
 import net.schmizz.sshj.common.SSHRuntimeException
@@ -28,6 +29,11 @@ import javax.crypto.spec.SecretKeySpec
  * BouncyCastle remains registered for KEX, host keys, and key file parsing.
  */
 class SftpSshConfig : DefaultConfig() {
+    init {
+        // Unlike the default heartbeat, this detects when the server is gone.
+        keepAliveProvider = KeepAliveProvider.KEEP_ALIVE
+    }
+
     override fun initCipherFactories() {
         setCipherFactories(cachedCipherFactories)
     }

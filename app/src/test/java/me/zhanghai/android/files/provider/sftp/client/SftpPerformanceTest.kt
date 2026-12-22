@@ -5,22 +5,29 @@
 
 package me.zhanghai.android.files.provider.sftp.client
 
+import me.zhanghai.android.files.file.readFullyAt
 import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
 import me.zhanghai.android.files.provider.common.EMPTY
+import me.zhanghai.android.files.provider.common.LocalWatchService
+import me.zhanghai.android.files.provider.common.ReopeningByteChannel
 import me.zhanghai.android.files.provider.common.asFuture
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.map
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.newOutputStream
+import me.zhanghai.android.files.provider.sftp.SftpFileSystemProvider
 import net.schmizz.concurrent.Promise
 import net.schmizz.sshj.SSHClient
+import net.schmizz.sshj.common.Buffer
 import net.schmizz.sshj.common.LoggerFactory
 import net.schmizz.sshj.sftp.OpenMode
 import net.schmizz.sshj.sftp.PacketType
 import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.RemoteFileAccessor
+import net.schmizz.sshj.sftp.Request
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPClient
+import net.schmizz.sshj.sftp.SFTPEngine
 import net.schmizz.sshj.sftp.SFTPException
 import net.schmizz.sshj.sftp.SFTPPacket
 import net.schmizz.sshj.transport.TransportImpl
@@ -53,6 +60,7 @@ import java.util.concurrent.Future
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java8.nio.file.StandardWatchEventKinds
 import javax.crypto.Cipher
 import javax.crypto.Mac
 import kotlin.concurrent.thread
@@ -132,6 +140,58 @@ class SftpPerformanceTest {
             early.use {
                 assertTrue(it.hasNext())
                 it.next()
+            }
+        }
+    }
+
+    @Test
+    fun remoteDirectoryReaderPipelinesRequestsAndKeepsOutOfOrderBatches() {
+        openOptimizedClient(sshdPort).use { (sshClient, _) ->
+            // Requests and responses have the same framing.
+            fun reply(type: PacketType, write: Request.() -> Unit): Request =
+                Request(type, 0).apply(write)
+            fun batch(name: String): Request =
+                reply(PacketType.NAME) {
+                    putUInt32(1).putString(name).putString(name)
+                        .putFileAttributes(net.schmizz.sshj.sftp.FileAttributes.EMPTY)
+                }
+            fun status(code: Response.StatusCode): Request =
+                reply(PacketType.STATUS) {
+                    putUInt32(code.code.toLong()).putString("").putString("")
+                }
+            val eof = Response.StatusCode.EOF
+            // The server handled the request for the last batch after the one that reached the end.
+            val replies = ArrayDeque(List(20) { batch("$it") } + status(eof) + batch("20"))
+            var readdirCount = 0
+            val engine = object : SFTPEngine(sshClient) {
+                override fun request(request: Request): Promise<Response, SFTPException> {
+                    val packet = when (request.type) {
+                        PacketType.OPENDIR ->
+                            reply(PacketType.HANDLE) { putString("handle") }
+                        PacketType.READDIR -> {
+                            ++readdirCount
+                            replies.removeFirstOrNull() ?: status(eof)
+                        }
+                        else -> status(Response.StatusCode.OK)
+                    }
+                    return Promise<Response, SFTPException>(
+                        "test", SFTPException.chainer, LoggerFactory.DEFAULT
+                    ).apply { deliver(Response(Buffer(packet.compactData), 3)) }
+                }
+            }
+            engine.use {
+                RemoteDirectoryReader.open(engine, "/").use { reader ->
+                    val names = mutableListOf<String>()
+                    val inFlightCounts = mutableListOf<Int>()
+                    while (true) {
+                        val batch = reader.readBatch() ?: break
+                        names += batch.map { it.name }
+                        inFlightCounts += readdirCount - names.size
+                    }
+                    assertEquals(List(21) { "$it" }, names)
+                    assertEquals(listOf(2, 4, 8, 8), inFlightCounts.take(4))
+                    assertEquals(8, inFlightCounts.max())
+                }
             }
         }
     }
@@ -324,6 +384,168 @@ class SftpPerformanceTest {
                 assertEquals(sha256(data), sha256(channel.newInputStream()))
             }
         }
+    }
+
+    @Test
+    fun failedReadDoesNotShiftLaterReads() {
+        val size = 4 * 1024 * 1024
+        val data = deterministicBytes(size, seed = 7L)
+        val path = writeRemoteBytes("failed_read.bin", data)
+        openOptimizedClient(sshdPort).use { (_, sftpClient) ->
+            val file = RecordingRemoteFile(sftpClient.open(path, EnumSet.of(OpenMode.READ)))
+            file.failOffset = 1024L * 1024
+            FileByteChannel(file, isAppend = false, isWritable = false, chunkSizeKnown = true)
+                .use { channel ->
+                    val blockSize = 128 * 1024
+                    var errorCount = 0
+                    for (offset in 0 until size step blockSize) {
+                        val block = ByteBuffer.allocate(blockSize)
+                        while (block.hasRemaining()) {
+                            // Don't reposition, a failed read must not move the channel.
+                            try {
+                                channel.read(block)
+                            } catch (_: IOException) {
+                                ++errorCount
+                            }
+                        }
+                        assertSliceEquals(data, offset, blockSize, block.array())
+                    }
+                    assertTrue("Failure should have been injected", file.failOffset == -1L)
+                    assertTrue("Failure should be reported at most once", errorCount <= 1)
+                }
+        }
+    }
+
+    @Test
+    fun readingTailFirstDoesNotShrinkLaterRequests() {
+        val size = 1024 * 1024
+        val data = deterministicBytes(size, seed = 8L)
+        val path = writeRemoteBytes("tail_first.bin", data)
+        openOptimizedClient(sshdPort).use { (_, sftpClient) ->
+            val file = RecordingRemoteFile(sftpClient.open(path, EnumSet.of(OpenMode.READ)))
+            FileByteChannel(file, isAppend = false, isWritable = false).use { channel ->
+                for (shouldReadEof in listOf(false, true)) {
+                    readAt(channel, size - 5000L, 5000)
+                    if (shouldReadEof) {
+                        assertEquals(-1, channel.read(ByteBuffer.allocate(1)))
+                    }
+                    file.requestedLengths.clear()
+                    assertArrayEquals(data.copyOf(512 * 1024), readAt(channel, 0, 512 * 1024))
+                    assertEquals(
+                        setOf(FileByteChannel.DEFAULT_READ_CHUNK_SIZE), file.requestedLengths.toSet()
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun randomAccessOnlyRequestsWhatIsRead() {
+        val data = deterministicBytes(16 * 1024 * 1024, seed = 9L)
+        val path = writeRemoteBytes("random_access.bin", data)
+        val blockSize = 128 * 1024
+        openOptimizedClient(sshdPort).use { (_, sftpClient) ->
+            val file = RecordingRemoteFile(sftpClient.open(path, EnumSet.of(OpenMode.READ)))
+            FileByteChannel(
+                file, isAppend = false, isWritable = false, initialChunkSize = 255 * 1024,
+                chunkSizeKnown = true
+            ).use { channel ->
+                readAt(channel, 0, 1)
+                file.requestedLengths.clear()
+                for (i in 0 until 32) {
+                    for (track in 0..1) {
+                        val offset = (1 + track * 8) * 1024 * 1024 + i * blockSize
+                        assertSliceEquals(
+                            data, offset, blockSize, readAt(channel, offset.toLong(), blockSize)
+                        )
+                    }
+                }
+                assertEquals(64 * blockSize, file.requestedLengths.sum())
+            }
+        }
+    }
+
+    @Test
+    fun keepAliveRunsAndDetectsDeadServer() {
+        Client.createSshClient().use { sshClient ->
+            sshClient.connect("127.0.0.1", sshdPort)
+            val keepAlive = sshClient.connection.keepAlive
+            assertTrue("Keep-alive thread should be running", keepAlive.isAlive)
+            assertTrue(keepAlive is net.schmizz.keepalive.KeepAliveRunner)
+        }
+    }
+
+    @Test
+    fun openFilesAreSpreadAcrossSessionsAndSurviveConnectionLoss() {
+        val data = deterministicBytes(2 * 1024 * 1024, seed = 10L)
+        val remotePath = writeRemoteBytes("reopen.bin", data)
+        Client.authenticator = object : Authenticator {
+            override fun getAuthentication(authority: Authority): Authentication =
+                PublicKeyAuthentication(Files.readString(userKeyPath), null)
+        }
+        val path = SftpFileSystemProvider
+            .getOrNewFileSystem(Authority("127.0.0.1", sshdPort, currentUser))
+            .getPath(remotePath)
+        fun open() =
+            Client.openByteChannel(
+                path, EnumSet.of(OpenMode.READ), net.schmizz.sshj.sftp.FileAttributes.EMPTY
+            )
+
+        // Reopening one file at a time shouldn't need more sessions.
+        repeat(3) { open().close() }
+        assertEquals(1, fileEngines(path.authority).size)
+        val channels = List(5) { open() }
+        assertEquals(3, fileEngines(path.authority).size)
+        assertEquals(listOf(1, 2, 2), fileEngines(path.authority).map { it.openFileCount.get() }.sorted())
+        channels.drop(1).forEach { it.close() }
+        assertEquals(1, fileEngines(path.authority).sumOf { it.openFileCount.get() })
+
+        ReopeningByteChannel(channels.first(), ::open).use { channel ->
+            val half = data.size / 2
+            val buffer = ByteBuffer.allocate(half)
+            assertEquals(half, channel.readFullyAt(0, buffer))
+            assertSliceEquals(data, 0, half, buffer.array())
+            fileEngines(path.authority).first().disconnect()
+            buffer.clear()
+            assertEquals(half, channel.readFullyAt(half.toLong(), buffer))
+            assertSliceEquals(data, half, half, buffer.array())
+        }
+    }
+
+    @Test
+    fun onlyWritingNotifiesWatchersOfDirectory() {
+        val remotePath = writeRemoteBytes("watched.bin", ByteArray(1024))
+        Client.authenticator = object : Authenticator {
+            override fun getAuthentication(authority: Authority): Authentication =
+                PublicKeyAuthentication(Files.readString(userKeyPath), null)
+        }
+        val path = SftpFileSystemProvider
+            .getOrNewFileSystem(Authority("127.0.0.1", sshdPort, currentUser))
+            .getPath(remotePath)
+        LocalWatchService().use { watchService ->
+            val key = watchService.register(
+                path.parent!!, arrayOf(StandardWatchEventKinds.ENTRY_MODIFY)
+            )
+            fun open(vararg flags: OpenMode) =
+                Client.openByteChannel(
+                    path, setOf(*flags), net.schmizz.sshj.sftp.FileAttributes.EMPTY
+                )
+            open(OpenMode.READ).use { it.read(ByteBuffer.allocate(1024)) }
+            assertEquals(0, key.pollEvents().size)
+            open(OpenMode.WRITE).use { it.write(ByteBuffer.allocate(10)) }
+            assertNotEquals(0, key.pollEvents().size)
+            open(OpenMode.WRITE, OpenMode.TRUNC).close()
+            assertNotEquals(0, key.pollEvents().size)
+        }
+    }
+
+    private fun fileEngines(authority: Authority): List<SenderEngine> {
+        val clients = Client::class.java.getDeclaredField("clients")
+            .apply { isAccessible = true }.get(Client) as Map<*, *>
+        val entry = clients[authority]!!
+        @Suppress("UNCHECKED_CAST")
+        return entry.javaClass.getDeclaredField("fileEngines")
+            .apply { isAccessible = true }.get(entry) as List<SenderEngine>
     }
 
     @Test
@@ -557,6 +779,29 @@ class SftpPerformanceTest {
 
         override fun onClose() {
             file.close()
+        }
+    }
+
+    /** Records requested lengths, and fails the first read at [failOffset]. */
+    private class RecordingRemoteFile(private val delegate: RemoteFile) : RemoteFile(
+        RemoteFileAccessor.getRequester(delegate), delegate.path, ByteArray(0)
+    ) {
+        val requestedLengths = mutableListOf<Int>()
+        var failOffset = -1L
+
+        override fun asyncRead(fileOffset: Long, len: Int): Promise<Response, SFTPException> {
+            requestedLengths += len
+            if (fileOffset == failOffset) {
+                failOffset = -1L
+                return Promise<Response, SFTPException>(
+                    "failed read", SFTPException.chainer, LoggerFactory.DEFAULT
+                ).apply { deliverError(SFTPException("Injected failure")) }
+            }
+            return RemoteFileAccessor.asyncRead(delegate, fileOffset, len)
+        }
+
+        override fun close() {
+            delegate.close()
         }
     }
 

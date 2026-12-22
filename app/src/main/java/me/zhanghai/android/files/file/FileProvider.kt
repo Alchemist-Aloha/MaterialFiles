@@ -34,16 +34,20 @@ import java8.nio.file.OpenOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardOpenOption
+import java8.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.compat.ProxyFileDescriptorCallbackCompat
 import me.zhanghai.android.files.compat.openProxyFileDescriptorCompat
+import me.zhanghai.android.files.filelist.isRemotePath
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
+import me.zhanghai.android.files.provider.common.ReopeningByteChannel
 import me.zhanghai.android.files.provider.common.force
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
 import me.zhanghai.android.files.provider.common.isForceable
 import me.zhanghai.android.files.provider.common.newByteChannel
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.provider.document.documentUri
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -209,7 +213,11 @@ class FileProvider : ContentProvider() {
             // Strict mode thread policy is passed through binder, but some apps (notably music
             // players) like to open file on their main thread.
             StrictMode::class.withoutPenaltyDeathOnNetwork {
-                path.newByteChannel(options)
+                if (path.isRemotePath && options == setOf(StandardOpenOption.READ)) {
+                    path.newReopeningByteChannel()
+                } else {
+                    path.newByteChannel(options)
+                }
             }
         } catch (e: IOException) {
             throw e.toFileNotFoundException()
@@ -237,6 +245,20 @@ class FileProvider : ContentProvider() {
         val needRead = readOnly || readWrite
         val needWrite = writeOnly || readWrite
         return !((needRead && !file.canRead()) || (needWrite && !file.canWrite()))
+    }
+
+    @Throws(IOException::class)
+    private fun Path.newReopeningByteChannel(): SeekableByteChannel {
+        val attributes = readAttributes(BasicFileAttributes::class.java)
+        return ReopeningByteChannel(newByteChannel(StandardOpenOption.READ)) {
+            val newAttributes = readAttributes(BasicFileAttributes::class.java)
+            // Never continue with the content of a different file.
+            if (newAttributes.size() != attributes.size()
+                || newAttributes.lastModifiedTime() != attributes.lastModifiedTime()) {
+                throw IOException("File changed while reopening: $this")
+            }
+            newByteChannel(StandardOpenOption.READ)
+        }
     }
 
     private fun Int.toOpenOptions(): Set<OpenOption> =
@@ -270,7 +292,6 @@ class FileProvider : ContentProvider() {
     private class ChannelCallback(
         private val channel: SeekableByteChannel
     ) : ProxyFileDescriptorCallbackCompat() {
-        private var offset = 0L
         private var released = false
 
         @Throws(ErrnoException::class)
@@ -286,48 +307,23 @@ class FileProvider : ContentProvider() {
         @Throws(ErrnoException::class)
         override fun onRead(offset: Long, size: Int, data: ByteArray): Int {
             ensureNotReleased()
-            if (this.offset != offset) {
-                try {
-                    channel.position(offset)
-                } catch (e: IOException) {
-                    throw e.toErrnoException()
-                }
-                this.offset = offset
+            OpenFileService.onFileRead()
+            return try {
+                channel.readFullyAt(offset, ByteBuffer.wrap(data, 0, size))
+            } catch (e: IOException) {
+                throw e.toErrnoException()
             }
-            val buffer = ByteBuffer.wrap(data, 0, size)
-            // Unlike ReadableByteChannel which may not fill the buffer and returns -1 upon
-            // end-of-stream, we need to read as much as we can unless end-of-stream is reached.
-            while (buffer.hasRemaining()) {
-                val channelSize = try {
-                    channel.read(buffer)
-                } catch (e: IOException) {
-                    throw e.toErrnoException()
-                }
-                if (channelSize == -1) {
-                    break
-                }
-                this.offset += channelSize
-            }
-            return (this.offset - offset).toInt()
         }
 
         @Throws(ErrnoException::class)
         override fun onWrite(offset: Long, size: Int, data: ByteArray): Int {
             ensureNotReleased()
-            if (this.offset != offset) {
-                try {
-                    channel.position(offset)
-                } catch (e: IOException) {
-                    throw e.toErrnoException()
-                }
-                this.offset = offset
-            }
-            val buffer = ByteBuffer.wrap(data, 0, size)
             return try {
-                channel.write(buffer)
+                channel.position(offset)
+                channel.write(ByteBuffer.wrap(data, 0, size))
             } catch (e: IOException) {
                 throw e.toErrnoException()
-            }.also { this.offset += it.toLong() }
+            }
         }
 
         @Throws(ErrnoException::class)
@@ -396,6 +392,23 @@ class FileProvider : ContentProvider() {
 
         private const val CALLBACK_THREAD_COUNT = 4
     }
+}
+
+/**
+ * Unlike [SeekableByteChannel.read] which may not fill the buffer and returns -1 upon end-of-stream,
+ * this reads as much as possible unless end-of-stream is reached.
+ */
+@Throws(IOException::class)
+internal fun SeekableByteChannel.readFullyAt(position: Long, buffer: ByteBuffer): Int {
+    // Always set the position, because where a failed read has left the channel is unknown.
+    position(position)
+    val bufferPosition = buffer.position()
+    while (buffer.hasRemaining()) {
+        if (read(buffer) == -1) {
+            break
+        }
+    }
+    return buffer.position() - bufferPosition
 }
 
 val Path.fileProviderUri: Uri

@@ -22,12 +22,21 @@ import java.nio.channels.NonReadableChannelException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 abstract class AbstractFileByteChannel(
     private val isAppend: Boolean,
     private val shouldCancelRead: Boolean = true,
     private val joinCancelledRead: Boolean = false
 ) : ForceableChannel, SeekableByteChannel {
+    /** The largest read that the server can answer in full. */
+    protected open val maxReadSize: Int
+        get() = BUFFER_SIZE
+
+    protected open val readTimeoutMillis: Long
+        get() = TIMEOUT_MILLIS
+
     private var position = 0L
     private val readBuffer = ReadBuffer()
     private val ioLock = Any()
@@ -202,7 +211,12 @@ abstract class AbstractFileByteChannel(
         private val buffer = ByteBuffer.allocate(BUFFER_SIZE).apply { limit(0) }
         private var nextReadPosition = 0L
 
-        private val pendingReads = ArrayDeque<Pair<Long, Future<ByteBuffer>>>()
+        // Bytes to request ahead: grows while access is sequential, and drops to 0 upon a seek so
+        // that random access doesn't download megabytes of unused data.
+        private var readAheadSize = MIN_READ_AHEAD_SIZE
+        private var sizeSinceSeek = 0L
+
+        private val pendingReads = ArrayDeque<PendingRead>()
         private val pendingReadLock = Any()
 
         @Throws(IOException::class)
@@ -223,7 +237,13 @@ abstract class AbstractFileByteChannel(
 
         @Throws(IOException::class)
         private fun readIntoBuffer() {
-            val (position, future) = synchronized(pendingReadLock) {
+            val (position, size, future) = synchronized(pendingReadLock) {
+                // The buffer is only non-empty here if we've just read through all of it.
+                if (buffer.limit() > 0
+                    && (readAheadSize > 0 || sizeSinceSeek >= MIN_READ_SIZE)) {
+                    readAheadSize = (readAheadSize * 2)
+                        .coerceIn(MIN_READ_AHEAD_SIZE, MAX_READ_AHEAD_SIZE)
+                }
                 if (pendingReads.isEmpty()) {
                     readIntoBufferAsync()
                 } else {
@@ -231,13 +251,16 @@ abstract class AbstractFileByteChannel(
                 }
             }
             val newBuffer = try {
-                future.get()
+                future.get(readTimeoutMillis, TimeUnit.MILLISECONDS)
             } catch (e: CancellationException) {
                 failPendingReads(position)
                 throw InterruptedIOException().apply { initCause(e) }
             } catch (e: InterruptedException) {
                 failPendingReads(position)
                 throw InterruptedIOException().apply { initCause(e) }
+            } catch (e: TimeoutException) {
+                failPendingReads(position)
+                throw IOException(e)
             } catch (e: ExecutionException) {
                 failPendingReads(position)
                 val exception = e.cause ?: e
@@ -254,21 +277,43 @@ abstract class AbstractFileByteChannel(
                 return
             }
             synchronized(pendingReadLock) {
-                if (buffer.remaining() < BUFFER_SIZE) {
+                sizeSinceSeek += buffer.remaining()
+                if (buffer.remaining() < size) {
                     // A short read makes the positions of queued reads stale.
                     cancelPendingReadsLocked()
                     nextReadPosition = position + buffer.remaining()
                 }
-                while (pendingReads.size < MAX_PENDING_READS) {
-                    pendingReads.addLast(readIntoBufferAsync())
+                val maxPendingSize = if (readAheadSize > 0) {
+                    readAheadSize.toLong()
+                } else {
+                    // Servers may need more than one request for even the smallest read.
+                    MIN_READ_SIZE - sizeSinceSeek
+                }
+                while (pendingReads.size < MAX_PENDING_READS
+                    && pendingReads.sumOf { it.size } + nextReadSize <= maxPendingSize) {
+                    val pendingRead = try {
+                        readIntoBufferAsync()
+                    } catch (e: IOException) {
+                        // We already have data to return, so let the next read report the error.
+                        e.printStackTrace()
+                        break
+                    }
+                    pendingReads.addLast(pendingRead)
                 }
             }
         }
 
-        private fun readIntoBufferAsync(): Pair<Long, Future<ByteBuffer>> {
+        private val nextReadSize: Int
+            get() = (readAheadSize / 2).coerceIn(MIN_READ_SIZE, BUFFER_SIZE)
+                .coerceAtMost(maxReadSize)
+
+        @Throws(IOException::class)
+        private fun readIntoBufferAsync(): PendingRead {
             val position = nextReadPosition
-            nextReadPosition += BUFFER_SIZE
-            return position to onReadAsync(position, BUFFER_SIZE, TIMEOUT_MILLIS)
+            val size = nextReadSize
+            val future = onReadAsync(position, size, readTimeoutMillis)
+            nextReadPosition += size
+            return PendingRead(position, size, future)
         }
 
         private fun failPendingReads(position: Long) {
@@ -290,6 +335,8 @@ abstract class AbstractFileByteChannel(
                     cancelPendingReadsLocked()
                     buffer.limit(0)
                     nextReadPosition = newPosition
+                    readAheadSize = 0
+                    sizeSinceSeek = 0
                 }
             }
         }
@@ -302,7 +349,7 @@ abstract class AbstractFileByteChannel(
 
         private fun cancelPendingReadsLocked() {
             while (pendingReads.isNotEmpty()) {
-                val (_, future) = pendingReads.removeFirst()
+                val future = pendingReads.removeFirst().future
                 if (shouldCancelRead) {
                     future.cancel(true)
                     if (joinCancelledRead) {
@@ -317,9 +364,19 @@ abstract class AbstractFileByteChannel(
         }
     }
 
+    private data class PendingRead(
+        val position: Long,
+        val size: Int,
+        val future: Future<ByteBuffer>
+    )
+
     companion object {
         private const val BUFFER_SIZE = 1024 * 1024
-        private const val MAX_PENDING_READS = 3
+        // The largest read from FUSE, i.e. from another app reading through FileProvider.
+        private const val MIN_READ_SIZE = 128 * 1024
+        private const val MIN_READ_AHEAD_SIZE = 2 * MIN_READ_SIZE
+        private const val MAX_READ_AHEAD_SIZE = 3 * BUFFER_SIZE
+        private const val MAX_PENDING_READS = 8
         private const val TIMEOUT_MILLIS = 60_000L
     }
 }

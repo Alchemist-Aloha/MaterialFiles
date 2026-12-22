@@ -29,8 +29,9 @@ internal interface DirectoryBatchReader : Closeable {
 }
 
 /**
- * A directory opened on the server and read one `READDIR` batch at a time, with one speculative
- * next `READDIR` in flight so subsequent batches overlap with consumer processing.
+ * A directory opened on the server and read one `READDIR` batch at a time, with a growing number of
+ * further `READDIR`s in flight, since a batch is only about 100 files and would otherwise cost a
+ * round trip each.
  */
 internal class RemoteDirectoryReader private constructor(
     engine: SFTPEngine,
@@ -39,18 +40,21 @@ internal class RemoteDirectoryReader private constructor(
 ) : RemoteResource(engine, path, handle),
     DirectoryBatchReader {
     private var isAtEnd = false
-    private var nextPromise: Promise<Response, SFTPException>? = null
+    private val promises = ArrayDeque<Promise<Response, SFTPException>>()
+    private var pipelineSize = 1
 
     @Throws(IOException::class)
     override fun readBatch(): List<DirectoryEntry>? {
-        if (isAtEnd) {
-            return null
-        }
-        val promise = nextPromise ?: sendReaddir()
-        nextPromise = null
-        val response = promise.retrieve(requester.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
-        return when (response.type) {
-            PacketType.NAME -> {
+        while (true) {
+            if (promises.isEmpty()) {
+                if (isAtEnd) {
+                    return null
+                }
+                promises += sendReaddir()
+            }
+            val response = promises.removeFirst()
+                .retrieve(requester.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+            if (response.type == PacketType.NAME) {
                 val charset = requester.subsystem.remoteCharset
                 val count = response.readUInt32AsInt()
                 val entries = List(count) {
@@ -59,21 +63,25 @@ internal class RemoteDirectoryReader private constructor(
                     response.readString()
                     DirectoryEntry(name, response.readFileAttributes())
                 }.filter { it.name != "." && it.name != ".." }
-                // Prefetch the next batch while the caller processes the current one.
+                // Fetch further batches while the caller processes the current one.
+                pipelineSize = (pipelineSize * 2).coerceAtMost(MAX_PIPELINE_SIZE)
                 try {
-                    nextPromise = sendReaddir()
+                    while (!isAtEnd && promises.size < pipelineSize) {
+                        promises += sendReaddir()
+                    }
                 } catch (_: IOException) {
-                    // Defer error to the next readBatch() call so already-received entries are not lost.
-                    nextPromise = null
+                    // Defer error to a later readBatch() call so already-received entries are not lost.
                 }
-                entries
+                return entries
             }
-            PacketType.STATUS -> {
+            if (!isAtEnd) {
+                if (response.type != PacketType.STATUS) {
+                    throw SFTPException("Unexpected packet: ${response.type}")
+                }
                 response.ensureStatusIs(Response.StatusCode.EOF)
                 isAtEnd = true
-                null
             }
-            else -> throw SFTPException("Unexpected packet: ${response.type}")
+            // A server may handle requests in parallel, so the ones still in flight can have entries.
         }
     }
 
@@ -83,11 +91,13 @@ internal class RemoteDirectoryReader private constructor(
 
     @Throws(IOException::class)
     override fun close() {
-        nextPromise = null
+        promises.clear()
         super.close()
     }
 
     companion object {
+        private const val MAX_PIPELINE_SIZE = 8
+
         @Throws(IOException::class)
         fun open(engine: SFTPEngine, path: String): RemoteDirectoryReader {
             val request = engine.newRequest(PacketType.OPENDIR)

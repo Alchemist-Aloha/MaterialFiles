@@ -10,9 +10,10 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 
 abstract class ListAdapter<T, VH : RecyclerView.ViewHolder>(
-    callback: DiffUtil.ItemCallback<T>
+    callback: DiffUtil.ItemCallback<T>,
+    getKey: ((T) -> Any)? = null
 ) : RecyclerView.Adapter<VH>() {
-    private val listDiffer = ListDiffer(AdapterListUpdateCallback(this), callback)
+    private val listDiffer = ListDiffer(AdapterListUpdateCallback(this), callback, getKey)
 
     val list: List<T>
         get() = listDiffer.list

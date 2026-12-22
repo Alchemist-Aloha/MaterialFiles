@@ -24,14 +24,22 @@ import java.nio.channels.ClosedByInterruptException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 class FileByteChannel(
     private val file: File,
     isAppend: Boolean,
-    private val closeFileOnClose: Boolean = true
+    private val closeFileOnClose: Boolean = true,
+    private val onConnectionFailure: (() -> Unit)? = null
 // Cancelling reads leads to TransportException: Received response with unknown sequence number
 ) : AbstractFileByteChannel(isAppend, shouldCancelRead = false) {
     private val pendingWrites = ArrayDeque<PendingWrite>()
+
+    override val maxReadSize: Int = FileAccessor.getReadBufferSize(file)
+
+    override val readTimeoutMillis: Long
+        get() = READ_TIMEOUT_MILLIS
 
     @Throws(IOException::class)
     override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> {
@@ -124,7 +132,12 @@ class FileByteChannel(
                 closeSafe()
                 ClosedByInterruptException().apply { initCause(this@toIOException) }
             }
-            else -> IOException(this)
+            else -> {
+                if (isConnectionFailure) {
+                    onConnectionFailure?.invoke()
+                }
+                IOException(this)
+            }
         }
 
     @Throws(IOException::class)
@@ -175,12 +188,14 @@ class FileByteChannel(
     private fun awaitFirstPendingWrite() {
         val pendingWrite = pendingWrites.removeFirst()
         val bytesWritten = try {
-            pendingWrite.future.get()
+            pendingWrite.future.get(WRITE_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
         } catch (e: CancellationException) {
             throw InterruptedIOException().apply { initCause(e) }
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
             throw InterruptedIOException().apply { initCause(e) }
+        } catch (e: TimeoutException) {
+            throw SMBRuntimeException(e).toIOException()
         } catch (e: ExecutionException) {
             val cause = e.cause ?: e
             throw if (cause is SMBRuntimeException) cause.toIOException() else IOException(cause)
@@ -195,5 +210,19 @@ class FileByteChannel(
     companion object {
         // Bound memory use while keeping enough SMB requests in flight to hide LAN latency.
         private const val WRITE_PIPELINE_DEPTH = 4
+
+        private const val READ_TIMEOUT_MILLIS = 30_000L
+        private const val WRITE_TIMEOUT_MILLIS = 60_000L
     }
 }
+
+/** Whether the session is no longer usable, as opposed to the server failing a single request. */
+internal val SMBRuntimeException.isConnectionFailure: Boolean
+    get() {
+        val apiException = findCauseByClass<SMBApiException>() ?: return true
+        return when (apiException.status) {
+            NtStatus.STATUS_NETWORK_NAME_DELETED, NtStatus.STATUS_NETWORK_SESSION_EXPIRED,
+            NtStatus.STATUS_USER_SESSION_DELETED -> true
+            else -> false
+        }
+    }

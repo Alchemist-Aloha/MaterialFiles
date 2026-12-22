@@ -105,26 +105,31 @@ class LocalWatchService : AbstractWatchService<LocalWatchKey>() {
 
 fun NotifyEntryModifiedSeekableByteChannel(
     channel: SeekableByteChannel,
-    path: Path
+    path: Path,
+    /** Whether opening the channel already modified the file. */
+    isModified: Boolean = false
 ) : SeekableByteChannel =
     if (channel is ForceableChannel) {
-        NotifyEntryModifiedForceableSeekableByteChannel(channel, path)
+        NotifyEntryModifiedForceableSeekableByteChannel(channel, path, isModified)
     } else {
-        NotifyEntryModifiedNonForceableSeekableByteChannel(channel, path)
+        NotifyEntryModifiedNonForceableSeekableByteChannel(channel, path, isModified)
     }
 
 private class NotifyEntryModifiedNonForceableSeekableByteChannel(
     channel: SeekableByteChannel,
-    private val path: Path
+    private val path: Path,
+    private var isModified: Boolean
 ) : DelegateNonForceableSeekableByteChannel(channel) {
     override fun write(src: ByteBuffer): Int {
         return super.write(src).also {
+            isModified = true
             LocalWatchService.onEntryModified(path)
         }
     }
 
     override fun truncate(size: Long): SeekableByteChannel {
         return super.truncate(size).also {
+            isModified = true
             LocalWatchService.onEntryModified(path)
         }
     }
@@ -132,22 +137,28 @@ private class NotifyEntryModifiedNonForceableSeekableByteChannel(
     override fun close() {
         super.close()
 
-        LocalWatchService.onEntryModified(path)
+        // Reading a file, e.g. for its thumbnail, must not cause its directory to be reloaded.
+        if (isModified) {
+            LocalWatchService.onEntryModified(path)
+        }
     }
 }
 
 private class NotifyEntryModifiedForceableSeekableByteChannel(
     channel: SeekableByteChannel,
-    private val path: Path
+    private val path: Path,
+    private var isModified: Boolean
 ) : DelegateForceableSeekableByteChannel(channel) {
     override fun write(src: ByteBuffer): Int {
         return super.write(src).also {
+            isModified = true
             LocalWatchService.onEntryModified(path)
         }
     }
 
     override fun truncate(size: Long): SeekableByteChannel {
         return super.truncate(size).also {
+            isModified = true
             LocalWatchService.onEntryModified(path)
         }
     }
@@ -155,7 +166,10 @@ private class NotifyEntryModifiedForceableSeekableByteChannel(
     override fun close() {
         super.close()
 
-        LocalWatchService.onEntryModified(path)
+        // Reading a file, e.g. for its thumbnail, must not cause its directory to be reloaded.
+        if (isModified) {
+            LocalWatchService.onEntryModified(path)
+        }
     }
 }
 
