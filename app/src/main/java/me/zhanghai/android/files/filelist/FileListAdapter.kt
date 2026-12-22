@@ -28,7 +28,7 @@ import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
-import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.MaterialIcons
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
@@ -253,12 +253,18 @@ class FileListAdapter(
             }
         }
         holder.iconLayout.setOnClickListener { selectFile(file) }
-        val iconRes = file.mimeType.iconRes
         holder.iconImage.apply {
             isVisible = true
-            setImageResource(iconRes)
+            setImageBitmap(MaterialIcons.getBitmap(file, R.dimen.icon_size, context))
         }
-        holder.directoryThumbnailImage?.isVisible = isDirectory
+        holder.directoryThumbnailImage?.apply {
+            isVisible = isDirectory
+            if (isDirectory) {
+                setImageBitmap(
+                    MaterialIcons.getBitmap(file, R.dimen.directory_thumbnail_size, context)
+                )
+            }
+        }
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
         val shouldLoadThumbnailIcon = supportsThumbnail && holder.thumbnailIconImage != null &&
@@ -267,7 +273,7 @@ class FileListAdapter(
         holder.thumbnailIconImage?.apply {
             dispose()
             isVisible = !isDirectory
-            setImageResource(iconRes)
+            setImageBitmap(MaterialIcons.getBitmap(file, R.dimen.large_icon_size, context))
             if (shouldLoadThumbnailIcon) {
                 load(path to attributes)
             }

@@ -34,7 +34,7 @@ import me.zhanghai.android.files.databinding.FileJobConflictDialogViewBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
-import me.zhanghai.android.files.file.iconRes
+import me.zhanghai.android.files.file.MaterialIcons
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.appDirectoryPackageName
 import me.zhanghai.android.files.filelist.supportsThumbnail
@@ -157,7 +157,7 @@ class FileJobConflictDialogFragment : AppCompatDialogFragment() {
         val path = file.path
         iconImage.apply {
             isVisible = true
-            setImageResource(file.mimeType.iconRes)
+            setImageBitmap(MaterialIcons.getBitmap(file, R.dimen.icon_size, context))
         }
         val attributes = file.attributes
         thumbnailImage.apply {

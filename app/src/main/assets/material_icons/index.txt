@@ -1,0 +1,929 @@
+extension	3d	123dx	3dm	3ds	3mf	ac	catpart	catproduct	dae	dwg	dxf	f3d	fbx	glb	gltf	iam	ige	iges	igs	ipt	jt	mesh	mqo	o	obj	ply	pmd	pmx	prt	sab	sat	skp	sldasm	slddrw	sldprt	smb	smt	ste	step	stl	stp	usd	usdz	vac	vdp	vox	wire	wrl	x_b	x_t
+extension	abap	abap	acds	asddls
+extension	abc	abc
+extension	actionscript	as
+extension	ada	ada	adb	ads	ali
+extension	adobe-illustrator	ai	ait
+extension	adobe-photoshop	psb	psd	psdt
+extension	adobe-swc	swc
+extension	advpl	prw	prx
+extension	advpl-include	ch
+extension	advpl-ptm	ptm
+extension	advpl-tlpp	tlpp
+extension	android	apk	dex	smali
+extension	angular	module.js	module.ts	ng-template
+extension	angular-component	component.js	component.ts
+extension	angular-directive	directive.js	directive.ts
+extension	angular-guard	guard.js	guard.ts
+extension	angular-interceptor	interceptor.js	interceptor.ts
+extension	angular-pipe	filter.js	pipe.js	pipe.ts
+extension	angular-resolver	resolver.js	resolver.ts
+extension	angular-service	service.js	service.ts
+extension	antlr	g4
+extension	apiblueprint	apib	apiblueprint
+extension	applescript	applescript	ipa
+extension	apps-script	gs
+extension	arduino	ino
+extension	asciidoc	ad	adoc	asciidoc
+extension	assembly	a51	aea	agc	ags	argus	asm	binsource	inc	mitigus	ms	nasm	s
+extension	astro	astro
+extension	audio	8svx	aa	aac	aax	ac3	aif	aiff	alac	amr	ape	caf	cda	cdr	dss	ec3	efs	enc	flac	flp	gsm	it	m3u	m3u8	m4a	m4b	m4p	m4r	mid	mka	mmf	mod	mp3	mpc	mscz	mtm	mui	musx	mxl	nsa	opus	pkf	qcp	ra	rf64	rip	sdt	sesx	sf2	stap	tg	voc	vqf	wav	weba	wfp	wma	wpl	wproj	wv
+extension	autohotkey	ahk
+extension	autoit	au3
+extension	azure	azcli
+extension	azure-pipelines	azure-pipelines-main.yaml	azure-pipelines-main.yml	azure-pipelines.yaml	azure-pipelines.yml
+extension	ballerina	bal	balx
+extension	bazel	bazel	bzl
+extension	bbx	bbx
+extension	beancount	bean	beancount
+extension	bench-js	bench.cjs	bench.js	bench.mjs
+extension	bench-jsx	bench.jsx	bench.tsx
+extension	bench-ts	bench.cts	bench.mts	bench.ts
+extension	bibliography	bbl	bcf	bib	blg
+extension	bibtex-style	bst
+extension	bicep	bicep
+extension	blender	blend	blend1	blend2
+extension	blink	blink
+extension	brainfuck	b	bf
+extension	bruno	bru
+extension	bucklescript	cmj
+extension	c	c	i	mi
+extension	c3	c3
+extension	cabal	cabal
+extension	cadence	cdc
+extension	cairo	cairo
+extension	cake	cake
+extension	capnp	capnp
+extension	cbx	cbx
+extension	cds	cds
+extension	certificate	cer	cert	crt
+extension	chess	fen	pgn
+extension	chrome	crx
+extension	clojure	clj	cljc	cljs	cljx	clojure	edn
+extension	cmake	cmake
+extension	coala	coafile	coarc
+extension	cobol	cbl	cob
+extension	coconut	coco
+extension	coffee	coffee	cson	iced
+extension	coldfusion	cfc	cfm	cfml	lucee
+extension	coloredpetrinets	cpn	pnml
+extension	command	command
+extension	console	awk	bash	bash_aliases	bash_login	bash_logout	bash_profile	bashrc	bat	cmd	csh	cshrc	ebuild	eclass	exp	fish	ksh	nu	profile	sh	tcsh	tcshrc	xprofile	xsession	xsessionrc	xsh	yash_profile	yashrc	zlogin	zlogout	zprofile	zsh	zsh-theme	zshenv	zshrc
+extension	context	ctx
+extension	controller	controller.js	controller.ts
+extension	cpp	c++	c++m	cc	ccm	cp	cpp	cppm	cxx	cxxm	h.in	hpp.in	ii	ipp	ixx	mii	tpp	txx
+extension	crystal	cr	ecr
+extension	csharp	cs	csharp	csx
+extension	css	css
+extension	css-map	css.map
+extension	cucumber	feature	features
+extension	cuda	cu	cuh
+extension	cue	cue
+extension	d	d
+extension	dart	dart
+extension	dart_generated	freezed.dart	g.dart
+extension	database	accdb	accde	adp	bak	bdb	db	db3	dbf	dblite	dblite3	debugsymbols	dsql	fdb	feather	frm	gdb	ibd	kdbx	ldf	mdb	mde	mdf	myd	myi	ndf	odb	orc	parquet	pdb	pgsql	pkb	pks	plpgsql	postgres	psql	sdf	sql	sqlite	sqlite3	sqlnb
+extension	denizenscript	dsc
+extension	dependencies-update	.ncurc.js	.ncurc.json	.ncurc.yml
+extension	dhall	dhall	dhallb
+extension	diff	diff	rej
+extension	dinophp	bubble	html.bubble	php.bubble
+extension	disc	dmg	hdd	iso	qcow	qcow2	qed	vmdk
+extension	django	djt
+extension	dll	dll	ilk	so
+extension	docker	compose.yaml	compose.yml	containerfile	containerignore	docker-compose.yaml	docker-compose.yml	dockerfile	dockerignore
+extension	doctex-installer	ins
+extension	document	txt
+extension	dotjs	def	dot	jst
+extension	drawio	dio	drawio
+extension	drone	drone.yml
+extension	dtx	dtx
+extension	duc	duc
+extension	edge	edge
+extension	ejs	ejs
+extension	elixir	eex	ex	exs	heex	leex
+extension	elm	elm
+extension	email	edb	eml	emlx	ics	mbox	msg	oft	olm	ost	p7s	pst	rpmsg	tnef
+extension	epub	epub
+extension	erlang	erl
+extension	excalidraw	excalidraw	excalidraw.json	excalidraw.png	excalidraw.svg
+extension	exe	exe	msi
+extension	figma	fig
+extension	flash	swf
+extension	font	bmap	eot	fnt	font	fonts	mrf	ntf	odttf	otf	sui	suit	ttc	ttf	woff	woff2
+extension	forth	4th	frt	fth
+extension	fortran	f	f03	f08	f77	f90	f95
+extension	foxpro	fxp	prg
+extension	freemarker	ftl
+extension	fsharp	fs	fsi	fsproj	fsscript	fsx
+extension	gamemaker	gml	yy	yyp	yyz
+extension	garden	garden.yaml	garden.yml
+extension	gemini	gemini	gmi
+extension	git	patch
+extension	gitlab	gitlab-ci.yml
+extension	gleam	gleam
+extension	gnuplot	gnu	gnuplot	gp	gpi	plot	plt
+extension	go	go
+extension	godot	gd
+extension	godot-assets	gdextension	gdnlib	gdns	gdshader	gdshaderinc	godot	tres	tscn
+extension	gradle	gradle
+extension	grafana-alloy	alloy
+extension	grain	gr
+extension	graphcool	graphcool
+extension	graphql	gql	graphql
+extension	groovy	groovy	gvy
+extension	h	h
+extension	haml	haml
+extension	handlebars	handlebars	hbs	hjs	mustache
+extension	haskell	hs	lhs
+extension	haxe	hx
+extension	hcl	hcl
+extension	hex	bin	dat	hex
+extension	hip	hip
+extension	hjson	hjson
+extension	horusec	horusec-config.json
+extension	hpp	h++	hh	hp	hpp	hxx	inl	tcc
+extension	html	asp	aspx	htm	html	html_vm	jshtm	rhtml	shtml	volt	xht	xhtml
+extension	http	http	rest
+extension	huff	huff
+extension	hurl	hurl
+extension	i18n	lang	mo	po	pot	xlf
+extension	idris	ibc	idr
+extension	image	3fr	afphoto	ami	apx	ari	arw	ase	aseprite	avif	bay	bmp	bpg	braw	brk	cap	clip	cpt	cr2	cr3	crw	cur	data	dcr	dcs	dds	dng	drf	eip	eps	erf	exr	fff	fpx	gbr	gif	gpr	heic	heif	icns	ico	iiq	img	jb2	jbig2	jfif	jng	jpeg	jpg	jxl	jxr	k25	kdc	kra	ktx	ktx2	mdc	mdp	mef	mos	mrw	nef	nrw	obm	ora	orf	pbm	pdn	pef	pgf	pgm	pic	png	pnm	ppm	ptx	pxn	r3d	raf	raw	reb	rw2	rwl	rwz	sai	sr2	srf	srw	tga	tif	tiff	webp	x3f	xcf
+extension	imba	imba
+extension	instructions	instruction.md	instructions.md
+extension	jar	jar
+extension	java	jav	java	jsp
+extension	javaclass	class
+extension	javascript	cjs	es6	esx	js	mjs	pac
+extension	javascript-map	cjs.map	js.map	mjs.map
+extension	jenkins	jenkins	jenkinsfile
+extension	jinja	j2	jinja	jinja-html	jinja2
+extension	jsconfig	jsconfig.json
+extension	json	geojson	har	json	json5	jsonc	jsonl	jsonld	ndjson	ts.map	tsbuildinfo	webmanifest
+extension	json_schema	schema.json
+extension	julia	jl
+extension	jupyter	ipynb
+extension	kcl	k
+extension	key	asc	gpg	key	passwd	pem	pub	secret	sha256	sha256sum	sha256sums	shasum
+extension	kivy	kv
+extension	kl	kl
+extension	kotlin	kt	kts
+extension	kusto	kql
+extension	laravel	blade.php	inky.php
+extension	lbx	lbx
+extension	lean	lean
+extension	less	less
+extension	lib	a	lib
+extension	lilypond	ly
+extension	liquid	liquid
+extension	lisp	cl	fast	lisp	lsp
+extension	livescript	ls
+extension	lock	lock
+extension	log	log
+extension	lolcode	lol
+extension	lottie	lottie
+extension	lua	lua
+extension	luau	luau
+extension	lyric	lrc
+extension	macaulay2	m2
+extension	makefile	mk
+extension	markdoc	markdoc	markdoc.md	mdoc
+extension	markdown	copilotmd	litcoffee	markdn	markdown	md	mdown	mdtext	mdtxt	mdwn	mkd	mkdn	ronn	rst	workbook
+extension	markojs	marko
+extension	mathematica	nb
+extension	mdsvex	svx
+extension	mdx	mdx
+extension	merlin	merlin
+extension	mermaid	mermaid	mmd
+extension	meson	wrap
+extension	minecraft	mca	mcaddon	mcfunction	mcgame	mclevel	mcmeta	mcpack	mcproject	mcr	mcstructure	mctemplate	mcworld	mine	mus
+extension	mint	mint
+extension	mist	mist.js	mist.jsx	mist.ts	mist.tsx
+extension	mjml	mjml
+extension	mojo	mojo	🔥
+extension	moonscript	moon
+extension	mrpack	mrpack
+extension	mxml	mxml
+extension	ndst	ndst.json	ndst.yaml	ndst.yml
+extension	nextflow	nf
+extension	nginx	nginx	nginxconf	nginxconfig
+extension	nim	nim	nimble
+extension	nix	nix
+extension	nuget	nupkg	nuspec
+extension	nunjucks	njk	nunjucks
+extension	objective-c	m
+extension	objective-cpp	mm
+extension	ocaml	cmx	ml	mli
+extension	odin	odin
+extension	onnx	onnx
+extension	opa	rego
+extension	opam	opam
+extension	openapi	openapi.json	openapi.yaml	openapi.yml
+extension	opentofu	tofu
+extension	otne	otne
+extension	palette	act	gpl	pal
+extension	pascal	pas
+extension	pawn	amx	pwn
+extension	pdf	pdf
+extension	pdm	pdm.lock	pdm.toml
+extension	peg	cleanpeg	gram	peg	pegjs	pest
+extension	perl	pm	pod	psgi	raku	t
+extension	php	ctp	php	php4	php5	phtml
+extension	pinejs	pine
+extension	pipeline	pipeline
+extension	pkl	pkl
+extension	postcss	pcss	sss
+extension	powerpoint	odp	potm	potx	ppa	ppam	pps	ppsm	ppsx	ppt	pptm	pptx
+extension	powershell	ps1	ps1xml	psc1	psd1	psm1	psrc	pssc
+extension	prisma	prisma
+extension	processing	pde
+extension	prolog	p	pl	pro
+extension	prompt	prompt.md	prompts.md
+extension	proto	proto
+extension	pug	jade	pug
+extension	puppet	pp
+extension	purescript	pure	purs
+extension	python	cpy	gyp	gypi	ipy	py	pyi	pyt	pyw	rpy
+extension	python-misc	egg	pyc	whl
+extension	pytorch	pt	pth	pwf
+extension	qsharp	qs
+extension	quarto	qmd
+extension	quokka	quokka.js	quokka.jsx	quokka.ts	quokka.tsx
+extension	r	r	rhistory	rmd	rprofile	rt
+extension	racket	rkt
+extension	raml	raml
+extension	razor	cshtml	razor	vbhtml
+extension	rbxmk	rbxmk.lua	rbxmk.luau
+extension	rc	rc
+extension	react	jsx
+extension	react_ts	tsx
+extension	reason	re	rei
+extension	red	red
+extension	regedit	reg
+extension	rescript	res
+extension	rescript-interface	resi
+extension	restql	restql	rql
+extension	riot	riot	tag
+extension	roblox	rbxl	rbxlx	rbxm	rbxmx
+extension	robot	robot
+extension	routing	route.js	route.jsx	route.ts	route.tsx	routes.js	routes.jsx	routes.ts	routes.tsx	routing.js	routing.jsx	routing.ts	routing.tsx
+extension	ruby	erb	gemspec	podspec	rake	rb	rbi	rbs	rbx	rjs	ru
+extension	rust	ron	rs
+extension	safetensors	safetensors
+extension	salt	sls
+extension	san	san
+extension	sas	ast	astore	sas	sas7bdat	sashdat	sast
+extension	sass	sass	scss
+extension	sbt	sbt
+extension	scala	sc	scala
+extension	scheme	scm	ss
+extension	search	code-search
+extension	settings	cfg	cnf	conf	config	directory	dlc	ini	mak	npmrc	option	prefs	prop	properties	props	repo	settings	sln.dotsettings	sln.dotsettings.user	tool-versions
+extension	shader	cginc	comp	comp.glsl	comp.hlsl	compute	compute.glsl	compute.hlsl	computeshader	frag	frag.glsl	fragment.glsl	fragmentshader	fs.glsl	fx	fxh	geom	geom.glsl	geom.hlsl	geometry.glsl	geometry.hlsl	geometryshader	glsl	gs.glsl	hlsl	hlsli	pixel.hlsl	psh	px.hlsl	rahit	rahit.glsl	rcall	rcall.glsl	rchit	rchit.glsl	rgen	rgen.glsl	rint	rint.glsl	rmiss	rmiss.glsl	shader	slang	spv	tesc	tesc.glsl	tese	tese.glsl	tess.hlsl	tessellation.hlsl	ts.glsl	vert	vert.glsl	vertex.glsl	vertexshader	vs.glsl	vsh	wgsl
+extension	simulink	slx
+extension	siyuan	sy
+extension	sketch	sketch
+extension	skill	skill.md	skills.md
+extension	slim	slim
+extension	slint	60	slint
+extension	smarty	tpl
+extension	sml	cm	fun	grm	lex	mlb	mlton	sig	sml	use
+extension	snakemake	smk	snakemake
+extension	solidity	sol
+extension	spwn	spwn
+extension	stan	stan
+extension	steadybit	steadybit.yaml	steadybit.yml
+extension	storybook	stories.js	stories.jsx	stories.mdx	stories.svelte	stories.ts	stories.tsx	stories.vue	story.js	story.jsx	story.mdx	story.ts	story.tsx
+extension	sty	sty
+extension	stylable	st.css
+extension	stylus	styl
+extension	sublime	sublime-project	sublime-workspace
+extension	subtitles	ass	dfxp	sbv	srt	ssa	sub	ttml	vtt
+extension	svelte	svelte
+extension	svelte_js	svelte.js
+extension	svelte_ts	svelte.ts
+extension	svg	svg
+extension	swagger	swagger.json	swagger.yaml	swagger.yml
+extension	sway	sw
+extension	swc	swcrc
+extension	swift	swift	swiftdeps	swiftdoc	swiftmodule	swiftsourceinfo	xcplayground
+extension	table	csv	ods	psv	tsv	xls	xlsm	xlsx
+extension	tape	tape
+extension	taskfile	taskfile.yaml	taskfile.yml
+extension	tauri	tauri
+extension	tcl	do	tcl
+extension	teal	tl
+extension	templ	templ
+extension	template	template
+extension	terraform	terraformignore	tf	tf.json	tfbackend	tfstate	tfvars
+extension	test-js	cjs.snap	cy.js	e2e-spec.cjs	e2e-spec.js	e2e-spec.mjs	js.snap	mjs.snap	spec.cjs	spec.js	spec.mjs	test.cjs	test.js	test.mjs
+extension	test-jsx	cy.jsx	cy.tsx	jsx.snap	spec-d.tsx	spec.jsx	spec.tsx	test-d.tsx	test.jsx	test.tsx	tsx.snap
+extension	test-ts	cts.snap	cy.ts	e2e-spec.cts	e2e-spec.mts	e2e-spec.ts	mts.snap	spec-d.ts	spec.cts	spec.mts	spec.ts	test-d.ts	test.cts	test.mts	test.ts	ts.snap
+extension	tex	aux	clo	cls	latex	ltx	synctex	synctex.gz	tex	tikz
+extension	tldraw	tldr
+extension	tobi	tobi
+extension	toc	toc
+extension	todo	todo
+extension	toml	toml	tosd
+extension	toon	toon
+extension	tree	tree
+extension	tsconfig	tsconfig.json
+extension	tsil	ц
+extension	tune	env
+extension	twig	twig
+extension	twine	tw	twee
+extension	typescript	cts	ts
+extension	typescript-def	d.cts	d.ets	d.mts	d.ts
+extension	typst	typ
+extension	uiua	ua
+extension	uml	iuml	plantuml	pu	puml	wsd
+extension	unity	unity	unitypackage
+extension	url	url
+extension	vagrant	vagrantfile
+extension	vala	vala
+extension	vanilla-extract	css.cjs	css.js	css.jsx	css.mjs	css.ts	css.tsx
+extension	varnish	vcl
+extension	vedic	ved	veda	vedic
+extension	velocity	fhtml	vm	vtl
+extension	verified	sigstore.json
+extension	verilog	sv	svh	vhd	vhdl	vhdx
+extension	verse	verse
+extension	vfl	vfl
+extension	video	avi	flv	gifv	m2v	m4v	mkv	mov	mp2	mp4	mpe	mpeg	mpg	mpv	ogg	ogv	qt	rm	rmvb	vob	webm	wmv	yuv
+extension	vim	exrc	gvimrc	vim	viminfo	vimrc
+extension	virtual	vbox	vbox-prev	vdi
+extension	visualstudio	bas	csproj	ruleset	sln	slnf	slnx	suo	vb	vba	vbs	vcxitems	vcxitems.filters	vcxproj	vcxproj.filters	wixproj
+extension	vlang	v
+extension	vscode	code-profile	code-snippets	code-workplace	code-workspace	vscodeignore	vsix	vsixmanifest
+extension	vue	vue
+extension	wakatime	.wakatime-project
+extension	webassembly	wasm	wat
+extension	wepy	wpy
+extension	windicss	windi
+extension	wolframlanguage	wl	wls
+extension	word	doc	docx	odt	rtf
+extension	xaml	xaml
+extension	xml	ascx	atom	axaml	axml	bpmn	csl	csproj.user	dita	ditamap	dmn	dtd	dtml	ent	fxml	iml	isml	jmx	jrxml	launch	manifest	menu	opml	owl	plist	proj	project	publishsettings	pubxml	pubxml.user	rdf	resx	rng	rss	shproj	storyboard	targets	tld	tmlanguage	tmx	vbproj	vbproj.user	wsdl	wxi	wxl	wxs	xbl	xib	xliff	xml	xml.dist	xml.dist.sample	xmp	xoml	xpdl	xquery	xsd	xsl	xslt	xul
+extension	yaml	cff	eyaml	eyml	winget	yaml	yaml-tmlanguage	yaml-tmpreferences	yaml-tmtheme	yaml.dist	yml	yml.dist
+extension	yang	yang
+extension	zeabur	zeabur
+extension	zig	zig	zon
+extension	zip	001	7z	apfs	arj	br	brotli	bz2	bzip2	cab	cpio	deb	esd	far	fat	gz	gzip	hfs	lha	liz	lz	lz4	lz5	lzh	lzma	lzma2	ntfs	rar	rpm	squashfs	swm	tar	taz	tbz	tbz2	tgz	tlz	tpz	txz	tz	tzst	tzstd	wim	xar	xz	z	zip	zst	zstd
+file	adonis	.adonisrc.json	ace
+file	agent	agents.md
+file	amplify	amplify.yml
+file	android	androidmanifest.xml
+file	angular	.angular-cli.json	angular-cli.json	angular.json	ng-package.json
+file	apollo	apollo.config.js
+file	appveyor	.appveyor.yml	appveyor.yml
+file	appwrite	appwrite.js	appwrite.json	appwrite.ts
+file	architecture	architecture	architecture.md	architecture.rst	architecture.txt
+file	astro-config	astro.config.cjs	astro.config.cts	astro.config.js	astro.config.mjs	astro.config.mts	astro.config.ts
+file	astyle	.astylerc
+file	aurelia	aurelia.json
+file	authors	authors	authors.md	authors.rst	authors.txt	contributors	contributors.md	contributors.rst	contributors.txt
+file	auto	.autorc	auto-config.js	auto-config.json	auto-config.ts	auto-config.yaml	auto-config.yml	auto.config.js	auto.config.ts
+file	azure-pipelines	azure-pipelines-main.yaml	azure-pipelines-main.yml	azure-pipelines.yaml	azure-pipelines.yml
+file	babel	.babel-plugin-macrosrc	.babel-plugin-macrosrc.cjs	.babel-plugin-macrosrc.cts	.babel-plugin-macrosrc.js	.babel-plugin-macrosrc.json	.babel-plugin-macrosrc.json5	.babel-plugin-macrosrc.jsonc	.babel-plugin-macrosrc.mjs	.babel-plugin-macrosrc.mts	.babel-plugin-macrosrc.toml	.babel-plugin-macrosrc.ts	.babel-plugin-macrosrc.yaml	.babel-plugin-macrosrc.yml	.babelrc	.babelrc.cjs	.babelrc.cts	.babelrc.js	.babelrc.json	.babelrc.json5	.babelrc.jsonc	.babelrc.mjs	.babelrc.mts	.babelrc.toml	.babelrc.ts	.babelrc.yaml	.babelrc.yml	babel-plugin-macros.config.cjs	babel-plugin-macros.config.cts	babel-plugin-macros.config.js	babel-plugin-macros.config.json	babel-plugin-macros.config.json5	babel-plugin-macros.config.jsonc	babel-plugin-macros.config.mjs	babel-plugin-macros.config.mts	babel-plugin-macros.config.toml	babel-plugin-macros.config.ts	babel-plugin-macros.config.yaml	babel-plugin-macros.config.yml	babel-transform.js	babel.config.cjs	babel.config.cts	babel.config.js	babel.config.json	babel.config.json5	babel.config.jsonc	babel.config.mjs	babel.config.mts	babel.config.toml	babel.config.ts	babel.config.yaml	babel.config.yml
+file	bashly-settings	bashly-settings.yaml	bashly-settings.yml
+file	bazel	.bazelignore	.bazelrc	.bazelversion
+file	biome	.biome.json	.biome.jsonc	biome.json	biome.jsonc
+file	bitbucket	bitbucket-pipelines.yaml	bitbucket-pipelines.yml
+file	bithound	.bithoundrc
+file	blitz	.blitz.config.compiled.js	blitz.config.js	blitz.config.ts
+file	bower	.bowerrc	bower.json
+file	browserlist	.browserslistrc	browserslist
+file	buck	.buckconfig
+file	buildkite	buildkite.yaml	buildkite.yml
+file	bun	.bun-version	bun.lock	bun.lockb	bunfig.toml
+file	cabal	cabal.project	cabal.project.freeze	cabal.project.local
+file	caddy	caddyfile
+file	capacitor	capacitor.config.json	capacitor.config.ts
+file	changelog	changelog	changelog.md	changelog.rst	changelog.txt	changes	changes.md	changes.rst	changes.txt
+file	chromatic	chromatic.config.json
+file	circleci	circle.yml
+file	citation	citation.cff
+file	clangd	.clangd
+file	claude	claude.local.md	claude.md
+file	cline	.clinerules
+file	cloudfoundry	.cfignore
+file	cmake	cmakecache.txt	cmakelists.txt	cmakepresets.json
+file	code-climate	.codeclimate.yml
+file	codecov	.codecov.yaml	.codecov.yml	codecov.yaml	codecov.yml
+file	codeowners	codeowners	owners
+file	coderabbit-ai	.coderabbit.yaml	.coderabbit.yml
+file	commitizen	.cz.json	.cz.toml	.cz.yaml	.cz.yml	.czrc	cz.json	cz.toml	cz.yaml	cz.yml
+file	commitlint	.commitlint.yaml	.commitlint.yml	.commitlintrc	.commitlintrc.cjs	.commitlintrc.cts	.commitlintrc.js	.commitlintrc.json	.commitlintrc.json5	.commitlintrc.jsonc	.commitlintrc.mjs	.commitlintrc.mts	.commitlintrc.toml	.commitlintrc.ts	.commitlintrc.yaml	.commitlintrc.yml	commitlint.config.cjs	commitlint.config.cts	commitlint.config.js	commitlint.config.json	commitlint.config.json5	commitlint.config.jsonc	commitlint.config.mjs	commitlint.config.mts	commitlint.config.toml	commitlint.config.ts	commitlint.config.yaml	commitlint.config.yml
+file	concourse	concourse.yml
+file	conduct	code_of_conduct	code_of_conduct.md	code_of_conduct.txt
+file	console	.envrc	.hushlogin	apkbuild	bashrc_apple_terminal	commit-msg	pkgbuild	post-merge	pre-commit	pre-push	zlogin	zlogout	zprofile	zshenv	zshrc	zshrc_apple_terminal
+file	contentlayer	contentlayer.config.cjs	contentlayer.config.cts	contentlayer.config.js	contentlayer.config.mjs	contentlayer.config.mts	contentlayer.config.ts
+file	contributing	contributing	contributing.md	contributing.rst	contributing.txt
+file	copilot	.copilotignore	copilot-instructions.md
+file	craco	.cracorc	.cracorc.cjs	.cracorc.cts	.cracorc.js	.cracorc.json	.cracorc.json5	.cracorc.jsonc	.cracorc.mjs	.cracorc.mts	.cracorc.toml	.cracorc.ts	.cracorc.yaml	.cracorc.yml	craco.config.cjs	craco.config.cts	craco.config.js	craco.config.json	craco.config.json5	craco.config.jsonc	craco.config.mjs	craco.config.mts	craco.config.toml	craco.config.ts	craco.config.yaml	craco.config.yml
+file	credits	credits	credits.md	credits.rst	credits.txt
+file	cursor	.cursor	.cursor.json	.cursorignore	.cursorindexingignore	.cursorrc	.cursorrules
+file	cypress	cypress.config.cjs	cypress.config.cts	cypress.config.js	cypress.config.mjs	cypress.config.mts	cypress.config.ts	cypress.env.json	cypress.json
+file	dart	.pubignore
+file	deepsource	.deepsource.toml
+file	deno	deno.json	deno.jsonc	deno.lock
+file	dependabot	dependabot.yaml	dependabot.yml
+file	docker	compose.alpha.yaml	compose.alpha.yml	compose.beta.yaml	compose.beta.yml	compose.ci.yaml	compose.ci.yml	compose.dev.yaml	compose.dev.yml	compose.development.yaml	compose.development.yml	compose.local.yaml	compose.local.yml	compose.override.yaml	compose.override.yml	compose.prod.yaml	compose.prod.yml	compose.production.yaml	compose.production.yml	compose.stage.yaml	compose.stage.yml	compose.staging.yaml	compose.staging.yml	compose.test.yaml	compose.test.yml	compose.testing.yaml	compose.testing.yml	compose.web.yaml	compose.web.yml	compose.worker.yaml	compose.worker.yml	compose.yaml	compose.yml	containerfile	containerfile.alpha	containerfile.beta	containerfile.ci	containerfile.dev	containerfile.development	containerfile.local	containerfile.prod	containerfile.production	containerfile.stage	containerfile.staging	containerfile.test	containerfile.testing	containerfile.web	containerfile.worker	docker-compose.alpha.yaml	docker-compose.alpha.yml	docker-compose.beta.yaml	docker-compose.beta.yml	docker-compose.ci.yaml	docker-compose.ci.yml	docker-compose.dev.yaml	docker-compose.dev.yml	docker-compose.development.yaml	docker-compose.development.yml	docker-compose.local.yaml	docker-compose.local.yml	docker-compose.override.yaml	docker-compose.override.yml	docker-compose.prod.yaml	docker-compose.prod.yml	docker-compose.production.yaml	docker-compose.production.yml	docker-compose.stage.yaml	docker-compose.stage.yml	docker-compose.staging.yaml	docker-compose.staging.yml	docker-compose.test.yaml	docker-compose.test.yml	docker-compose.testing.yaml	docker-compose.testing.yml	docker-compose.web.yaml	docker-compose.web.yml	docker-compose.worker.yaml	docker-compose.worker.yml	docker-compose.yaml	docker-compose.yml	dockerfile	dockerfile.alpha	dockerfile.beta	dockerfile.ci	dockerfile.dev	dockerfile.development	dockerfile.local	dockerfile.prod	dockerfile.production	dockerfile.stage	dockerfile.staging	dockerfile.test	dockerfile.testing	dockerfile.web	dockerfile.windows	dockerfile.worker
+file	drizzle	drizzle.config.dev.js	drizzle.config.dev.json	drizzle.config.dev.ts	drizzle.config.js	drizzle.config.json	drizzle.config.prod.js	drizzle.config.prod.json	drizzle.config.prod.ts	drizzle.config.ts
+file	drone	.drone.yml
+file	duc	duc.fbs
+file	dune	dune	dune-project	dune-workspace	dune-workspace.dev
+file	editorconfig	.ecrc	.editorconfig	.editorconfig-checker.json
+file	email	.mailmap
+file	ember	.ember-cli	.ember-cli.js	ember-cli-builds.js
+file	esbuild	esbuild.cjs	esbuild.config.cjs	esbuild.config.cts	esbuild.config.js	esbuild.config.mjs	esbuild.config.mts	esbuild.config.ts	esbuild.cts	esbuild.dev.cjs	esbuild.dev.cts	esbuild.dev.js	esbuild.dev.mjs	esbuild.dev.mts	esbuild.dev.ts	esbuild.js	esbuild.mjs	esbuild.mts	esbuild.prod.cjs	esbuild.prod.cts	esbuild.prod.js	esbuild.prod.mjs	esbuild.prod.mts	esbuild.prod.ts	esbuild.stage.cjs	esbuild.stage.cts	esbuild.stage.js	esbuild.stage.mjs	esbuild.stage.mts	esbuild.stage.ts	esbuild.test.cjs	esbuild.test.cts	esbuild.test.js	esbuild.test.mjs	esbuild.test.mts	esbuild.test.ts	esbuild.ts
+file	eslint	.eslintcache	.eslintignore	.eslintrc	.eslintrc-jsdoc.js	.eslintrc-md.js	.eslintrc.base.json	.eslintrc.cjs	.eslintrc.cts	.eslintrc.js	.eslintrc.json	.eslintrc.json5	.eslintrc.jsonc	.eslintrc.mjs	.eslintrc.mts	.eslintrc.toml	.eslintrc.ts	.eslintrc.yaml	.eslintrc.yml	eslint-options.js	eslint.config.cjs	eslint.config.cts	eslint.config.js	eslint.config.json	eslint.config.json5	eslint.config.jsonc	eslint.config.mjs	eslint.config.mts	eslint.config.toml	eslint.config.ts	eslint.config.yaml	eslint.config.yml
+file	excalidraw	excalidraw	excalidraw.json	excalidraw.png	excalidraw.svg
+file	expo	.easignore	eas.json
+file	fastlane	appfile	fastfile
+file	favicon	favicon.ico
+file	firebase	.firebaserc	firebase.config.js	firebase.json	firestore.indexes.json	firestore.rules
+file	flow	.flowconfig
+file	fusebox	fuse.js
+file	garden	.gardenignore	garden.yaml	garden.yml	project.garden.yaml	project.garden.yml
+file	gatsby	gatsby-browser.js	gatsby-browser.tsx	gatsby-config.js	gatsby-config.mjs	gatsby-config.ts	gatsby-node.js	gatsby-node.mjs	gatsby-node.ts	gatsby-ssr.js	gatsby-ssr.tsx
+file	gcp	.gcloudignore
+file	gemfile	gemfile
+file	gemini-ai	.aiexclude	gemini.md
+file	git	.git	.git-blame-ignore	.git-blame-ignore-revs	.git-for-windows-updater	.gitattributes	.gitattributes-global	.gitattributes_global	.gitconfig	.gitignore	.gitignore-global	.gitignore_global	.gitinclude	.gitkeep	.gitmessage	.gitmodules	.gitpreserve	.keep	commit_editmsg	git-history	git-rebase-todo	merge_msg
+file	gitpod	.gitpod.yml
+file	gleam	gleam.toml
+file	go-mod	go.mod	go.sum	go.work	go.work.sum
+file	godot-assets	._sc_	.gdignore	_sc_
+file	google	google-services.json	googleservice-info.plist
+file	gradle	gradle-wrapper.properties	gradle.properties	gradlew	gradlew.bat
+file	graphcool	project.graphcool
+file	graphql	.graphqlconfig	.graphqlrc	.graphqlrc.cjs	.graphqlrc.cts	.graphqlrc.js	.graphqlrc.json	.graphqlrc.json5	.graphqlrc.jsonc	.graphqlrc.mjs	.graphqlrc.mts	.graphqlrc.toml	.graphqlrc.ts	.graphqlrc.yaml	.graphqlrc.yml	graphql.config.cjs	graphql.config.cts	graphql.config.js	graphql.config.json	graphql.config.json5	graphql.config.jsonc	graphql.config.mjs	graphql.config.mts	graphql.config.toml	graphql.config.ts	graphql.config.yaml	graphql.config.yml
+file	gridsome	gridsome.config.js	gridsome.server.js
+file	grunt	gruntfile.babel.coffee	gruntfile.babel.js	gruntfile.babel.ts	gruntfile.cjs	gruntfile.coffee	gruntfile.cts	gruntfile.js	gruntfile.ts
+file	gulp	gulpfile.babel.js	gulpfile.cjs	gulpfile.cts	gulpfile.js	gulpfile.mjs	gulpfile.mts	gulpfile.ts
+file	hack	.hhconfig
+file	hadolint	.hadolint.yaml	.hadolint.yml	hadolint.yaml	hadolint.yml
+file	happo	.happo.cjs	.happo.js	.happo.mjs
+file	hardhat	hardhat.config.js	hardhat.config.ts
+file	harmonix	harmonix.config.js	harmonix.config.ts
+file	helm	.helmignore
+file	heroku	procfile	procfile.windows
+file	histoire	.histoire.cjs	.histoire.cts	.histoire.js	.histoire.mjs	.histoire.mts	.histoire.ts	histoire.config.cjs	histoire.config.cts	histoire.config.js	histoire.config.mjs	histoire.config.mts	histoire.config.ts
+file	horusec	horusec-config.json
+file	hosts	hosts
+file	http	cname
+file	husky	.huskyrc	.huskyrc.cjs	.huskyrc.cts	.huskyrc.js	.huskyrc.json	.huskyrc.json5	.huskyrc.jsonc	.huskyrc.mjs	.huskyrc.mts	.huskyrc.toml	.huskyrc.ts	.huskyrc.yaml	.huskyrc.yml	husky.config.cjs	husky.config.cts	husky.config.js	husky.config.json	husky.config.json5	husky.config.jsonc	husky.config.mjs	husky.config.mts	husky.config.toml	husky.config.ts	husky.config.yaml	husky.config.yml
+file	ifanr-cloud	.mincloudrc	.qa-mincloudrc
+file	installation	install	installation
+file	instructions	instruction.md	instructions.md
+file	ionic	.io-config.json	ionic.config.json
+file	istanbul	.istanbul.yml	.nycrc	.nycrc.json	.nycrc.yaml	.nycrc.yml	nyc.config.cjs	nyc.config.js
+file	javascript	jakefile
+file	jenkins	jenkinsfile
+file	jest	.jestrc	.jestrc.js	.jestrc.json	jest-e2e.config.cjs	jest-e2e.config.cts	jest-e2e.config.js	jest-e2e.config.json	jest-e2e.config.mjs	jest-e2e.config.mts	jest-e2e.config.ts	jest-e2e.json	jest-github-actions-reporter.js	jest-preset.cjs	jest-preset.js	jest-preset.json	jest-preset.mjs	jest-unit.config.js	jest.config.cjs	jest.config.cts	jest.config.js	jest.config.json	jest.config.mjs	jest.config.mts	jest.config.ts	jest.e2e.config.cjs	jest.e2e.config.cts	jest.e2e.config.js	jest.e2e.config.json	jest.e2e.config.mjs	jest.e2e.config.mts	jest.e2e.config.ts	jest.e2e.json	jest.json	jest.preset.cjs	jest.preset.js	jest.preset.json	jest.preset.mjs	jest.setup.js	jest.setup.ts	jest.teardown.js
+file	jsconfig	jsconfig.json
+file	json	.esformatter	.jsbeautifyrc	.jscsrc	.jshintrc	.whitesource	cdp.pid	composer.lock
+file	jsr	jsr.json	jsr.jsonc
+file	just	.justfile	justfile
+file	karma	karma-main.js	karma-main.ts	karma.conf.coffee	karma.conf.js	karma.conf.ts	karma.config.js	karma.config.ts
+file	kcl	kcl.mod	kcl.yaml	kcl.yml
+file	key	.htpasswd	.secrets	sha256sums
+file	keystatic	keystatic.config.js	keystatic.config.jsx	keystatic.config.ts	keystatic.config.tsx
+file	kl	.kl
+file	knip	.knip.json	.knip.jsonc	knip.config.js	knip.config.ts	knip.js	knip.json	knip.jsonc	knip.ts
+file	kubernetes	.k8s.yaml	.k8s.yml	k8s.yaml	k8s.yml	kubernetes.yaml	kubernetes.yml
+file	label	tags
+file	laravel	artisan
+file	latexmk	.latexmkrc	latexmkrc
+file	lefthook	.lefthook-local.json	.lefthook-local.toml	.lefthook-local.yaml	.lefthook-local.yml	.lefthook.json	.lefthook.toml	.lefthook.yaml	.lefthook.yml	.lefthookrc	lefthook-local.json	lefthook-local.toml	lefthook-local.yaml	lefthook-local.yml	lefthook.json	lefthook.toml	lefthook.yaml	lefthook.yml	lefthookrc
+file	lerna	lerna.json
+file	liara	.liaraignore	liara.json
+file	license	copying	copying.md	copying.rst	copying.txt	copyright	copyright.md	copyright.rst	copyright.txt	licence	licence-agpl	licence-apache	licence-bsd	licence-gpl	licence-lgpl	licence-mit	licence.md	licence.rst	licence.txt	license	license-agpl	license-apache	license-bsd	license-gpl	license-lgpl	license-mit	license.md	license.rst	license.txt
+file	lighthouse	.lighthouserc.cjs	.lighthouserc.js	.lighthouserc.json	.lighthouserc.yaml	.lighthouserc.yml	lighthouserc.cjs	lighthouserc.js	lighthouserc.json	lighthouserc.yaml	lighthouserc.yml
+file	lintstaged	.lintstagedrc	.lintstagedrc.cjs	.lintstagedrc.js	.lintstagedrc.json	.lintstagedrc.mjs	.lintstagedrc.yaml	.lintstagedrc.yml	lint-staged.config.cjs	lint-staged.config.js	lint-staged.config.mjs	lint-staged.config.ts
+file	lock	security	security.md	security.txt
+file	lua	.luacheckrc
+file	luau	.luaurc
+file	lynx	lynx.config.cjs	lynx.config.cts	lynx.config.js	lynx.config.mjs	lynx.config.mts	lynx.config.ts
+file	makefile	gnumakefile	kbuild	makefile
+file	markdoc-config	markdoc.config.cjs	markdoc.config.cts	markdoc.config.js	markdoc.config.mjs	markdoc.config.mts	markdoc.config.ts
+file	markdownlint	.markdownlint-cli2.cjs	.markdownlint-cli2.jsonc	.markdownlint-cli2.mjs	.markdownlint-cli2.yaml	.markdownlint.json	.markdownlint.jsonc	.markdownlint.yaml	.markdownlint.yml	.markdownlintignore
+file	maven	jvm.config	maven.config	pom.xml
+file	mercurial	.hg	.hgflow	.hgignore	.hgrc	.hgtags	hgrc	mercurial.ini
+file	meson	meson.build	meson.options	meson_options.txt
+file	metro	metro.config.cjs	metro.config.cts	metro.config.js	metro.config.json	metro.config.mjs	metro.config.mts	metro.config.ts
+file	minecraft	.mcattributes	.mcdefinitions	.mcignore
+file	minecraft-fabric	fabric.mod.json
+file	mjml	.mjmlconfig
+file	mocha	.mocharc.cjs	.mocharc.js	.mocharc.json	.mocharc.jsonc	.mocharc.yaml	.mocharc.yml	mocha.opts
+file	modernizr	.modernizrrc	.modernizrrc.js	.modernizrrc.json
+file	moon	moon.yml
+file	nano-staged	.nano-staged.cjs	.nano-staged.js	.nano-staged.json	.nano-staged.mjs	.nanostagedrc	nano-staged.cjs	nano-staged.js	nano-staged.json	nano-staged.mjs
+file	nest	.nest-cli.json	.nestconfig.json	nest-cli.json	nestconfig.json
+file	netlify	netlify.json	netlify.toml	netlify.yaml	netlify.yml
+file	next	next.config.js	next.config.mjs	next.config.mts	next.config.ts
+file	nginx	nginx.conf
+file	nodejs	.esmrc	.node-version	.nvmrc	package-lock.json	package.json
+file	nodemon	nodemon-debug.json	nodemon.json
+file	npm	.npmignore	.npmrc
+file	nuget	.nuspec	nuget.config	nuget.exe
+file	nuxt	.nuxtignore	.nuxtrc	nuxt.config.js	nuxt.config.ts
+file	nx	.nxignore	nx.json
+file	openapi	openapi.json	openapi.yaml	openapi.yml
+file	opencode	opencode.json	opencode.jsonc
+file	oxc	.oxfmtrc.json	.oxfmtrc.jsonc	.oxlintrc.json	.oxlintrc.jsonc	oxfmt.config.ts	oxlint.config.ts
+file	packship	.packshiprc	.packshiprc.js	.packshiprc.json	.packshiprc.ts	packship.config.js	packship.config.json	packship.config.mjs	packship.config.mts	packship.config.ts
+file	panda	panda.config.cjs	panda.config.cts	panda.config.js	panda.config.mjs	panda.config.mts	panda.config.ts
+file	parcel	.parcelrc
+file	payload	payload.config.js	payload.config.mjs	payload.config.mts	payload.config.ts
+file	pdm	.pdm-python	pdm.lock	pdm.toml
+file	percy	.percy.yml
+file	php-cs-fixer	.php-cs-fixer.dist.php	.php-cs-fixer.php	.php_cs	.php_cs.dist	.php_cs.dist.php	.php_cs.php
+file	phpstan	phpstan.dist.neon	phpstan.neon	phpstan.neon.dist
+file	phpunit	.phpunit-watcher.yml	.phpunit.result.cache	phpunit-watcher.yml	phpunit-watcher.yml.dist	phpunit.xml	phpunit.xml.dist
+file	pkl	pklproject	pklproject.deps.json
+file	plastic	plastic.branchexplorer	plastic.selector	plastic.wktree	plastic.workspace	plastic.workspaces
+file	playwright	playwright-ct.config.cjs	playwright-ct.config.cts	playwright-ct.config.js	playwright-ct.config.mjs	playwright-ct.config.mts	playwright-ct.config.ts	playwright.config.base.cjs	playwright.config.base.cts	playwright.config.base.js	playwright.config.base.mjs	playwright.config.base.mts	playwright.config.base.ts	playwright.config.cjs	playwright.config.cts	playwright.config.js	playwright.config.mjs	playwright.config.mts	playwright.config.ts
+file	plop	plopfile.cjs	plopfile.js	plopfile.mjs	plopfile.ts
+file	pm2-ecosystem	ecosystem.config.cjs	ecosystem.config.cts	ecosystem.config.js	ecosystem.config.mjs	ecosystem.config.mts	ecosystem.config.ts
+file	pnpm	.pnpmfile.cjs	pnpm-lock.yaml	pnpm-workspace.yaml
+file	poetry	poetry.lock
+file	postcss	.postcssrc	.postcssrc.cjs	.postcssrc.cts	.postcssrc.js	.postcssrc.json	.postcssrc.json5	.postcssrc.jsonc	.postcssrc.mjs	.postcssrc.mts	.postcssrc.toml	.postcssrc.ts	.postcssrc.yaml	.postcssrc.yml	postcss.config.cjs	postcss.config.cts	postcss.config.js	postcss.config.json	postcss.config.json5	postcss.config.jsonc	postcss.config.mjs	postcss.config.mts	postcss.config.toml	postcss.config.ts	postcss.config.yaml	postcss.config.yml
+file	posthtml	.posthtmlrc	.posthtmlrc.cjs	.posthtmlrc.cts	.posthtmlrc.js	.posthtmlrc.json	.posthtmlrc.json5	.posthtmlrc.jsonc	.posthtmlrc.mjs	.posthtmlrc.mts	.posthtmlrc.toml	.posthtmlrc.ts	.posthtmlrc.yaml	.posthtmlrc.yml	posthtml.config.cjs	posthtml.config.cts	posthtml.config.js	posthtml.config.json	posthtml.config.json5	posthtml.config.jsonc	posthtml.config.mjs	posthtml.config.mts	posthtml.config.toml	posthtml.config.ts	posthtml.config.yaml	posthtml.config.yml
+file	pre-commit	.pre-commit-config.yaml	.pre-commit-hooks.yaml
+file	prettier	.prettierignore	.prettierrc	.prettierrc.cjs	.prettierrc.cts	.prettierrc.js	.prettierrc.json	.prettierrc.json5	.prettierrc.jsonc	.prettierrc.mjs	.prettierrc.mts	.prettierrc.toml	.prettierrc.ts	.prettierrc.yaml	.prettierrc.yml	prettier.config.cjs	prettier.config.cts	prettier.config.js	prettier.config.json	prettier.config.json5	prettier.config.jsonc	prettier.config.mjs	prettier.config.mts	prettier.config.toml	prettier.config.ts	prettier.config.yaml	prettier.config.yml
+file	prisma	prisma.config.cjs	prisma.config.cts	prisma.config.js	prisma.config.mjs	prisma.config.mts	prisma.config.ts	prisma.yml	prisma7.config.cjs	prisma7.config.cts	prisma7.config.js	prisma7.config.mjs	prisma7.config.mts	prisma7.config.ts
+file	protractor	protractor.conf.coffee	protractor.conf.js	protractor.conf.ts	protractor.config.js	protractor.config.ts
+file	pug	.pug-lintrc	.pug-lintrc.js	.pug-lintrc.json
+file	puppeteer	.puppeteerrc	.puppeteerrc.cjs	.puppeteerrc.cts	.puppeteerrc.js	.puppeteerrc.json	.puppeteerrc.json5	.puppeteerrc.jsonc	.puppeteerrc.mjs	.puppeteerrc.mts	.puppeteerrc.toml	.puppeteerrc.ts	.puppeteerrc.yaml	.puppeteerrc.yml	puppeteer.config.cjs	puppeteer.config.cts	puppeteer.config.js	puppeteer.config.json	puppeteer.config.json5	puppeteer.config.jsonc	puppeteer.config.mjs	puppeteer.config.mts	puppeteer.config.toml	puppeteer.config.ts	puppeteer.config.yaml	puppeteer.config.yml
+file	python-misc	.coverage	.coveragerc	.pylintrc	.python-version	.scrapy	celerybeat-schedule	celerybeat.pid	manifest.in	pipfile	py.typed	pylintrc	pyproject.toml	requirements.txt
+file	quasar	quasar.conf.js	quasar.conf.ts	quasar.config.cjs	quasar.config.js	quasar.config.ts
+file	r	.rhistory
+file	readme	readme	readme.md	readme.rst	readme.txt
+file	remark	.remarkignore	.remarkrc	.remarkrc.cjs	.remarkrc.js	.remarkrc.json	.remarkrc.mjs	.remarkrc.yaml	.remarkrc.yml
+file	remix	remix.config.js	remix.config.ts
+file	renovate	.renovaterc	.renovaterc.json	renovate-config.json	renovate.json	renovate.json5
+file	replit	.replit
+file	roadmap	milestones.md	milestones.txt	roadmap.md	roadmap.txt	timeline.md	timeline.txt
+file	robots	robots.txt
+file	rocket	.release-it.cjs	.release-it.js	.release-it.json	.release-it.toml	.release-it.ts	.release-it.yaml	.release-it.yml	.release-plz.toml	release-plz.toml	release.toml
+file	rolldown	rolldown.config.cjs	rolldown.config.cts	rolldown.config.js	rolldown.config.mjs	rolldown.config.mts	rolldown.config.ts
+file	rollup	rollup-config.js	rollup-config.mjs	rollup-config.ts	rollup.config.base.js	rollup.config.base.mjs	rollup.config.base.ts	rollup.config.common.js	rollup.config.common.mjs	rollup.config.common.ts	rollup.config.dev.js	rollup.config.dev.mjs	rollup.config.dev.ts	rollup.config.js	rollup.config.mjs	rollup.config.prod.js	rollup.config.prod.mjs	rollup.config.prod.ts	rollup.config.prod.vendor.js	rollup.config.prod.vendor.mjs	rollup.config.prod.vendor.ts	rollup.config.ts
+file	rome	rome.json
+file	routing	route.js	route.jsx	route.ts	route.tsx	router.js	router.jsx	router.ts	router.tsx	routes.js	routes.jsx	routes.ts	routes.tsx
+file	rspec	.rspec
+file	rstack	rsbuild.config.cjs	rsbuild.config.cts	rsbuild.config.js	rsbuild.config.mjs	rsbuild.config.mts	rsbuild.config.ts	rslib.config.cjs	rslib.config.cts	rslib.config.js	rslib.config.mjs	rslib.config.mts	rslib.config.ts	rslint.config.cjs	rslint.config.cts	rslint.config.js	rslint.config.mjs	rslint.config.mts	rslint.config.ts	rslint.json	rslint.jsonc	rspack.config.cjs	rspack.config.cts	rspack.config.js	rspack.config.mjs	rspack.config.mts	rspack.config.ts	rspress.config.cjs	rspress.config.cts	rspress.config.js	rspress.config.mjs	rspress.config.mts	rspress.config.ts	rstack.config.cjs	rstack.config.cts	rstack.config.js	rstack.config.mjs	rstack.config.mts	rstack.config.ts	rstest.config.cjs	rstest.config.cts	rstest.config.js	rstest.config.mjs	rstest.config.mts	rstest.config.ts
+file	rubocop	.rubocop-todo.yml	.rubocop.yml	.rubocop_todo.yml
+file	ruby	.ruby-version	appraisals	berksfile	berksfile.lock	brewfile	capfile	cheffile	dangerfile	deliverfile	guardfile	gymfile	hobofile	matchfile	podfile	puppetfile	rakefile	rantfile	scanfile	snapfile	thorfile
+file	ruff	.ruff.toml	ruff.toml
+file	scons	sconscript	sconstruct	scsub
+file	screwdriver	screwdriver.yaml	screwdriver.yml
+file	semantic-release	.releaserc	.releaserc.cjs	.releaserc.cts	.releaserc.js	.releaserc.json	.releaserc.json5	.releaserc.jsonc	.releaserc.mjs	.releaserc.mts	.releaserc.toml	.releaserc.ts	.releaserc.yaml	.releaserc.yml	release.config.cjs	release.config.cts	release.config.js	release.config.json	release.config.json5	release.config.jsonc	release.config.mjs	release.config.mts	release.config.toml	release.config.ts	release.config.yaml	release.config.yml
+file	semgrep	.semgrepignore	semgrep.yml
+file	sentry	.env.sentry-build-plugin	.sentryclirc	sentry.client.config.cjs	sentry.client.config.cts	sentry.client.config.js	sentry.client.config.mjs	sentry.client.config.mts	sentry.client.config.ts	sentry.edge.config.cjs	sentry.edge.config.cts	sentry.edge.config.js	sentry.edge.config.mjs	sentry.edge.config.mts	sentry.edge.config.ts	sentry.server.config.cjs	sentry.server.config.cts	sentry.server.config.js	sentry.server.config.mjs	sentry.server.config.mts	sentry.server.config.ts
+file	sequelize	.sequelizerc
+file	serverless	serverless.js	serverless.json	serverless.ts	serverless.yaml	serverless.yml
+file	settings	.buildignore	.clang-format	.clang-format-ignore	.clang-tidy	.conf	.jshintignore	.mrconfig	.yardopts	compile_flags.txt	manifest.mf
+file	shellcheck	.shellcheckrc	shellcheckrc
+file	skill	skill.md
+file	slug	.slugignore
+file	snakemake	snakefile
+file	snapcraft	snapcraft.yaml	snapcraft.yml
+file	snowpack	snowpack.config.cjs	snowpack.config.cts	snowpack.config.js	snowpack.config.json	snowpack.config.mjs	snowpack.config.mts	snowpack.config.ts	snowpack.deps.json
+file	snyk	.snyk
+file	sonarcloud	.sonarcloud.properties	sonar-project.properties	sonarcloud.yaml	sonarqube.analysis.xml
+file	stackblitz	.stackblitzrc
+file	steadybit	.steadybit.yaml	.steadybit.yml	steadybit.yaml	steadybit.yml
+file	stencil	stencil.config.js	stencil.config.ts
+file	stitches	stitches.config.js	stitches.config.ts
+file	stryker	.stryker.conf.cjs	.stryker.conf.js	.stryker.conf.json	.stryker.conf.mjs	.stryker.config.cjs	.stryker.config.js	.stryker.config.json	.stryker.config.mjs	stryker.conf.cjs	stryker.conf.js	stryker.conf.json	stryker.conf.mjs	stryker.config.cjs	stryker.config.js	stryker.config.json	stryker.config.mjs
+file	stylelint	.stylelintcache	.stylelintignore	.stylelintrc	.stylelintrc.cjs	.stylelintrc.cts	.stylelintrc.js	.stylelintrc.json	.stylelintrc.json5	.stylelintrc.jsonc	.stylelintrc.mjs	.stylelintrc.mts	.stylelintrc.toml	.stylelintrc.ts	.stylelintrc.yaml	.stylelintrc.yml	stylelint.config.cjs	stylelint.config.cts	stylelint.config.js	stylelint.config.json	stylelint.config.json5	stylelint.config.jsonc	stylelint.config.mjs	stylelint.config.mts	stylelint.config.toml	stylelint.config.ts	stylelint.config.yaml	stylelint.config.yml
+file	supabase	supabase.js	supabase.py	supabase.ts
+file	svelte	svelte.config.cjs	svelte.config.cts	svelte.config.js	svelte.config.mjs	svelte.config.mts	svelte.config.ts
+file	svgo	svgo.config.cjs	svgo.config.js	svgo.config.mjs
+file	svgr	.svgrrc	.svgrrc.cjs	.svgrrc.cts	.svgrrc.js	.svgrrc.json	.svgrrc.json5	.svgrrc.jsonc	.svgrrc.mjs	.svgrrc.mts	.svgrrc.toml	.svgrrc.ts	.svgrrc.yaml	.svgrrc.yml	svgr.config.cjs	svgr.config.cts	svgr.config.js	svgr.config.json	svgr.config.json5	svgr.config.jsonc	svgr.config.mjs	svgr.config.mts	svgr.config.toml	svgr.config.ts	svgr.config.yaml	svgr.config.yml
+file	swagger	swagger.json	swagger.yaml	swagger.yml
+file	swift	.swift-format	.swift-version	.swiftformat	.xcode-version
+file	syncpack	.syncpackrc	.syncpackrc.cjs	.syncpackrc.cts	.syncpackrc.js	.syncpackrc.json	.syncpackrc.json5	.syncpackrc.jsonc	.syncpackrc.mjs	.syncpackrc.mts	.syncpackrc.toml	.syncpackrc.ts	.syncpackrc.yaml	.syncpackrc.yml	syncpack.config.cjs	syncpack.config.cts	syncpack.config.js	syncpack.config.json	syncpack.config.json5	syncpack.config.jsonc	syncpack.config.mjs	syncpack.config.mts	syncpack.config.toml	syncpack.config.ts	syncpack.config.yaml	syncpack.config.yml
+file	tailwindcss	tailwind.config.cjs	tailwind.config.cts	tailwind.config.js	tailwind.config.mjs	tailwind.config.mts	tailwind.config.ts	tailwind.js	tailwind.ts
+file	taskfile	.taskrc.yaml	.taskrc.yml	taskfile.dist.yaml	taskfile.dist.yml	taskfile.yaml	taskfile.yml
+file	tauri	.taurignore	tauri.conf.json	tauri.config.json	tauri.linux.conf.json	tauri.macos.conf.json	tauri.windows.conf.json
+file	taze	.tazerc	.tazerc.json	taze.config.cjs	taze.config.cts	taze.config.js	taze.config.mjs	taze.config.mts	taze.config.ts
+file	textlint	.textlintignore	.textlintrc	.textlintrc.cjs	.textlintrc.js	.textlintrc.json	.textlintrc.yaml	.textlintrc.yml
+file	tilt	tiltfile
+file	tobimake	.tobimake
+file	todo	todo.md	todos.md
+file	travis	.travis.yml
+file	trigger	trigger.config.cjs	trigger.config.cts	trigger.config.js	trigger.config.mjs	trigger.config.mts	trigger.config.ts
+file	tsconfig	tsconfig.app.json	tsconfig.base.json	tsconfig.build.json	tsconfig.cjs.json	tsconfig.client.json	tsconfig.config.json	tsconfig.declaration.json	tsconfig.dev.json	tsconfig.doc.json	tsconfig.e2e.json	tsconfig.editor.json	tsconfig.eslint.json	tsconfig.esm.json	tsconfig.json	tsconfig.lib.json	tsconfig.lib.prod.json	tsconfig.main.json	tsconfig.mjs.json	tsconfig.node.json	tsconfig.paths.json	tsconfig.prod.json	tsconfig.renderer.json	tsconfig.server.json	tsconfig.spec.json	tsconfig.test.json	tsconfig.vitest.json	tsconfig.web.json	tsconfig.webworker.json	tsconfig.worker.json
+file	tsdoc	tsdoc.json
+file	tsdown	tsdown.config	tsdown.config.cjs	tsdown.config.cts	tsdown.config.js	tsdown.config.json	tsdown.config.mjs	tsdown.config.mts	tsdown.config.ts
+file	tune	.dev.vars	.env.alpha	.env.defaults	.env.dev	.env.dev.local	.env.development	.env.development.local	.env.dist	.env.e2e	.env.example	.env.local	.env.preprod	.env.preview	.env.prod	.env.prod.example	.env.prod.local	.env.production	.env.production.example	.env.production.local	.env.qa	.env.qa.local	.env.sample	.env.schema	.env.stage	.env.staging	.env.staging.local	.env.stg	.env.stg.local	.env.template	.env.test	.env.test.example	.env.test.local	.env.testing	.env.uat	.vars
+file	turborepo	turbo.json	turbo.jsonc
+file	typedoc	typedoc.js	typedoc.json
+file	typst	typst.toml
+file	umi	.umirc.cjs	.umirc.cts	.umirc.js	.umirc.mjs	.umirc.mts	.umirc.ts
+file	unlicense	unlicense	unlicense.txt
+file	unocss	uno.config.js	uno.config.mjs	uno.config.mts	uno.config.ts	unocss.config.js	unocss.config.mjs	unocss.config.mts	unocss.config.ts
+file	uv	.uv.toml	uv.lock	uv.toml
+file	vagrant	vagrantfile
+file	velite	velite.config.cjs	velite.config.cts	velite.config.js	velite.config.mjs	velite.config.mts	velite.config.ts
+file	vercel	.nowignore	.vercelignore	now.json	vercel.json	vercel.ts
+file	verdaccio	verdaccio.yml
+file	vfl	.vfl
+file	visualstudio	.vsconfig
+file	vite	vite.config.cjs	vite.config.cts	vite.config.js	vite.config.mjs	vite.config.mts	vite.config.ts
+file	vitest	vitest.config.cjs	vitest.config.cts	vitest.config.js	vitest.config.mjs	vitest.config.mts	vitest.config.ts	vitest.e2e.config.cjs	vitest.e2e.config.cts	vitest.e2e.config.js	vitest.e2e.config.mjs	vitest.e2e.config.mts	vitest.e2e.config.ts	vitest.unit.config.cjs	vitest.unit.config.cts	vitest.unit.config.js	vitest.unit.config.mjs	vitest.unit.config.mts	vitest.unit.config.ts	vitest.workspace.cjs	vitest.workspace.cts	vitest.workspace.js	vitest.workspace.mjs	vitest.workspace.mts	vitest.workspace.ts
+file	vlang	v.mod	vpkg.json
+file	vue-config	.vuerc	vetur.config.js	vetur.config.ts	volar.config.js	vue.config.cjs	vue.config.js	vue.config.mjs	vue.config.ts
+file	wakatime	.wakatime-project
+file	wallaby	wallaby.conf.js	wallaby.js
+file	wally	wally.toml
+file	warp	warp.md
+file	watchman	.watchmanconfig
+file	webhint	.hintrc
+file	webpack	webpack.base.cjs	webpack.base.cts	webpack.base.js	webpack.base.mjs	webpack.base.mts	webpack.base.ts	webpack.cjs	webpack.client.cjs	webpack.client.cts	webpack.client.js	webpack.client.mjs	webpack.client.mts	webpack.client.ts	webpack.common.cjs	webpack.common.cts	webpack.common.js	webpack.common.mjs	webpack.common.mts	webpack.common.ts	webpack.config.babel.cjs	webpack.config.babel.cts	webpack.config.babel.js	webpack.config.babel.mjs	webpack.config.babel.mts	webpack.config.babel.ts	webpack.config.base.babel.cjs	webpack.config.base.babel.cts	webpack.config.base.babel.js	webpack.config.base.babel.mjs	webpack.config.base.babel.mts	webpack.config.base.babel.ts	webpack.config.base.cjs	webpack.config.base.cts	webpack.config.base.js	webpack.config.base.mjs	webpack.config.base.mts	webpack.config.base.ts	webpack.config.cjs	webpack.config.client.cjs	webpack.config.client.cts	webpack.config.client.js	webpack.config.client.mjs	webpack.config.client.mts	webpack.config.client.ts	webpack.config.coffee	webpack.config.common.babel.cjs	webpack.config.common.babel.cts	webpack.config.common.babel.js	webpack.config.common.babel.mjs	webpack.config.common.babel.mts	webpack.config.common.babel.ts	webpack.config.common.cjs	webpack.config.common.cts	webpack.config.common.js	webpack.config.common.mjs	webpack.config.common.mts	webpack.config.common.ts	webpack.config.cts	webpack.config.dev.babel.cjs	webpack.config.dev.babel.cts	webpack.config.dev.babel.js	webpack.config.dev.babel.mjs	webpack.config.dev.babel.mts	webpack.config.dev.babel.ts	webpack.config.dev.cjs	webpack.config.dev.cts	webpack.config.dev.js	webpack.config.dev.mjs	webpack.config.dev.mts	webpack.config.dev.ts	webpack.config.js	webpack.config.main.cjs	webpack.config.main.cts	webpack.config.main.js	webpack.config.main.mjs	webpack.config.main.mts	webpack.config.main.ts	webpack.config.mjs	webpack.config.mts	webpack.config.prod.babel.cjs	webpack.config.prod.babel.cts	webpack.config.prod.babel.js	webpack.config.prod.babel.mjs	webpack.config.prod.babel.mts	webpack.config.prod.babel.ts	webpack.config.prod.cjs	webpack.config.prod.cts	webpack.config.prod.js	webpack.config.prod.mjs	webpack.config.prod.mts	webpack.config.prod.ts	webpack.config.production.babel.cjs	webpack.config.production.babel.cts	webpack.config.production.babel.js	webpack.config.production.babel.mjs	webpack.config.production.babel.mts	webpack.config.production.babel.ts	webpack.config.production.cjs	webpack.config.production.cts	webpack.config.production.js	webpack.config.production.mjs	webpack.config.production.mts	webpack.config.production.ts	webpack.config.renderer.cjs	webpack.config.renderer.cts	webpack.config.renderer.js	webpack.config.renderer.mjs	webpack.config.renderer.mts	webpack.config.renderer.ts	webpack.config.server.cjs	webpack.config.server.cts	webpack.config.server.js	webpack.config.server.mjs	webpack.config.server.mts	webpack.config.server.ts	webpack.config.staging.babel.cjs	webpack.config.staging.babel.cts	webpack.config.staging.babel.js	webpack.config.staging.babel.mjs	webpack.config.staging.babel.mts	webpack.config.staging.babel.ts	webpack.config.staging.cjs	webpack.config.staging.cts	webpack.config.staging.js	webpack.config.staging.mjs	webpack.config.staging.mts	webpack.config.staging.ts	webpack.config.test.cjs	webpack.config.test.cts	webpack.config.test.js	webpack.config.test.mjs	webpack.config.test.mts	webpack.config.test.ts	webpack.config.ts	webpack.config.vendor.cjs	webpack.config.vendor.cts	webpack.config.vendor.js	webpack.config.vendor.mjs	webpack.config.vendor.mts	webpack.config.vendor.production.cjs	webpack.config.vendor.production.cts	webpack.config.vendor.production.js	webpack.config.vendor.production.mjs	webpack.config.vendor.production.mts	webpack.config.vendor.production.ts	webpack.config.vendor.ts	webpack.cts	webpack.dev.cjs	webpack.dev.cts	webpack.dev.js	webpack.dev.mjs	webpack.dev.mts	webpack.dev.ts	webpack.development.cjs	webpack.development.cts	webpack.development.js	webpack.development.mjs	webpack.development.mts	webpack.development.ts	webpack.dist.cjs	webpack.dist.cts	webpack.dist.js	webpack.dist.mjs	webpack.dist.mts	webpack.dist.ts	webpack.js	webpack.mix.cjs	webpack.mix.cts	webpack.mix.js	webpack.mix.mjs	webpack.mix.mts	webpack.mix.ts	webpack.mjs	webpack.mts	webpack.prod.cjs	webpack.prod.config.cjs	webpack.prod.config.cts	webpack.prod.config.js	webpack.prod.config.mjs	webpack.prod.config.mts	webpack.prod.config.ts	webpack.prod.cts	webpack.prod.js	webpack.prod.mjs	webpack.prod.mts	webpack.prod.ts	webpack.production.cjs	webpack.production.cts	webpack.production.js	webpack.production.mjs	webpack.production.mts	webpack.production.ts	webpack.server.cjs	webpack.server.cts	webpack.server.js	webpack.server.mjs	webpack.server.mts	webpack.server.ts	webpack.test.cjs	webpack.test.cts	webpack.test.js	webpack.test.mjs	webpack.test.mts	webpack.test.ts	webpack.ts	webpackfile.cjs	webpackfile.cts	webpackfile.js	webpackfile.mjs	webpackfile.mts	webpackfile.ts
+file	werf	werf-giterminism.yaml	werf-giterminism.yml	werf-includes.lock	werf-includes.yaml	werf-includes.yml	werf.yaml	werf.yml
+file	windicss	windi.config.cjs	windi.config.cts	windi.config.js	windi.config.json	windi.config.ts
+file	wrangler	.wranglerignore	wrangler.json	wrangler.jsonc	wrangler.toml
+file	wxt	wxt.config.cjs	wxt.config.cts	wxt.config.js	wxt.config.mjs	wxt.config.mts	wxt.config.ts
+file	xaml	xamlstyler.json
+file	xmake	xmake	xmake.lua
+file	xml	.htaccess
+file	yarn	.yarn-integrity	.yarnclean	.yarnrc	.yarnrc.yaml	.yarnrc.yml	yarn-error.log	yarn.lock
+file	zeabur	zeabur.json	zeabur.json5	zeabur.jsonc	zeabur.toml	zeabur.yaml	zeabur.yml
+file	zizmor	zizmor.yaml	zizmor.yml
+directory	folder-admin	admin	admins	manager	managers	moderator	moderators
+directory	folder-android	android
+directory	folder-angular	angular
+directory	folder-animation	anim	animated	animation	animations	anims	easing	easings	motion	motions	transition	transitions
+directory	folder-ansible	ansible
+directory	folder-api	api	apis	restapi
+directory	folder-apollo	apollo	apollo-cache	apollo-client	apollo-config
+directory	folder-app	app	application	applications	apps
+directory	folder-appwrite	appwrite
+directory	folder-archive	arc	archival	archive	archives	arcs
+directory	folder-assembly	asm	assembly
+directory	folder-astro	astro
+directory	folder-atom	atom	atoms
+directory	folder-attachment	attachment	attachments
+directory	folder-audio	aud	audio	audios	auds	music	playlist	playlists	recordings	song	songs	sound	sounds	voice	voices
+directory	folder-aurelia	aurelia_project
+directory	folder-aws	aws	azure	gcp
+directory	folder-azure-pipelines	azure-pipelines	azure-pipelines-ci
+directory	folder-backup	back-up	back-ups	backup	backups	bak	baks	bkp	bkps	histories	history
+directory	folder-base	base	bases
+directory	folder-batch	batch	batches	batchs
+directory	folder-benchmark	bench	benches	benchmark	benchmarks	measure	measurement	measures	perf	performance	profiling
+directory	folder-bibliography	bibliographies	bibliography	book	books
+directory	folder-bicep	bicep
+directory	folder-blender	blender	blender-assets	blender-files	blender-models	blender-project
+directory	folder-bloc	bloc	blocs	cubit	cubits
+directory	folder-bluetooth	ble	bluetooth
+directory	folder-bower	bower_components
+directory	folder-bruno	bruno
+directory	folder-buildkite	buildkite
+directory	folder-cart	cart	shop	shopping	shopping-cart
+directory	folder-changesets	changeset	changesets
+directory	folder-ci	ci
+directory	folder-circleci	circleci
+directory	folder-class	class	classes	model	models	schema	schemas
+directory	folder-claude	claude
+directory	folder-client	client	clients	frontend	frontends	pwa	spa
+directory	folder-cline	cline_docs
+directory	folder-cloud-functions	cloud-functions	cloudfunctions	firebase-cloud-functions	firebase-cloudfunctions
+directory	folder-cloudflare	cloudflare
+directory	folder-cluster	cluster	clusters
+directory	folder-cobol	cobol
+directory	folder-command	cli	clis	cmd	command	commandline	commands
+directory	folder-components	components	fragments	widget	widgets
+directory	folder-config	cfg	cfgs	conf	config	configs	configuration	configurations	confs	meta-inf	option	options	pref	preference	preferences	prefs	properties	props	setting	settings
+directory	folder-connection	connection	connections	integration	integrations	remote	remotes
+directory	folder-console	console	game	games	ps4	ps5	switch	xbox
+directory	folder-constant	const	constant	constants	consts
+directory	folder-container	container	containers	devcontainer
+directory	folder-content	content	contents
+directory	folder-context	context	contexts
+directory	folder-contract	contract	contract-test	contract-testing	contract-tests	contracts	pact	pacts
+directory	folder-controller	controller	controllers	controls	handler	handlers	provider	providers	service	services
+directory	folder-core	core
+directory	folder-coverage	coverage	e2e	integration-test	integration-tests	it	nyc-output	nyc_output
+directory	folder-css	css	style	styles	stylesheet	stylesheets
+directory	folder-cue	cue	cues
+directory	folder-cursor	cursor
+directory	folder-custom	custom	customs
+directory	folder-cypress	cypress
+directory	folder-dal	dal	data-access	data-access-layer
+directory	folder-dart	dart	dart_tool	dart_tools
+directory	folder-database	data	database	databases	db	sql	storage
+directory	folder-debug	debug	debugger	debugging
+directory	folder-decorators	decorator	decorators
+directory	folder-delta	changes	delta	deltas
+directory	folder-deprecated	deprecated
+directory	folder-desktop	desktop	display
+directory	folder-development	dev	development
+directory	folder-directive	directive	directives
+directory	folder-dist	bin	build	builds	built	compiled	dist	distribution	out	output	outputs	release
+directory	folder-docker	docker	dockerfiles	dockerhub
+directory	folder-docs	article	articles	blog	diary	doc	docs	document	documentation	documents	knowledge	news	note	notes	post	posts	wiki
+directory	folder-download	download	downloader	downloaders	downloads
+directory	folder-drizzle	drizzle
+directory	folder-dump	dump	dumps
+directory	folder-eas	eas
+directory	folder-element	element	elements
+directory	folder-enum	enum	enums
+directory	folder-environment	env	environment	environments	envs	venv
+directory	folder-error	crash	crashes	err	error	errors	errs
+directory	folder-eslint	eslint	eslint-config	eslint-configs	eslint-plugin	eslint-plugins
+directory	folder-event	event	events
+directory	folder-examples	demo	demos	example	examples	sample	sample-data	samples
+directory	folder-expo	expo	expo-shared
+directory	folder-export	export	exported	exports
+directory	folder-fastlane	fastlane
+directory	folder-favicon	favicon	favicons
+directory	folder-features	feat	feats	feature	features
+directory	folder-filter	filter	filters
+directory	folder-firebase	firebase
+directory	folder-firestore	cloud-firestore	firebase-firestore	firestore
+directory	folder-flow	flow-typed
+directory	folder-flutter	flutter
+directory	folder-font	font	fonts	typeface	typefaces
+directory	folder-forgejo	forgejo
+directory	folder-form	form	forms
+directory	folder-functions	calc	calcs	calculation	calculations	composable	composables	func	funcs	function	functions	lambda	lambdas	logic	math	maths
+directory	folder-gamemaker	gamemaker	gamemaker2
+directory	folder-gemini-ai	gemini	gemini-ai	geminiai
+directory	folder-generator	auto	cfn-gen	gen	generated	generator	generators	gens
+directory	folder-gh-workflows	github/workflows
+directory	folder-git	git	githooks	patches	submodules
+directory	folder-gitea	gitea
+directory	folder-gitea-workflows	gitea/workflows
+directory	folder-github	github
+directory	folder-gitlab	gitlab
+directory	folder-global	global
+directory	folder-go	go	golang
+directory	folder-godot	godot	godot-cpp
+directory	folder-gradle	gradle
+directory	folder-graphql	gql	graphql
+directory	folder-guard	guard	guards
+directory	folder-gulp	gulp	gulp-tasks	gulpfile.babel.js	gulpfile.js	gulpfile.mjs	gulpfile.ts	gulpfiles
+directory	folder-helm	helm	helmchart	helmcharts
+directory	folder-helper	helper	helpers
+directory	folder-home	home	landing	main	start
+directory	folder-hook	hook	hooks
+directory	folder-husky	husky
+directory	folder-i18n	i18n	internationalization	l10n	lang	langs	language	languages	locale	locales	localization	translate	translation	translations	tx
+directory	folder-images	cam	camera	fig	figs	figure	figures	ico	icon	icons	icos	image	images	img	imgs	photo	photograph	photographs	photos	pic	pics	picture	pictures	screengrab	screengrabs	screenshot	screenshots	texture	textures
+directory	folder-import	import	imported	imports
+directory	folder-include	inc	inc64	include	includes	partial	partials
+directory	folder-input	in	input	inputs	io
+directory	folder-instructions	instruction	instructions
+directory	folder-intellij	idea
+directory	folder-interceptor	interceptor	interceptors
+directory	folder-interface	interface	interfaces
+directory	folder-ios	ios
+directory	folder-java	java
+directory	folder-javascript	cjs	javascript	javascripts	js	mjs
+directory	folder-jinja	j2	jinja	jinja2
+directory	folder-job	job	jobs
+directory	folder-json	json	jsonc	jsonl	jsons
+directory	folder-jupyter	ipynb	jupyter	notebook	notebooks
+directory	folder-keys	jwt	key	keys	secret	secrets	token	tokens
+directory	folder-kotlin	kotlin
+directory	folder-kubernetes	k8s	kubernetes
+directory	folder-kusto	kql	kusto
+directory	folder-layout	layout	layouts
+directory	folder-lefthook	lefthook	lefthook-local
+directory	folder-less	less
+directory	folder-lib	crates	external	externals	lib	lib64	libraries	library	libs	third-party	thirdparty	vendor	vendors
+directory	folder-license	license	licenses
+directory	folder-link	link	links
+directory	folder-linux	centos	deb	debian	deepin	linux	linuxbsd	mint	popos	ubuntu	unix	wsl
+directory	folder-liquibase	liquibase
+directory	folder-log	log	logging	logs
+directory	folder-lottie	lottie	lottiefiles	lotties
+directory	folder-lua	lua
+directory	folder-luau	luau
+directory	folder-macos	apple	ds_store	ipad	iphone	ipod	mac	macbook	macbook-air	macos	macosx	osx
+directory	folder-mail	email	emails	mail	mailers	mails	smtp
+directory	folder-mappings	mapping	mappings
+directory	folder-markdown	markdown	md
+directory	folder-mercurial	hg	hgext	hghooks
+directory	folder-messages	chat	chats	conversation	conversations	dialog	dialogs	forum	message	messages	messaging
+directory	folder-meta	meta	metadata
+directory	folder-metro	metro
+directory	folder-middleware	middleware	middlewares
+directory	folder-migrations	migration	migrations
+directory	folder-mjml	mjml
+directory	folder-mobile	mobile	mobiles	phone	phones	portability	portable
+directory	folder-mock	concept	concepts	draft	drafts	fixture	fixtures	mock	mocks	sketch	sketches
+directory	folder-mojo	mojo
+directory	folder-molecule	molecule	molecules
+directory	folder-moon	moon
+directory	folder-netlify	netlify
+directory	folder-next	next
+directory	folder-nginx	nginx
+directory	folder-node	node	node_modules	nodejs
+directory	folder-nuxt	nuxt
+directory	folder-obsidian	obsidian
+directory	folder-opencode	opencode
+directory	folder-organism	organism	organisms
+directory	folder-other	etc	extra	extras	misc	miscellaneous	other	others
+directory	folder-packages	dependencies	devpackages	package	packages	pkg	pkgs	serverpackages
+directory	folder-pdf	pdf	pdfs
+directory	folder-pdm	pdm-build	pdm-plugins
+directory	folder-php	php
+directory	folder-phpmailer	phpmailer
+directory	folder-pipe	pipe	pipeline	pipelines	pipes
+directory	folder-plastic	plastic
+directory	folder-plugin	addin	addins	addon	addons	extension	extensions	mod	modding	mods	module	modules	plugin	plugins
+directory	folder-policy	policies	policy
+directory	folder-postman	postman
+directory	folder-powershell	powershell	ps	ps1
+directory	folder-prisma	prisma	prisma/schema
+directory	folder-private	private
+directory	folder-project	proj	project	projects	projs
+directory	folder-prompts	prompt	prompts
+directory	folder-proto	proto	protobuf	protobufs	protos
+directory	folder-public	browser	browsers	proxy	public	site	web	website	websites	www	wwwroot
+directory	folder-python	pycache	pytest_cache	python
+directory	folder-pytorch	pytorch	torch
+directory	folder-quasar	quasar
+directory	folder-queue	bull	mq	queue	queues
+directory	folder-r	r
+directory	folder-redis	redis	redis-db	redislabs
+directory	folder-repository	repo	repos	repositories	repository
+directory	folder-resolver	resolver	resolvers
+directory	folder-resource	asset	assets	report	reports	res	resource	resources	static
+directory	folder-review	preview	previews	review	reviewed	reviews	revisal	revisals
+directory	folder-robot	agent	agents	bot	bots	robot	robots
+directory	folder-routes	navigation	navigations	router	routers	routes	routing
+directory	folder-rules	rule	rules	validation	validations	validator	validators
+directory	folder-rust	cargo	rust
+directory	folder-salt	salt	saltstack
+directory	folder-sandbox	playground	playgrounds	sandbox	sandboxes
+directory	folder-sass	sass	scss
+directory	folder-scala	scala
+directory	folder-scons	sconf_temp	scons	scons_cache
+directory	folder-scrap	scrap
+directory	folder-scripts	script	scripting	scripts	xtask
+directory	folder-secure	auth	authentication	cert	certificate	certificates	certs	cipher	cypher	secure	security	ssl	tls
+directory	folder-seeders	seed	seeders	seeding	seeds
+directory	folder-server	backend	backends	infra	infrastructure	inventories	inventory	server	servers
+directory	folder-serverless	serverless
+directory	folder-shader	glsl	hlsl	shader	shaders
+directory	folder-shared	common	shared
+directory	folder-simulations	sim	sims	simulation	simulations
+directory	folder-skills	skill	skills
+directory	folder-snapcraft	snap	snapcraft
+directory	folder-snippet	snippet	snippets
+directory	folder-src	code	source	sources	src	srcs
+directory	folder-src-tauri	src-tauri
+directory	folder-stack	stack	stacks
+directory	folder-stencil	stencil
+directory	folder-store	store	stores
+directory	folder-storybook	stories	storybook
+directory	folder-stylus	stylus
+directory	folder-sublime	sublime
+directory	folder-supabase	supabase
+directory	folder-svelte	svelte	svelte-kit
+directory	folder-svg	svg	svgs	vector	vectors
+directory	folder-swift	swift
+directory	folder-syntax	spellcheck	spellcheckers	syntax	syntaxes
+directory	folder-target	target
+directory	folder-taskfile	taskfile	taskfiles
+directory	folder-tasks	tasks	tickets
+directory	folder-television	television	tv
+directory	folder-temp	cache	cached	temp	tmp
+directory	folder-template	github/issue_template	github/pull_request_template	template	templates
+directory	folder-terraform	terraform
+directory	folder-test	snapshots	spec	specs	test	testfiles	testing	tests
+directory	folder-theme	color	colors	colour	colours	design	designs	palette	palettes	theme	themes
+directory	folder-toc	table-of-contents	toc
+directory	folder-tools	devtools	kit	kits	toolbox	toolboxes	tooling	toolkit	toolkits	tools
+directory	folder-trash	trash
+directory	folder-trigger	trigger	triggers
+directory	folder-turborepo	turbo
+directory	folder-typescript	@types	cts	mts	ts	types	typescript	typings
+directory	folder-ui	gui	presentation	ui	ux
+directory	folder-unity	unity
+directory	folder-update	update	updates	upgrade	upgrades
+directory	folder-upload	upload	uploads
+directory	folder-utils	util	utilities	utility	utils
+directory	folder-vercel	now	vercel
+directory	folder-verdaccio	verdaccio
+directory	folder-video	media	movie	movies	vid	video	videos	vids
+directory	folder-views	html	page	pages	public_html	screen	screens	view	views
+directory	folder-vm	vm	vms
+directory	folder-vscode	vscode	vscode-test
+directory	folder-vue	vue
+directory	folder-vuepress	vuepress
+directory	folder-wakatime	wakatime
+directory	folder-webpack	webpack
+directory	folder-windows	win	win10	win11	win32	windows	windows10	windows11	windowsnt	windowsxp	winnt	winxp
+directory	folder-wordpress	wordpress-org	wp-content
+directory	folder-yarn	yarn
+directory	folder-zeabur	zeabur
+directory	folder-zed	zed
