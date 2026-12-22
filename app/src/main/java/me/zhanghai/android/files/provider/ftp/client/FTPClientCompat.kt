@@ -3,6 +3,7 @@ package me.zhanghai.android.files.provider.ftp.client
 import org.apache.commons.net.ftp.FTPClient
 import org.apache.commons.net.ftp.FTPCmd
 import org.apache.commons.net.ftp.FTPFile
+import org.apache.commons.net.ftp.FTPReply
 import java.io.File
 import java.io.IOException
 import java.util.Calendar
@@ -46,5 +47,7 @@ fun FTPClient.setModificationTimeCompat(pathname: String, timeval: String): Bool
     if (hasFeature(FTPCmd.MFMT)) {
         setModificationTime(pathname, timeval)
     } else {
-        throw IOException("Missing feature ${FTPCmd.MFMT.command}")
+        throw NegativeReplyCodeException(
+            FTPReply.COMMAND_NOT_IMPLEMENTED, "Missing feature ${FTPCmd.MFMT.command}"
+        )
     }

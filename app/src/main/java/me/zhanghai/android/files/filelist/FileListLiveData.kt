@@ -62,7 +62,7 @@ class FileListLiveData(
             try {
                 loadDirectory(
                     path.newDirectoryStream(),
-                    if (path.isPipelinedRemotePath) REMOTE_PARALLELISM else 1,
+                    path.loadParallelism,
                     Path::loadFileItem, {
                         if (showProgress) {
                             fileList = it
@@ -108,12 +108,12 @@ class FileListLiveData(
         currentLoad = null
         future?.cancel(true)
     }
-
-    companion object {
-        private const val REMOTE_PARALLELISM = 8
-    }
 }
 
 /** Whether listing this directory is slow, but safe to do with concurrent requests. */
 val Path.isPipelinedRemotePath: Boolean
     get() = isSftpPath || isSmbPath
+
+/** The number of files to load at the same time. */
+val Path.loadParallelism: Int
+    get() = if (isPipelinedRemotePath) 8 else 1

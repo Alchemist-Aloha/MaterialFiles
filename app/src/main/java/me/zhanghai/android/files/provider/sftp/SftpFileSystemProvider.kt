@@ -332,6 +332,8 @@ object SftpFileSystemProvider : FileSystemProvider(), PathObservableProvider, Se
         listener: (List<Path>) -> Unit
     ) {
         directory as? SftpPath ?: throw ProviderMismatchException(directory.toString())
-        WalkFileTreeSearchable.search(directory, query, intervalMillis, listener)
+        WalkFileTreeSearchable.search(
+            directory, query, intervalMillis, listener, WalkFileTreeSearchable.REMOTE_PARALLELISM
+        )
     }
 }

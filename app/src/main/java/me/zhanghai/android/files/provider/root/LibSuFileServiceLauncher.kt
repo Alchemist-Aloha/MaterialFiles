@@ -36,7 +36,7 @@ object LibSuFileServiceLauncher {
         Shell.setDefaultBuilder(
             Shell.Builder.create()
                 .setInitializers(LibSuShellInitializer::class.java)
-                .setFlags(Shell.FLAG_MOUNT_MASTER or Shell.FLAG_REDIRECT_STDERR)
+                .setFlags(Shell.FLAG_MOUNT_MASTER)
                 .setTimeout(TimeUnit.MILLISECONDS.toSeconds(RootFileService.TIMEOUT_MILLIS))
         )
     }
@@ -66,7 +66,7 @@ object LibSuFileServiceLauncher {
                             // handle errors during shell creation.
                             suspendCancellableCoroutine<Unit> { continuation ->
                                 // Shell.getShell(GetShellCallback) doesn't allow handling errors.
-                                Shell.EXECUTOR.submit {
+                                Shell.EXECUTOR.execute {
                                     try {
                                         Shell.getShell()
                                         continuation.resume(Unit)

@@ -6,201 +6,166 @@
 package me.zhanghai.android.files.provider.common
 
 import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.FileVisitOption
-import java8.nio.file.FileVisitResult
-import java8.nio.file.FileVisitor
-import java8.nio.file.Files
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorCompletionService
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 object WalkFileTreeSearchable {
+    /** For providers that can handle concurrent requests over one connection. */
+    const val REMOTE_PARALLELISM = 8
+
+    /**
+     * @param parallelism The number of directories to list at the same time
+     */
     @Throws(IOException::class)
     fun search(
         directory: Path,
         query: String,
         intervalMillis: Long,
-        listener: (List<Path>) -> Unit
+        listener: (List<Path>) -> Unit,
+        parallelism: Int = 1
     ) {
         val paths = mutableListOf<Path>()
+        var lastProgressMillis = System.currentTimeMillis()
         // We cannot use Files.find() or Files.walk() because it cannot ignore exceptions.
-        walkFileTreeForSearch(directory, object : FileVisitor<Path> {
-            private var lastProgressMillis = System.currentTimeMillis()
-
-            @Throws(InterruptedIOException::class)
-            override fun preVisitDirectory(
-                directory: Path,
-                attributes: BasicFileAttributes
-            ): FileVisitResult {
-                visit(directory)
-                throwIfInterrupted()
-                return FileVisitResult.CONTINUE
+        walkFileTree(directory, parallelism) { path ->
+            val fileName = path.fileName
+            if (fileName != null && fileName.toString().contains(query, true)) {
+                paths.add(path)
             }
-
-            @Throws(InterruptedIOException::class)
-            override fun visitFile(file: Path, attributes: BasicFileAttributes): FileVisitResult {
-                visit(file)
-                throwIfInterrupted()
-                return FileVisitResult.CONTINUE
-            }
-
-            @Throws(InterruptedIOException::class)
-            override fun visitFileFailed(file: Path, exception: IOException): FileVisitResult {
-                if (exception is InterruptedIOException) {
-                    throw exception
-                }
-                exception.printStackTrace()
-                visit(file)
-                throwIfInterrupted()
-                return FileVisitResult.CONTINUE
-            }
-
-            @Throws(InterruptedIOException::class)
-            override fun postVisitDirectory(
-                directory: Path,
-                exception: IOException?
-            ): FileVisitResult {
-                if (exception is InterruptedIOException) {
-                    throw exception
-                }
-                exception?.printStackTrace()
-                throwIfInterrupted()
-                return FileVisitResult.CONTINUE
-            }
-
-            private fun visit(path: Path) {
-                // Exclude the directory being searched.
-                if (path == directory) {
-                    return
-                }
-                val fileName = path.fileName
-                if (fileName != null && fileName.toString().contains(query, true)) {
-                    paths.add(path)
-                }
-                if (paths.isNotEmpty()) {
-                    val currentTimeMillis = System.currentTimeMillis()
-                    if (currentTimeMillis >= lastProgressMillis + intervalMillis) {
-                        listener(paths)
-                        lastProgressMillis = currentTimeMillis
-                        paths.clear()
-                    }
+            if (paths.isNotEmpty()) {
+                val currentTimeMillis = System.currentTimeMillis()
+                if (currentTimeMillis >= lastProgressMillis + intervalMillis) {
+                    listener(paths)
+                    lastProgressMillis = currentTimeMillis
+                    paths.clear()
                 }
             }
-        })
+        }
         if (paths.isNotEmpty()) {
             listener(paths)
         }
     }
 
-    // This method traverses the first level first, before diving into child directories.
-    // FileVisitResult returned from visitor may be ignored and always considered CONTINUE.
+    /**
+     * Visits everything below [start] while following links and ignoring errors, with directories
+     * closer to [start] first.
+     */
     @Throws(IOException::class)
-    private fun walkFileTreeForSearch(start: Path, visitor: FileVisitor<in Path>): Path {
-        val attributes = try {
+    private fun walkFileTree(start: Path, parallelism: Int, visit: (Path) -> Unit) {
+        val startAttributes = try {
             start.readAttributes(BasicFileAttributes::class.java)
-        } catch (ignored: IOException) {
-            try {
-                start.readAttributes(BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-            } catch (e: IOException) {
-                visitor.visitFileFailed(start, e)
-                return start
-            }
-        }
-        if (!attributes.isDirectory) {
-            visitor.visitFile(start, attributes)
-            return start
-        }
-        val directoryStream = try {
-            start.newDirectoryStream()
+        } catch (e: InterruptedIOException) {
+            throw e
         } catch (e: IOException) {
-            visitor.visitFileFailed(start, e)
-            return start
+            e.printStackTrace()
+            return
         }
-        val directories = mutableListOf<Path>()
-        directoryStream.use {
-            visitor.preVisitDirectory(start, attributes)
+        if (!startAttributes.isDirectory) {
+            return
+        }
+        val executor = Executors.newFixedThreadPool(parallelism)
+        val completionService = ExecutorCompletionService<List<Entry>>(executor)
+        val isStopped = AtomicBoolean()
+        try {
+            var pendingCount = 0
+            fun list(directory: Directory) {
+                completionService.submit { directory.list(isStopped) }
+                ++pendingCount
+            }
+            list(Directory(start, startAttributes.fileKey(), null, false))
+            while (pendingCount > 0) {
+                val entries = completionService.take().get()
+                --pendingCount
+                for (entry in entries) {
+                    visit(entry.path)
+                    throwIfInterrupted()
+                    entry.directory?.let { list(it) }
+                }
+            }
+        } catch (e: InterruptedException) {
+            throw InterruptedIOException().apply { initCause(e) }
+        } catch (e: ExecutionException) {
+            throw e.cause!!
+        } finally {
+            // Let the calls already running finish, because interrupting them may leak remote
+            // handles.
+            isStopped.set(true)
+            executor.shutdown()
+        }
+    }
+
+    private class Entry(val path: Path, val directory: Directory?)
+
+    private class Directory(
+        private val path: Path,
+        private val fileKey: Any?,
+        private val parent: Directory?,
+        private val isBelowLink: Boolean
+    ) {
+        fun list(isStopped: AtomicBoolean): List<Entry> {
+            val entries = mutableListOf<Entry>()
+            if (isStopped.get()) {
+                return entries
+            }
             try {
-                for (path in directoryStream) {
-                    val attributes = try {
-                        path.readAttributes(BasicFileAttributes::class.java)
-                    } catch (ignored: IOException) {
-                        try {
-                            path.readAttributes(
-                                BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
-                            )
-                        } catch (e: IOException) {
-                            visitor.visitFileFailed(path, e)
-                            continue
+                path.newDirectoryStream().use { directoryStream ->
+                    for (path in directoryStream) {
+                        if (isStopped.get()) {
+                            break
                         }
-                    }
-                    visitor.visitFile(path, attributes)
-                    if (attributes.isDirectory) {
-                        directories.add(path)
+                        entries += Entry(path, getChildDirectory(path))
                     }
                 }
             } catch (e: DirectoryIteratorException) {
-                visitor.postVisitDirectory(start, e.cause)
-                return start
+                e.printStackTrace()
+            } catch (e: IOException) {
+                e.printStackTrace()
             }
+            return entries
         }
-        for (path in directories) {
-            Files.walkFileTree(
-                path, setOf(FileVisitOption.FOLLOW_LINKS), Int.MAX_VALUE,
-                object : FileVisitor<Path> {
-                    @Throws(InterruptedIOException::class)
-                    override fun preVisitDirectory(
-                        directory: Path,
-                        attributes: BasicFileAttributes
-                    ): FileVisitResult {
-                        if (directory == path) {
-                            return FileVisitResult.CONTINUE
-                        }
-                        return visitor.preVisitDirectory(directory, attributes)
-                    }
 
-                    @Throws(InterruptedIOException::class)
-                    override fun visitFile(
-                        file: Path,
-                        attributes: BasicFileAttributes
-                    ): FileVisitResult {
-                        if (file == path) {
-                            return FileVisitResult.CONTINUE
-                        }
-                        return visitor.visitFile(file, attributes)
-                    }
+        private fun getChildDirectory(path: Path): Directory? {
+            val isLink: Boolean
+            val attributes = try {
+                val attributes = path.readAttributes(
+                    BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
+                )
+                isLink = attributes.isSymbolicLink
+                if (isLink) path.readAttributes(BasicFileAttributes::class.java) else attributes
+            } catch (e: IOException) {
+                e.printStackTrace()
+                return null
+            }
+            if (!attributes.isDirectory) {
+                return null
+            }
+            val directory = Directory(path, attributes.fileKey(), this, isBelowLink || isLink)
+            // There can only be a loop with a link.
+            if (directory.isBelowLink
+                && generateSequence(this) { it.parent }.any { it.isSameFile(directory) }) {
+                return null
+            }
+            return directory
+        }
 
-                    @Throws(InterruptedIOException::class)
-                    override fun visitFileFailed(
-                        file: Path,
-                        exception: IOException
-                    ): FileVisitResult {
-                        if (file == path) {
-                            // We are searching and ignoring errors, so just print it.
-                            exception.printStackTrace()
-                            return FileVisitResult.CONTINUE
-                        }
-                        return visitor.visitFileFailed(file, exception)
-                    }
-
-                    @Throws(InterruptedIOException::class)
-                    override fun postVisitDirectory(
-                        directory: Path,
-                        exception: IOException?
-                    ): FileVisitResult {
-                        if (directory == path) {
-                            // We are searching and ignoring errors, so just print it.
-                            exception?.printStackTrace()
-                            return FileVisitResult.CONTINUE
-                        }
-                        return visitor.postVisitDirectory(path, exception)
-                    }
+        private fun isSameFile(other: Directory): Boolean =
+            if (fileKey != null && other.fileKey != null) {
+                fileKey == other.fileKey
+            } else {
+                try {
+                    path.isSameFile(other.path)
+                } catch (e: IOException) {
+                    e.printStackTrace()
+                    false
                 }
-            )
-        }
-        visitor.postVisitDirectory(start, null)
-        return start
+            }
     }
 
     @Throws(InterruptedIOException::class)

@@ -30,6 +30,7 @@ import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringPath
+import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.DelegateSchemeFileSystemProvider
 import me.zhanghai.android.files.provider.common.PathListDirectoryStream
 import me.zhanghai.android.files.provider.common.PathObservable
@@ -182,10 +183,29 @@ object WebDavFileSystemProvider : FileSystemProvider(), PathObservableProvider, 
         if (!(openOptions.create || openOptions.createNew) && fileResponse == null) {
             throw NoSuchFileException(file.toString())
         }
-        try {
-            return Client.put(file)
+        val outputStream = try {
+            Client.put(file)
         } catch (e: DavException) {
             throw e.toFileSystemException(file.toString())
+        }
+        // DavException isn't an IOException, which is all that callers of a stream handle.
+        return object : DelegateOutputStream(outputStream) {
+            override fun write(b: Int) = convertDavException { super.write(b) }
+
+            override fun write(b: ByteArray) = convertDavException { super.write(b) }
+
+            override fun write(b: ByteArray, off: Int, len: Int) =
+                convertDavException { super.write(b, off, len) }
+
+            override fun close() = convertDavException { super.close() }
+
+            private inline fun convertDavException(block: () -> Unit) {
+                try {
+                    block()
+                } catch (e: DavException) {
+                    throw e.toFileSystemException(file.toString())
+                }
+            }
         }
     }
 

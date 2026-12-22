@@ -255,7 +255,9 @@ class FileProvider : ContentProvider() {
             // Never continue with the content of a different file.
             if (newAttributes.size() != attributes.size()
                 || newAttributes.lastModifiedTime() != attributes.lastModifiedTime()) {
-                throw IOException("File changed while reopening: $this")
+                throw ReopeningByteChannel.FileChangedException(
+                    "File changed while reopening: $this"
+                )
             }
             newByteChannel(StandardOpenOption.READ)
         }

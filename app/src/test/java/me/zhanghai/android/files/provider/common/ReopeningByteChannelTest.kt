@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import java8.nio.channels.SeekableByteChannel
+import java8.nio.file.NoSuchFileException
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedChannelException
@@ -73,7 +74,9 @@ class ReopeningByteChannelTest {
     @Test
     fun recoversOnceReopeningWorksAgain() {
         var isOnline = false
-        val channel = ReopeningByteChannel(FakeChannel(readsUntilFailure = 0)) {
+        val channel = ReopeningByteChannel(
+            FakeChannel(readsUntilFailure = 0), reopenTimeoutMillis = 0
+        ) {
             if (isOnline) FakeChannel() else throw IOException("Offline")
         }
         repeat(2) {
@@ -85,6 +88,32 @@ class ReopeningByteChannelTest {
         val buffer = ByteBuffer.allocate(10)
         assertEquals(10, channel.readFullyAt(500, buffer))
         assertArrayEquals(data.copyOfRange(500, 510), buffer.array())
+    }
+
+    @Test(timeout = 10_000)
+    fun waitsForTheNetworkToComeBack() {
+        var reopenCount = 0
+        val channel = ReopeningByteChannel(FakeChannel(readsUntilFailure = 0)) {
+            if (++reopenCount < 3) throw IOException("Offline") else FakeChannel()
+        }
+        val buffer = ByteBuffer.allocate(10)
+        assertEquals(10, channel.readFullyAt(500, buffer))
+        assertArrayEquals(data.copyOfRange(500, 510), buffer.array())
+    }
+
+    @Test(timeout = 10_000)
+    fun failsAtOnceIfTheFileIsNotTheSameAnyMore() {
+        for (exception in listOf(
+            ReopeningByteChannel.FileChangedException("Changed"), NoSuchFileException("file")
+        )) {
+            var reopenCount = 0
+            val channel = ReopeningByteChannel(FakeChannel(readsUntilFailure = 0)) {
+                ++reopenCount
+                throw exception
+            }
+            assertThrows(exception.javaClass) { channel.read(ByteBuffer.allocate(1)) }
+            assertEquals(1, reopenCount)
+        }
     }
 
     @Test

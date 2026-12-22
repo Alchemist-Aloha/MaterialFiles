@@ -11,7 +11,6 @@ import java8.nio.charset.StandardCharsets
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.DelegateForceableSeekableByteChannel
-import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateNonForceableSeekableByteChannel
 import me.zhanghai.android.files.provider.common.ForceableChannel
 import me.zhanghai.android.files.provider.common.PosixFileMode
@@ -84,7 +83,7 @@ object ArchiveReader {
         require(!name.endsWith("/")) { "name $name should not end with a slash" }
         return ReadArchive.Entry(
             name, false, null, null, null, PosixFileType.DIRECTORY, 0, null, null,
-            PosixFileMode.DIRECTORY_DEFAULT, null
+            PosixFileMode.DIRECTORY_DEFAULT, null, -1
         )
     }
 
@@ -102,28 +101,13 @@ object ArchiveReader {
     }
 
     @Throws(IOException::class)
-    fun newInputStream(file: Path, passwords: List<String>, entry: ReadArchive.Entry): InputStream? {
+    fun open(file: Path, passwords: List<String>): SequentialEntryReader.OpenArchive {
         val charset = archiveFileNameCharset
         val (archive, closeable) = openArchive(file, passwords)
-        var successful = false
-        return try {
-            while (true) {
-                val currentEntry = archive.readEntry(charset) ?: break
-                if (currentEntry.name != entry.name) {
-                    continue
-                }
-                successful = true
-                break
-            }
-            if (successful) {
-                CloseableInputStream(archive.newDataInputStream(), closeable)
-            } else {
-                null
-            }
-        } finally {
-            if (!successful) {
-                closeable.close()
-            }
+        return object : SequentialEntryReader.OpenArchive, Closeable by closeable {
+            override fun nextEntryName(): String? = archive.readEntry(charset)?.name
+
+            override fun newDataInputStream(): InputStream = archive.newDataInputStream()
         }
     }
 
@@ -217,18 +201,6 @@ object ArchiveReader {
             } finally {
                 closeable.close()
             }
-        }
-    }
-
-    private class CloseableInputStream(
-        inputStream: InputStream,
-        private val closeable: Closeable
-    ) : DelegateInputStream(inputStream) {
-        @Throws(IOException::class)
-        override fun close() {
-            super.close()
-
-            closeable.close()
         }
     }
 }

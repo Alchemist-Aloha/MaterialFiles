@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.common
 
 import java8.nio.channels.SeekableByteChannel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -36,6 +37,9 @@ abstract class AbstractFileByteChannel(
 
     protected open val readTimeoutMillis: Long
         get() = TIMEOUT_MILLIS
+
+    protected open val readDispatcher: CoroutineDispatcher
+        get() = Dispatchers.IO
 
     private var position = 0L
     private val readBuffer = ReadBuffer()
@@ -69,7 +73,7 @@ abstract class AbstractFileByteChannel(
         timeoutMillis: Long
     ): Future<ByteBuffer> =
         @OptIn(DelicateCoroutinesApi::class)
-        GlobalScope.async(Dispatchers.IO) {
+        GlobalScope.async(readDispatcher) {
             withTimeout(timeoutMillis) {
                 runInterruptible {
                     onRead(position, size)
@@ -95,8 +99,12 @@ abstract class AbstractFileByteChannel(
                 onAppend(source)
                 position = onSize()
             } else {
-                onWrite(position, source)
-                position += remaining - source.remaining()
+                try {
+                    onWrite(position, source)
+                } finally {
+                    position += remaining - source.remaining()
+                    readBuffer.invalidate(position)
+                }
             }
             return remaining
         }
@@ -129,7 +137,6 @@ abstract class AbstractFileByteChannel(
             return this
         }
         synchronized(ioLock) {
-            readBuffer.reposition(position, newPosition)
             position = newPosition
         }
         return this
@@ -150,8 +157,12 @@ abstract class AbstractFileByteChannel(
             if (size >= currentSize) {
                 return this
             }
-            onTruncate(size)
-            position = position.coerceAtMost(size)
+            try {
+                onTruncate(size)
+                position = position.coerceAtMost(size)
+            } finally {
+                readBuffer.invalidate(position)
+            }
         }
         return this
     }
@@ -191,10 +202,11 @@ abstract class AbstractFileByteChannel(
                 return
             }
             isOpen = false
-            synchronized(ioLock) {
-                readBuffer.closeSafe()
-                onClose()
-            }
+        }
+        // This can't be nested in closeLock, because setClosed() may be called with ioLock held.
+        synchronized(ioLock) {
+            readBuffer.closeSafe()
+            onClose()
         }
     }
 
@@ -208,7 +220,7 @@ abstract class AbstractFileByteChannel(
     protected open fun onClose() {}
 
     private inner class ReadBuffer : Closeable {
-        private val buffer = ByteBuffer.allocate(BUFFER_SIZE).apply { limit(0) }
+        private val recentChunks = RecentChunks()
         private var nextReadPosition = 0L
 
         // Bytes to request ahead: grows while access is sequential, and drops to 0 upon a seek so
@@ -221,48 +233,41 @@ abstract class AbstractFileByteChannel(
 
         @Throws(IOException::class)
         fun read(destination: ByteBuffer): Int {
-            if (!buffer.hasRemaining()) {
-                readIntoBuffer()
-                if (!buffer.hasRemaining()) {
+            while (true) {
+                val size = recentChunks.read(position, destination)
+                if (size > 0) {
+                    return size
+                }
+                if (!readNextChunk()) {
                     return -1
                 }
             }
-            val length = destination.remaining().coerceAtMost(buffer.remaining())
-            val bufferLimit = buffer.limit()
-            buffer.limit(buffer.position() + length)
-            destination.put(buffer)
-            buffer.limit(bufferLimit)
-            return length
         }
 
+        /** @return Whether there's more to read. */
         @Throws(IOException::class)
-        private fun readIntoBuffer() {
-            val (position, size, future) = synchronized(pendingReadLock) {
-                // The buffer is only non-empty here if we've just read through all of it.
-                if (buffer.limit() > 0
-                    && (readAheadSize > 0 || sizeSinceSeek >= MIN_READ_SIZE)) {
-                    readAheadSize = (readAheadSize * 2)
-                        .coerceIn(MIN_READ_AHEAD_SIZE, MAX_READ_AHEAD_SIZE)
-                }
+        private fun readNextChunk(): Boolean {
+            val (chunkPosition, size, future) = synchronized(pendingReadLock) {
+                prepareForPositionLocked()
                 if (pendingReads.isEmpty()) {
                     readIntoBufferAsync()
                 } else {
                     pendingReads.removeFirst()
                 }
             }
-            val newBuffer = try {
+            val buffer = try {
                 future.get(readTimeoutMillis, TimeUnit.MILLISECONDS)
             } catch (e: CancellationException) {
-                failPendingReads(position)
+                failPendingReads(chunkPosition)
                 throw InterruptedIOException().apply { initCause(e) }
             } catch (e: InterruptedException) {
-                failPendingReads(position)
+                failPendingReads(chunkPosition)
                 throw InterruptedIOException().apply { initCause(e) }
             } catch (e: TimeoutException) {
-                failPendingReads(position)
+                failPendingReads(chunkPosition)
                 throw IOException(e)
             } catch (e: ExecutionException) {
-                failPendingReads(position)
+                failPendingReads(chunkPosition)
                 val exception = e.cause ?: e
                 if (exception is IOException) {
                     throw exception
@@ -270,18 +275,17 @@ abstract class AbstractFileByteChannel(
                     throw IOException(exception)
                 }
             }
-            buffer.clear()
-            buffer.put(newBuffer)
-            buffer.flip()
             if (!buffer.hasRemaining()) {
-                return
+                failPendingReads(chunkPosition)
+                return false
             }
+            recentChunks.add(chunkPosition, buffer)
             synchronized(pendingReadLock) {
                 sizeSinceSeek += buffer.remaining()
                 if (buffer.remaining() < size) {
                     // A short read makes the positions of queued reads stale.
                     cancelPendingReadsLocked()
-                    nextReadPosition = position + buffer.remaining()
+                    nextReadPosition = chunkPosition + buffer.remaining()
                 }
                 val maxPendingSize = if (readAheadSize > 0) {
                     readAheadSize.toLong()
@@ -299,6 +303,37 @@ abstract class AbstractFileByteChannel(
                         break
                     }
                     pendingReads.addLast(pendingRead)
+                }
+            }
+            return true
+        }
+
+        /** Makes the next chunk either contain the current position or lead to it. */
+        private fun prepareForPositionLocked() {
+            val nextChunkPosition = pendingReads.firstOrNull()?.position ?: nextReadPosition
+            val isContinuation = recentChunks.endsAt(position)
+            val skippedSize = position - nextChunkPosition
+            when {
+                // What's skipped was already requested, and is often read afterwards.
+                position <= nextReadPosition
+                    && skippedSize in 0..RecentChunks.MAX_NEARBY_DISTANCE ->
+                    if ((isContinuation || skippedSize > 0)
+                        && (readAheadSize > 0 || sizeSinceSeek >= MIN_READ_SIZE)) {
+                        readAheadSize = (readAheadSize * 2)
+                            .coerceIn(MIN_READ_AHEAD_SIZE, MAX_READ_AHEAD_SIZE)
+                    }
+                else -> {
+                    cancelPendingReadsLocked()
+                    val distance = nextReadPosition - position
+                    readAheadSize = if (isContinuation
+                        && distance in 1..RecentChunks.MAX_NEARBY_DISTANCE) {
+                        // Reads are alternating with the position ahead, so read up to there.
+                        distance.toInt().coerceAtLeast(MIN_READ_AHEAD_SIZE)
+                    } else {
+                        0
+                    }
+                    nextReadPosition = position
+                    sizeSinceSeek = 0
                 }
             }
         }
@@ -323,21 +358,12 @@ abstract class AbstractFileByteChannel(
             }
         }
 
-        fun reposition(oldPosition: Long, newPosition: Long) {
-            if (newPosition == oldPosition) {
-                return
-            }
-            val newBufferPosition = buffer.position() + (newPosition - oldPosition)
-            if (newBufferPosition in 0..buffer.limit()) {
-                buffer.position(newBufferPosition.toInt())
-            } else {
-                synchronized(pendingReadLock) {
-                    cancelPendingReadsLocked()
-                    buffer.limit(0)
-                    nextReadPosition = newPosition
-                    readAheadSize = 0
-                    sizeSinceSeek = 0
-                }
+        /** Discards everything that was read before the file was changed. */
+        fun invalidate(position: Long) {
+            synchronized(pendingReadLock) {
+                cancelPendingReadsLocked()
+                recentChunks.clear()
+                nextReadPosition = position
             }
         }
 

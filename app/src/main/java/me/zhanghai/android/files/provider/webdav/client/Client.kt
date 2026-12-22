@@ -31,6 +31,7 @@ import java.net.HttpURLConnection
 import java.time.Instant
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.TimeUnit
 import java8.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.app.okHttpClient
 import me.zhanghai.android.files.provider.common.LocalWatchService
@@ -68,6 +69,10 @@ object Client {
                 client = okHttpClient.newBuilder()
                     // Turn off follow redirects for PROPFIND.
                     .followRedirects(false)
+                    // Servers may need a while to list a large directory or finish an upload.
+                    .connectTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(60, TimeUnit.SECONDS)
+                    .writeTimeout(60, TimeUnit.SECONDS)
                     .cookieJar(MemoryCookieJar())
                     .addNetworkInterceptor(authenticatorInterceptor)
                     .authenticator(authenticatorInterceptor)

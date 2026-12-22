@@ -25,6 +25,7 @@ import okio.Pipe
 import okio.buffer
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.nio.ByteBuffer
@@ -32,7 +33,7 @@ import java.util.concurrent.CountDownLatch
 
 @Throws(DavException::class, IOException::class)
 fun DavResource.getCompat(accept: String, headers: Headers?): InputStream =
-    get(accept, headers).also { checkStatus(it) }.body!!.byteStream()
+    get(accept, headers).also { it.closeOnFailure { checkStatus(it) } }.body!!.byteStream()
 
 @Throws(DavException::class, IOException::class)
 fun DavResource.getRangeCompat(
@@ -52,9 +53,11 @@ fun DavResource.getRangeCompat(
         httpClient.newCall(request.build()).execute()
     }
         .also {
-            checkStatus(it)
-            if (it.code != HttpURLConnection.HTTP_PARTIAL) {
-                throw HttpException(it)
+            it.closeOnFailure {
+                checkStatus(it)
+                if (it.code != HttpURLConnection.HTTP_PARTIAL) {
+                    throw HttpException(it)
+                }
             }
         }
         .body!!.byteStream()
@@ -67,7 +70,7 @@ fun DavResource.putCompat(
     ifNoneMatch: Boolean = false,
     headers: Map<String, String> = emptyMap(),
 ): OutputStream {
-    val pipe = Pipe(DEFAULT_BUFFER_SIZE.toLong())
+    val pipe = Pipe(PUT_BUFFER_SIZE)
     val body = object : RequestBody() {
         override fun contentType(): MediaType? = null
         override fun isOneShot() = true
@@ -92,29 +95,77 @@ fun DavResource.putCompat(
     for ((key, value) in headers) {
         builder.header(key, value)
     }
-    var exceptionRef: IOException? = null
-    var responseRef: Response? = null
+    var failure: Exception? = null
     val callbackLatch = CountDownLatch(1)
-    httpClient.newCall(builder.build()).enqueue(
+    val call = httpClient.newCall(builder.build())
+    call.enqueue(
         object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                exceptionRef = e
-                callbackLatch.countDown()
+                onFinished(e)
             }
 
             override fun onResponse(call: Call, response: Response) {
-                responseRef = response
+                onFinished(
+                    try {
+                        response.use { checkStatus(it) }
+                        null
+                    } catch (e: Exception) {
+                        e
+                    }
+                )
+            }
+
+            private fun onFinished(exception: Exception?) {
+                failure = exception
+                // Nothing reads the pipe any more, so writing to it would block forever.
+                pipe.source.close()
                 callbackLatch.countDown()
             }
         }
     )
     return object : DelegateOutputStream(pipe.sink.buffer().outputStream()) {
-        override fun close() {
-            super.close()
-            callbackLatch.await()
-            exceptionRef?.let { throw it }
-            checkStatus(responseRef!!)
+        override fun write(b: Int) = write(byteArrayOf(b.toByte()))
+
+        override fun write(b: ByteArray) = write(b, 0, b.size)
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            try {
+                super.write(b, off, len)
+            } catch (e: IOException) {
+                val exception = failure ?: e
+                // Don't let the server take what was written so far as the whole file.
+                call.cancel()
+                throw exception
+            }
         }
+
+        override fun close() {
+            var exception: IOException? = null
+            try {
+                super.close()
+            } catch (e: IOException) {
+                exception = failure as? IOException ?: e
+                call.cancel()
+            }
+            try {
+                callbackLatch.await()
+            } catch (e: InterruptedException) {
+                call.cancel()
+                throw InterruptedIOException().apply { initCause(e) }
+            }
+            (failure ?: exception)?.let { throw it }
+        }
+    }
+}
+
+private const val PUT_BUFFER_SIZE = 256L * 1024
+
+private inline fun Response.closeOnFailure(block: () -> Unit) {
+    try {
+        block()
+    } catch (t: Throwable) {
+        close()
+        throw t
     }
 }
 
