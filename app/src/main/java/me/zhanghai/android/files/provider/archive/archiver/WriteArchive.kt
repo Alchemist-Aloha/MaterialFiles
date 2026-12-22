@@ -64,6 +64,15 @@ class WriteArchive @Throws(ArchiveException::class) constructor(
     @Throws(ArchiveException::class)
     fun newDataOutputStream(): OutputStream = DataOutputStream()
 
+    /** Makes [close] discard the unfinished entry, instead of filling up its declared size. */
+    fun fail() {
+        try {
+            Archive.writeFail(archive)
+        } catch (e: ArchiveException) {
+            // Always thrown, because the archive is in the failed state now.
+        }
+    }
+
     @Throws(ArchiveException::class)
     override fun close() {
         Archive.writeFree(archive)

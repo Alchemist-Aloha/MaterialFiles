@@ -61,8 +61,16 @@ class ArchiveWriter @Throws(IOException::class) constructor(
             symbolicLinkTarget
         ).use { archive.writeEntry(it) }
         if (type == PosixFileType.REGULAR_FILE) {
-            file.newInputStream(LinkOption.NOFOLLOW_LINKS).use { inputStream ->
-                inputStream.copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+            var successful = false
+            try {
+                file.newInputStream(LinkOption.NOFOLLOW_LINKS).use { inputStream ->
+                    inputStream.copyTo(archive.newDataOutputStream(), intervalMillis, listener)
+                }
+                successful = true
+            } finally {
+                if (!successful) {
+                    archive.fail()
+                }
             }
         } else {
             listener?.invoke(attributes.size())
