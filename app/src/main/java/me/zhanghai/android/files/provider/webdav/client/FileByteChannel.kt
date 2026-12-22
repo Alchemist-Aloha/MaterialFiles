@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.webdav.client
 
 import at.bitfire.dav4jvm.DavResource
+import at.bitfire.dav4jvm.exception.DavException
 import at.bitfire.dav4jvm.exception.HttpException
 import at.bitfire.dav4jvm.property.webdav.GetContentLength
 import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
@@ -45,7 +46,7 @@ class FileByteChannel(
     }
 
     @Throws(IOException::class)
-    override fun onWrite(position: Long, source: ByteBuffer) {
+    override fun onWrite(position: Long, source: ByteBuffer) = convertDavException {
         when (patchSupport) {
             PatchSupport.APACHE ->
                 resource.putRangeCompat(source, position) {}
@@ -63,13 +64,14 @@ class FileByteChannel(
                 outputStream.write(
                     source.array(), source.arrayOffset() + source.position(), remaining
                 )
+                source.position(source.limit())
                 nextSequentialWritePosition += remaining
             }
         }
     }
 
     @Throws(IOException::class)
-    override fun onTruncate(size: Long) {
+    override fun onTruncate(size: Long) = convertDavException {
         if (size == 0L) {
             resource.put(byteArrayOf().toRequestBody()) {}
         } else {
@@ -78,17 +80,25 @@ class FileByteChannel(
     }
 
     @Throws(IOException::class)
-    override fun onSize(): Long {
+    override fun onSize(): Long = convertDavException {
         val getContentLength =
             Client.findProperties(resource, GetContentLength.NAME)[GetContentLength::class.java]
                 ?: throw IOException("Missing GetContentLength")
-        return getContentLength.contentLength ?: throw IOException("Invalid GetContentLength")
+        getContentLength.contentLength ?: throw IOException("Invalid GetContentLength")
     }
 
     @Throws(IOException::class)
-    override fun onClose() {
-        sequentialWriteOutputStream?.close()
+    override fun onClose() = convertDavException {
+        sequentialWriteOutputStream?.close() ?: Unit
     }
+
+    // DavException isn't an IOException, which is all that callers of a channel handle.
+    private inline fun <R> convertDavException(block: () -> R): R =
+        try {
+            block()
+        } catch (e: DavException) {
+            throw IOException(e.message, e)
+        }
 
     companion object {
         private const val HTTP_RANGE_NOT_SATISFIABLE = 416
