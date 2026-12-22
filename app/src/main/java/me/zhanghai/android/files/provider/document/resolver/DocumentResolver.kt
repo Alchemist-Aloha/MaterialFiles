@@ -16,6 +16,7 @@ import android.provider.DocumentsContract
 import java.nio.file.NoSuchFileException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
@@ -59,6 +60,8 @@ object DocumentResolver {
         DocumentsContractCompat.EXTERNAL_STORAGE_PROVIDER_AUTHORITY,
         MTP_DOCUMENTS_PROVIDER_AUTHORITY
     )
+
+    private const val LOADING_CHECK_INTERVAL_MILLIS = 5000L
 
     private val pathDocumentIdCache = Collections.synchronizedMap(WeakHashMap<Path, String>())
 
@@ -579,20 +582,23 @@ object DocumentResolver {
     private fun Cursor.waitUntilChanged() {
         try {
             runBlocking {
-                suspendCancellableCoroutine<Unit> { continuation ->
-                    val observer = object : ContentObserver(null) {
-                        override fun onChange(selfChange: Boolean) {
-                            unregisterContentObserver(this)
-                            continuation.resume(Unit)
+                // Query again after a while in case the change happened before we registered.
+                withTimeoutOrNull(LOADING_CHECK_INTERVAL_MILLIS) {
+                    suspendCancellableCoroutine<Unit> { continuation ->
+                        val observer = object : ContentObserver(null) {
+                            override fun onChange(selfChange: Boolean) {
+                                unregisterContentObserver(this)
+                                continuation.resume(Unit)
+                            }
                         }
-                    }
-                    registerContentObserver(observer)
-                    continuation.invokeOnCancellation {
-                        try {
-                            unregisterContentObserver(observer)
-                        // This may be invoked when continuation is resumed but still cancelled
-                        // while waiting to be dispatched.
-                        } catch (ignored: IllegalStateException) {}
+                        registerContentObserver(observer)
+                        continuation.invokeOnCancellation {
+                            try {
+                                unregisterContentObserver(observer)
+                            // This may be invoked when continuation is resumed but still cancelled
+                            // while waiting to be dispatched.
+                            } catch (ignored: IllegalStateException) {}
+                        }
                     }
                 }
             }
