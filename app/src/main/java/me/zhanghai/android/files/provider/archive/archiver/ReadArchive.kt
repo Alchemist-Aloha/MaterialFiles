@@ -29,6 +29,8 @@ import me.zhanghai.android.libarchive.ArchiveException
 class ReadArchive : Closeable {
     private val archive = Archive.readNew()
 
+    private var nextEntryIndex = 0
+
     @Throws(ArchiveException::class)
     constructor(inputStream: InputStream, passwords: List<String>) {
         var successful = false
@@ -192,7 +194,7 @@ class ReadArchive : Closeable {
             getEntryString(ArchiveEntry.symlinkUtf8(entry), ArchiveEntry.symlink(entry), charset)
         return Entry(
             name, isEncrypted, lastModifiedTime, lastAccessTime, creationTime, type, size, owner,
-            group, mode, symbolicLinkTarget
+            group, mode, symbolicLinkTarget, nextEntryIndex++
         )
     }
 
@@ -218,7 +220,9 @@ class ReadArchive : Closeable {
         val owner: PosixUser?,
         val group: PosixGroup?,
         val mode: Set<PosixFileModeBit>,
-        val symbolicLinkTarget: String?
+        val symbolicLinkTarget: String?,
+        /** The position of this entry in the archive, or -1 if it isn't really there. */
+        val index: Int
     ) {
         val isDirectory: Boolean
             get() = type == PosixFileType.DIRECTORY
@@ -232,22 +236,21 @@ class ReadArchive : Closeable {
 
         @Throws(IOException::class)
         override fun read(): Int {
-            read(oneByteBuffer)
+            oneByteBuffer.clear()
+            Archive.readData(archive, oneByteBuffer)
+            oneByteBuffer.flip()
             return if (oneByteBuffer.hasRemaining()) oneByteBuffer.get().toUByte().toInt() else -1
         }
 
         @Throws(IOException::class)
         override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (len == 0) {
+                return 0
+            }
             val buffer = ByteBuffer.wrap(b, off, len)
-            read(buffer)
-            return if (buffer.hasRemaining()) buffer.remaining() else -1
-        }
-
-        @Throws(IOException::class)
-        private fun read(buffer: ByteBuffer) {
-            buffer.clear()
             Archive.readData(archive, buffer)
-            buffer.flip()
+            val readSize = buffer.position() - off
+            return if (readSize > 0) readSize else -1
         }
     }
 }

@@ -20,6 +20,7 @@ import java8.nio.file.attribute.UserPrincipalLookupService
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveReader
 import me.zhanghai.android.files.provider.archive.archiver.ReadArchive
+import me.zhanghai.android.files.provider.archive.archiver.SequentialEntryReader
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.ByteStringListPathCreator
@@ -59,6 +60,8 @@ internal class ArchiveFileSystem(
 
     private var tree: Map<Path, List<Path>>? = null
 
+    private val entryReader = SequentialEntryReader { ArchiveReader.open(archiveFile, it) }
+
     @Throws(IOException::class)
     fun getEntry(path: Path): ReadArchive.Entry =
         synchronized(lock) {
@@ -81,7 +84,7 @@ internal class ArchiveFileSystem(
                 throw IsDirectoryException(file.toString())
             }
             val inputStream = try {
-                ArchiveReader.newInputStream(archiveFile, passwords, entry)
+                entryReader.newInputStream(entry.index, entry.name, passwords)
             } catch (e: ArchiveException) {
                 throw e.toFileSystemOrInterruptedIOException(file)
             } ?: throw NoSuchFileException(file.toString())
@@ -125,6 +128,7 @@ internal class ArchiveFileSystem(
                 throw ClosedFileSystemException()
             }
             isRefreshNeeded = true
+            entryReader.reset()
         }
     }
 
@@ -156,6 +160,7 @@ internal class ArchiveFileSystem(
             isRefreshNeeded = false
             entries = null
             tree = null
+            entryReader.reset()
             isOpen = false
         }
     }

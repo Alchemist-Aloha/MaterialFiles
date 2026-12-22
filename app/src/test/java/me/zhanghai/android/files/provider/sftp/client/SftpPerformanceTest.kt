@@ -10,6 +10,7 @@ import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
 import me.zhanghai.android.files.provider.common.EMPTY
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.ReopeningByteChannel
+import me.zhanghai.android.files.provider.common.WalkFileTreeSearchable
 import me.zhanghai.android.files.provider.common.asFuture
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.map
@@ -36,6 +37,7 @@ import org.junit.AfterClass
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
@@ -43,6 +45,7 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetAddress
@@ -589,6 +592,64 @@ class SftpPerformanceTest {
             assertNotEquals(0, key.pollEvents().size)
             open(OpenMode.WRITE, OpenMode.TRUNC).close()
             assertNotEquals(0, key.pollEvents().size)
+        }
+    }
+
+    @Test
+    fun searchListsDirectoriesConcurrentlyAndFindsEverythingOnce() {
+        val root = Files.createDirectories(tempDir.resolve("search"))
+        for (i in 0..<6) {
+            for (j in 0..<6) {
+                val directory = Files.createDirectories(root.resolve("dir$i/Match$j"))
+                Files.createFile(directory.resolve("a_match.txt"))
+                Files.createFile(directory.resolve("other.txt"))
+            }
+        }
+        Files.createFile(root.resolve("match"))
+        Files.createSymbolicLink(root.resolve("link"), root.resolve("dir1"))
+        Files.createSymbolicLink(root.resolve("broken_match"), root.resolve("missing"))
+        val expected = ((0..<6).map { "dir$it" } + "link").flatMap { parent ->
+            (0..<6).flatMap { listOf("$parent/Match$it", "$parent/Match$it/a_match.txt") }
+        } + listOf("match", "broken_match")
+        Client.authenticator = object : Authenticator {
+            override fun getAuthentication(authority: Authority): Authentication =
+                PublicKeyAuthentication(Files.readString(userKeyPath), null)
+        }
+        RttProxy(targetPort = sshdPort, oneWayDelayMs = 10L).use { proxy ->
+            val path = SftpFileSystemProvider
+                .getOrNewFileSystem(Authority("127.0.0.1", proxy.listenPort, currentUser))
+                .getPath(root.toString())
+            Client.stat(path)
+            fun measureSearchMillis(parallelism: Int): Long {
+                val found = mutableListOf<String>()
+                val startNs = System.nanoTime()
+                WalkFileTreeSearchable.search(
+                    path, "match", 0, { paths ->
+                        paths.mapTo(found) { path.relativize(it).toString() }
+                    }, parallelism
+                )
+                val millis = (System.nanoTime() - startNs) / 1_000_000
+                assertEquals(expected.sorted(), found.sorted())
+                return millis
+            }
+            val sequentialMillis = measureSearchMillis(1)
+            val concurrentMillis = measureSearchMillis(WalkFileTreeSearchable.REMOTE_PARALLELISM)
+            println("Search: $sequentialMillis ms -> $concurrentMillis ms")
+            assertTrue(
+                "$sequentialMillis ms -> $concurrentMillis ms",
+                concurrentMillis * 2 < sequentialMillis
+            )
+
+            var foundCount = 0
+            assertThrows(InterruptedIOException::class.java) {
+                WalkFileTreeSearchable.search(
+                    path, "match", 0, { paths ->
+                        foundCount += paths.size
+                        Thread.currentThread().interrupt()
+                    }, WalkFileTreeSearchable.REMOTE_PARALLELISM
+                )
+            }
+            assertEquals(1, foundCount)
         }
     }
 

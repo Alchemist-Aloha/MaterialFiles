@@ -34,8 +34,11 @@ class ChecksumInfoLiveData(path: Path) : PathObserverLiveData<Stateful<ChecksumI
                 val messageDigests =
                     ChecksumInfo.Algorithm.entries.associateWith { it.createMessageDigest() }
                 path.newInputStream().use { inputStream ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    val buffer = ByteArray(128 * 1024)
                     while (true) {
+                        if (Thread.interrupted()) {
+                            return@submit
+                        }
                         val readSize = inputStream.read(buffer)
                         if (readSize == -1) {
                             break
