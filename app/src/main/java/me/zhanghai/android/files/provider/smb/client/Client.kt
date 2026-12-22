@@ -480,13 +480,20 @@ object Client {
                         e.printStackTrace()
                         null
                     }
-                    ShareInformation(ShareType.DISK, shareInfo)
+                    val lastWriteTime = try {
+                        share.getFileInformation("").basicInformation.lastWriteTime
+                    } catch (e: SMBRuntimeException) {
+                        e.printStackTrace()
+                        null
+                    }
+                    ShareInformation(ShareType.DISK, shareInfo, lastWriteTime)
                     // Don't close the disk share, because it might still be in use, or might become
                     // in use shortly. All shares are automatically closed when the session is
                     // closed anyway.
                 }
-                is PipeShare -> ShareInformation(ShareType.PIPE, null).also { share.closeSafe() }
-                is PrinterShare -> ShareInformation(ShareType.PRINTER, null)
+                is PipeShare -> ShareInformation(ShareType.PIPE, null, null)
+                    .also { share.closeSafe() }
+                is PrinterShare -> ShareInformation(ShareType.PRINTER, null, null)
                     .also { share.closeSafe() }
                 else -> throw AssertionError(share)
             }

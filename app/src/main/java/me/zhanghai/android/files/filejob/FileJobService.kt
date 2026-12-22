@@ -21,6 +21,7 @@ import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.removeFirst
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import me.zhanghai.android.files.compat.removeFirstCompat
@@ -104,6 +105,9 @@ class FileJobService : Service() {
         private val pendingJobs = mutableListOf<FileJob>()
 
         private val jobProgressMap = ConcurrentHashMap<Int, MutableLiveData<FileJobProgress>>()
+
+        /** Called on the thread of a job once it finished, successfully or not. */
+        val jobFinishedListeners = CopyOnWriteArraySet<() -> Unit>()
 
         val runningJobCount: Int
             @MainThread

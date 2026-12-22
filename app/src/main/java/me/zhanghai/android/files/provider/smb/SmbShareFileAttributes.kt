@@ -36,7 +36,8 @@ internal class SmbShareFileAttributes(
 
     companion object {
         fun from(shareInformation: ShareInformation, path: SmbPath): SmbShareFileAttributes {
-            val lastModifiedTime = FileTime::class.EPOCH
+            val lastModifiedTime = shareInformation.lastWriteTime
+                ?.let { FileTime.fromMillis(it.toEpochMillis()) } ?: FileTime::class.EPOCH
             val lastAccessTime = lastModifiedTime
             val creationTime = lastModifiedTime
             val type = when (shareInformation.type) {

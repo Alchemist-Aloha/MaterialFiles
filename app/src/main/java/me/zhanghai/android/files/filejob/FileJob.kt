@@ -29,6 +29,7 @@ abstract class FileJob {
             service.showToast(e.toString())
         } finally {
             FileJobService.finishJobProgress(id)
+            FileJobService.jobFinishedListeners.forEach { it() }
             service.notificationManager.cancel(id)
         }
     }

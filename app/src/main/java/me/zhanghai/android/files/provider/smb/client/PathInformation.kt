@@ -38,7 +38,8 @@ fun FileAllInformation.toFileInformation(): FileInformation =
 
 class ShareInformation(
     val type: ShareType,
-    val shareInfo: ShareInfo?
+    val shareInfo: ShareInfo?,
+    val lastWriteTime: FileTime?
 ) : PathInformation()
 
 enum class ShareType {

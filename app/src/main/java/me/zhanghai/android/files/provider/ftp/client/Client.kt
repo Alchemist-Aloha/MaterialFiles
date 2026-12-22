@@ -307,8 +307,14 @@ object Client {
             }
         }
         useClient(path.authority) { client ->
-            return client.mlistFileCompat(path.remotePath)
-                ?: client.throwNegativeReplyCodeException()
+            client.mlistFileCompat(path.remotePath)?.let { return it }
+            // Without MLST we list the parent directory, which succeeds if only the file is missing.
+            if (FTPReply.isPositiveCompletion(client.replyCode)) {
+                throw NegativeReplyCodeException(
+                    FTPReply.FILE_UNAVAILABLE, "File not found: ${path.remotePath}"
+                )
+            }
+            client.throwNegativeReplyCodeException()
         }
     }
 
