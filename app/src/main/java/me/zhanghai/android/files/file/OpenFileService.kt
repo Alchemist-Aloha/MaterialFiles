@@ -1,0 +1,102 @@
+/*
+ * Copyright (c) 2026 Hai Zhang <dreaming.in.code.zh@gmail.com>
+ * All Rights Reserved.
+ */
+
+package me.zhanghai.android.files.file
+
+import android.app.Service
+import android.content.Intent
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.util.Log
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.NotificationIds
+import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.compat.stopForegroundCompat
+import me.zhanghai.android.files.util.NotificationChannelTemplate
+import me.zhanghai.android.files.util.NotificationTemplate
+
+val openFileServiceNotificationTemplate =
+    NotificationTemplate(
+        NotificationChannelTemplate(
+            "open_file",
+            R.string.notification_channel_open_file_name,
+            NotificationManagerCompat.IMPORTANCE_LOW,
+            descriptionRes = R.string.notification_channel_open_file_description,
+            showBadge = false
+        ),
+        colorRes = R.color.color_primary,
+        smallIcon = R.drawable.notification_icon,
+        contentTitleRes = R.string.open_file_notification_title,
+        ongoing = true,
+        onlyAlertOnce = true,
+        category = NotificationCompat.CATEGORY_SERVICE,
+        priority = NotificationCompat.PRIORITY_LOW
+    )
+
+// Keeps the process in the foreground while external apps hold files opened through FileProvider
+// so Android does not destroy active SFTP/SMB TCP sockets mid-stream.
+class OpenFileService : Service() {
+    override fun onCreate() {
+        super.onCreate()
+
+        instance = this
+        startForeground(
+            NotificationIds.OPEN_FILE, openFileServiceNotificationTemplate.createBuilder(this).build()
+        )
+    }
+
+    override fun onBind(intent: Intent): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (count == 0) {
+            stopSelf()
+        }
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        stopForegroundCompat(ServiceCompat.STOP_FOREGROUND_REMOVE)
+        if (instance === this) {
+            instance = null
+        }
+    }
+
+    companion object {
+        private const val TAG = "OpenFileService"
+
+        private val handler = Handler(Looper.getMainLooper())
+        private var count = 0
+        private var instance: OpenFileService? = null
+
+        fun onFileOpened() {
+            handler.post {
+                if (count++ == 0) {
+                    try {
+                        ContextCompat.startForegroundService(
+                            application, Intent(application, OpenFileService::class.java)
+                        )
+                    } catch (e: IllegalStateException) {
+                        Log.w(TAG, "Unable to start foreground service", e)
+                    }
+                }
+            }
+        }
+
+        fun onFileReleased() {
+            handler.post {
+                if (count > 0 && --count == 0) {
+                    instance?.stopSelf()
+                }
+            }
+        }
+    }
+}

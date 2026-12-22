@@ -31,4 +31,10 @@ public class RemoteFileAccessor {
     public static SFTPEngine getRequester(@NonNull RemoteFile file) {
         return file.requester;
     }
+
+    // Unlike SFTPEngine.supportsServerExtension(), this also works for extensions without a domain
+    // such as "copy-data".
+    public static boolean hasServerExtension(@NonNull SFTPEngine engine, @NonNull String name) {
+        return engine.serverExtensions.containsKey(name);
+    }
 }

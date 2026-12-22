@@ -10,7 +10,7 @@ import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.OutputStream
 
-private const val COPY_BUFFER_SIZE = 256 * 1024
+internal const val COPY_BUFFER_SIZE = 1024 * 1024
 
 // Can handle ProgressCopyOption.
 @Throws(IOException::class)
@@ -23,8 +23,24 @@ fun InputStream.copyTo(
     var lastProgressMillis = System.currentTimeMillis()
     var copiedSize = 0L
     while (true) {
-        val readSize = read(buffer)
-        if (readSize == -1) {
+        var readSize = 0
+        // A source (for example, an archive or document provider) may return short reads.
+        // Combine them so they don't turn into small synchronous remote writes, while flushing
+        // early enough to keep progress reporting responsive over slow links.
+        while (readSize < buffer.size) {
+            throwIfInterrupted()
+            val size = read(buffer, readSize, buffer.size - readSize)
+            if (size == -1) {
+                break
+            }
+            readSize += size
+            if (listener != null && intervalMillis > 0 && readSize > 0
+                && System.currentTimeMillis() >= lastProgressMillis + intervalMillis) {
+                break
+            }
+        }
+        throwIfInterrupted()
+        if (readSize == 0) {
             break
         }
         outputStream.write(buffer, 0, readSize)

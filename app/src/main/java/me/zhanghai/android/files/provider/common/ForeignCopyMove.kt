@@ -62,6 +62,10 @@ internal object ForeignCopyMove {
                     } finally {
                         try {
                             outputStream.close()
+                        } catch (e: IOException) {
+                            // A failed pipelined write may only be reported during close().
+                            successful = false
+                            throw e
                         } finally {
                             if (!successful) {
                                 try {

@@ -56,12 +56,13 @@ class FileByteChannel(
     private var inFlightReadBytes = 0
     private var readChunkSize = initialChunkSize.coerceIn(MIN_CHUNK_SIZE, MAX_READ_CHUNK_SIZE)
     private var isServerMaxReadConfirmed = chunkSizeKnown
-    private var targetInFlightBytes =
-        if (chunkSizeKnown) {
-            minOf(readChunkSize * 2, MAX_INITIAL_IN_FLIGHT_BYTES)
-        } else {
-            readChunkSize
-        }
+    private val readWindow = SftpWindowController.create(
+        initialWindow = if (chunkSizeKnown) SftpWindowController.INITIAL_READ_WINDOW else 1,
+        chunkSize = readChunkSize,
+        cap = null,
+        timeoutMillis = IO_TIMEOUT_MILLIS,
+        maxBytes = MAX_IN_FLIGHT_READ_BYTES
+    )
     private var eofOffset = Long.MAX_VALUE
     private var tentativeShortReadSize = 0
 
@@ -75,6 +76,15 @@ class FileByteChannel(
             (maxWriteChunkSize - file.outgoingPacketOverhead)
                 .coerceIn(MIN_CHUNK_SIZE, MAX_WRITE_CHUNK_SIZE)
         }
+    private val writeWindow = SftpWindowController.create(
+        initialWindow = SftpWindowController.adaptiveCeiling(
+            effectiveWriteChunkSize, MAX_IN_FLIGHT_WRITE_BYTES
+        ),
+        chunkSize = effectiveWriteChunkSize,
+        cap = null,
+        timeoutMillis = IO_TIMEOUT_MILLIS,
+        maxBytes = MAX_IN_FLIGHT_WRITE_BYTES
+    )
 
     @Throws(IOException::class)
     override fun read(destination: ByteBuffer): Int {
@@ -138,12 +148,14 @@ class FileByteChannel(
             while (source.hasRemaining()) {
                 drainDeliveredWritesLocked()
                 while (
+                    pendingWrites.size >= writeWindow.window ||
                     pendingWrites.size >= MAX_IN_FLIGHT_WRITE_REQUESTS ||
                     pendingWriteBytes >= MAX_IN_FLIGHT_WRITE_BYTES
                 ) {
                     awaitOldestWriteLocked()
                 }
                 val chunkLen = minOf(source.remaining(), effectiveWriteChunkSize)
+                val sentAtNs = writeWindow.nowNs()
                 val promise = try {
                     if (source.hasArray()) {
                         val arrayOffset = source.arrayOffset() + source.position()
@@ -160,7 +172,7 @@ class FileByteChannel(
                 } catch (e: IOException) {
                     throw e.maybeToSpecificException()
                 }
-                pendingWrites.addLast(PendingWrite(chunkLen, promise))
+                pendingWrites.addLast(PendingWrite(chunkLen, sentAtNs, promise))
                 pendingWriteBytes += chunkLen
                 currentOffset += chunkLen
             }
@@ -318,17 +330,19 @@ class FileByteChannel(
     private fun fillReadPipelineLocked() {
         while (
             nextRequestOffset < eofOffset &&
+            pendingReads.size < readWindow.window &&
             pendingReads.size < MAX_IN_FLIGHT_READ_REQUESTS &&
-            inFlightReadBytes < targetInFlightBytes
+            inFlightReadBytes < MAX_IN_FLIGHT_READ_BYTES
         ) {
             val reqLen = readChunkSize
             val offset = nextRequestOffset
+            val sentAtNs = readWindow.nowNs()
             val promise = try {
                 RemoteFileAccessor.asyncRead(file, offset, reqLen)
             } catch (e: IOException) {
                 throw e.maybeToSpecificException()
             }
-            pendingReads.addLast(PendingRead(offset, reqLen, promise))
+            pendingReads.addLast(PendingRead(offset, reqLen, sentAtNs, promise))
             nextRequestOffset += reqLen
             inFlightReadBytes += reqLen
         }
@@ -349,8 +363,9 @@ class FileByteChannel(
         }
         val pending = pendingReads.removeFirst()
         inFlightReadBytes -= pending.requestedLength
+        val waited = !pending.promise.isDelivered
         val response = try {
-            pending.promise.retrieve(IO_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+            pending.promise.retrieve(readWindow.timeoutMillis(), TimeUnit.MILLISECONDS)
         } catch (e: IOException) {
             throw e.maybeToSpecificException()
         }
@@ -396,6 +411,7 @@ class FileByteChannel(
                     onServerMaxReadLength?.invoke(confirmedSize)
                 }
                 val length = minOf(dataLength, pending.requestedLength)
+                readWindow.onReply(pending.sentAtNs, length, waited, readChunkSize)
                 currentChunk = ByteBuffer.wrap(response.array(), response.rpos(), length).slice()
                 currentChunkStartOffset = pending.offset
                 if (length < pending.requestedLength) {
@@ -404,15 +420,12 @@ class FileByteChannel(
                     inFlightReadBytes = 0
                     nextRequestOffset = pending.offset + length
                     if (!isServerMaxReadConfirmed && length >= MIN_CHUNK_SIZE) {
+                        val oldChunkSize = readChunkSize
                         readChunkSize = length
                         tentativeShortReadSize = length
-                        targetInFlightBytes = readChunkSize
-                    } else {
-                        targetInFlightBytes = readChunkSize
+                        readWindow.onChunkSizeChanged(oldChunkSize, length)
                     }
-                } else {
-                    targetInFlightBytes = (targetInFlightBytes * 2)
-                        .coerceAtMost(MAX_IN_FLIGHT_READ_BYTES)
+                    readWindow.resetForSeek()
                 }
                 fillReadPipelineLocked()
                 return true
@@ -429,7 +442,7 @@ class FileByteChannel(
         nextRequestOffset = offset
         eofOffset = Long.MAX_VALUE
         tentativeShortReadSize = 0
-        targetInFlightBytes = readChunkSize
+        readWindow.resetForSeek()
     }
 
     @Throws(IOException::class)
@@ -462,9 +475,11 @@ class FileByteChannel(
     private fun awaitOldestWriteLocked() {
         val pending = pendingWrites.removeFirst()
         pendingWriteBytes -= pending.length
+        val waited = !pending.promise.isDelivered
         try {
-            pending.promise.retrieve(IO_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+            pending.promise.retrieve(writeWindow.timeoutMillis(), TimeUnit.MILLISECONDS)
                 .ensureStatusPacketIsOK()
+            writeWindow.onReply(pending.sentAtNs, pending.length, waited, effectiveWriteChunkSize)
         } catch (e: IOException) {
             throw e.maybeToSpecificException()
         }
@@ -506,11 +521,13 @@ class FileByteChannel(
     private class PendingRead(
         val offset: Long,
         val requestedLength: Int,
+        val sentAtNs: Long,
         val promise: Promise<Response, SFTPException>
     )
 
     private class PendingWrite(
         val length: Int,
+        val sentAtNs: Long,
         val promise: Promise<Response, SFTPException>
     )
 
@@ -518,7 +535,6 @@ class FileByteChannel(
         internal const val MIN_CHUNK_SIZE = 4 * 1024
         internal const val DEFAULT_READ_CHUNK_SIZE = 64 * 1024
         internal const val MAX_READ_CHUNK_SIZE = 256 * 1024
-        private const val MAX_INITIAL_IN_FLIGHT_BYTES = 256 * 1024
         private const val MAX_IN_FLIGHT_READ_BYTES = 4 * 1024 * 1024
         private const val MAX_IN_FLIGHT_READ_REQUESTS = 64
 

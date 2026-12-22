@@ -49,6 +49,7 @@ import me.zhanghai.android.files.provider.document.documentUri
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.hasBits
 import me.zhanghai.android.files.util.withoutPenaltyDeathOnNetwork
 import java.io.FileNotFoundException
@@ -213,12 +214,15 @@ class FileProvider : ContentProvider() {
         } catch (e: IOException) {
             throw e.toFileNotFoundException()
         }
+        OpenFileService.onFileOpened()
         return try {
             storageManager.openProxyFileDescriptorCompat(
                 modeBits, ChannelCallback(channel), nextCallbackHandler()
             )
-        } catch (e: IOException) {
-            throw e.toFileNotFoundException()
+        } catch (e: Exception) {
+            channel.closeSafe()
+            OpenFileService.onFileReleased()
+            throw if (e is IOException) e.toFileNotFoundException() else e
         }
     }
 
@@ -355,6 +359,7 @@ class FileProvider : ContentProvider() {
                 e.printStackTrace()
             }
             released = true
+            OpenFileService.onFileReleased()
         }
 
         private fun IOException.toErrnoException(): ErrnoException {

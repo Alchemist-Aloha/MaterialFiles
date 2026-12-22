@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.sftp.client.Client
 import me.zhanghai.android.files.provider.sftp.client.ClientException
 import me.zhanghai.android.files.util.enumSetOf
+import me.zhanghai.android.files.util.withInterruptCleared
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.OpenMode
@@ -54,7 +55,7 @@ internal object SftpCopyMove {
             0
         }
         if (targetAttributes != null) {
-            if (source == target) {
+            if (source == target || isSameFile(source, target, !copyOptions.noFollowLinks)) {
                 copyOptions.progressListener?.invoke(sourceSize)
                 return
             }
@@ -83,49 +84,20 @@ internal object SftpCopyMove {
                         }
                     }
                 }
-                val sourceInputStream = try {
-                    Client.openByteChannel(source, enumSetOf(OpenMode.READ), FileAttributes.EMPTY)
+                val targetFlags = enumSetOf(OpenMode.WRITE, OpenMode.TRUNC, OpenMode.CREAT)
+                if (!copyOptions.replaceExisting) {
+                    targetFlags += OpenMode.EXCL
+                }
+                val copied = try {
+                    Client.copyData(
+                        source, target, targetFlags, sourceModeAttributes,
+                        copyOptions.progressListener
+                    )
                 } catch (e: ClientException) {
-                    throw e.toFileSystemException(source.toString())
-                }.newInputStream()
-                try {
-                    val targetFlags = enumSetOf(OpenMode.WRITE, OpenMode.TRUNC, OpenMode.CREAT)
-                    if (!copyOptions.replaceExisting) {
-                        targetFlags += OpenMode.EXCL
-                    }
-                    val targetOutputStream = try {
-                        Client.openByteChannel(target, targetFlags, sourceModeAttributes)
-                    } catch (e: ClientException) {
-                        throw e.toFileSystemException(target.toString())
-                    }.newOutputStream()
-                    var successful = false
-                    try {
-                        sourceInputStream.copyTo(
-                            targetOutputStream, copyOptions.progressIntervalMillis,
-                            copyOptions.progressListener
-                        )
-                        successful = true
-                    } finally {
-                        try {
-                            targetOutputStream.close()
-                        } catch (e: IOException) {
-                            throw ClientException(e).toFileSystemException(target.toString())
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    Client.remove(target)
-                                } catch (e: ClientException) {
-                                    e.printStackTrace()
-                                }
-                            }
-                        }
-                    }
-                } finally {
-                    try {
-                        sourceInputStream.close()
-                    } catch (e: IOException) {
-                        throw ClientException(e).toFileSystemException(source.toString())
-                    }
+                    throw e.toFileSystemException(source.toString(), target.toString())
+                }
+                if (!copied) {
+                    copyRegularFile(source, target, targetFlags, sourceModeAttributes, copyOptions)
                 }
             }
             FileMode.Type.DIRECTORY -> {
@@ -214,6 +186,81 @@ internal object SftpCopyMove {
     }
 
     @Throws(IOException::class)
+    private fun copyRegularFile(
+        source: SftpPath,
+        target: SftpPath,
+        targetFlags: Set<OpenMode>,
+        targetAttributes: FileAttributes,
+        copyOptions: CopyOptions
+    ) {
+        val sourceInputStream = try {
+            Client.openByteChannel(source, enumSetOf(OpenMode.READ), FileAttributes.EMPTY)
+        } catch (e: ClientException) {
+            throw e.toFileSystemException(source.toString())
+        }.newInputStream()
+        try {
+            val targetOutputStream = try {
+                Client.openByteChannel(target, targetFlags, targetAttributes)
+            } catch (e: ClientException) {
+                throw e.toFileSystemException(target.toString())
+            }.newOutputStream()
+            var successful = false
+            try {
+                sourceInputStream.copyTo(
+                    targetOutputStream, copyOptions.progressIntervalMillis,
+                    copyOptions.progressListener
+                )
+                successful = true
+            } finally {
+                withInterruptCleared {
+                    try {
+                        targetOutputStream.close()
+                    } catch (e: IOException) {
+                        // A failed pipelined write may only be reported during close().
+                        successful = false
+                        throw ClientException(e).toFileSystemException(target.toString())
+                    } finally {
+                        if (!successful) {
+                            try {
+                                Client.remove(target)
+                            } catch (e: ClientException) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+                }
+            }
+        } finally {
+            try {
+                sourceInputStream.close()
+            } catch (e: IOException) {
+                throw ClientException(e).toFileSystemException(source.toString())
+            }
+        }
+    }
+
+    // Whether replacing target would remove what source refers to (e.g. via symlinked directories).
+    @Throws(IOException::class)
+    private fun isSameFile(source: SftpPath, target: SftpPath, followLinks: Boolean): Boolean {
+        if (source.authority != target.authority) {
+            return false
+        }
+        return try {
+            val realSource = if (followLinks) Client.realpath(source) else source.withRealParent()
+            realSource == target.withRealParent()
+        } catch (e: ClientException) {
+            throw e.toFileSystemException(source.toString(), target.toString())
+        }
+    }
+
+    @Throws(ClientException::class)
+    private fun SftpPath.withRealParent(): Client.Path {
+        val parent = parent ?: return this
+        val fileName = fileName ?: return this
+        return (Client.realpath(parent) as SftpPath).resolve(fileName)
+    }
+
+    @Throws(IOException::class)
     fun move(source: SftpPath, target: SftpPath, copyOptions: CopyOptions) {
         val sourceAttributes = try {
             Client.lstat(source)
@@ -241,7 +288,7 @@ internal object SftpCopyMove {
             0
         }
         if (targetAttributes != null) {
-            if (source == target) {
+            if (source == target || isSameFile(source, target, false)) {
                 copyOptions.progressListener?.invoke(sourceSize)
                 return
             }

@@ -97,6 +97,103 @@ class SftpPerformanceTest {
     }
 
     @Test
+    fun remoteDirectoryReaderListsMultipleBatchesAndClosesEarly() {
+        val dir = Files.createDirectories(tempDir.resolve("many_files"))
+        val fileCount = 250
+        for (i in 0 until fileCount) {
+            Files.writeString(dir.resolve("file_$i.txt"), "x".repeat(i))
+        }
+        val rootPath = object : Client.Path {
+            override val authority: Authority = Authority("127.0.0.1", sshdPort, currentUser)
+            override val remotePath: String = dir.toString()
+            override fun resolve(other: String): Client.Path =
+                object : Client.Path {
+                    override val authority: Authority = Authority("127.0.0.1", sshdPort, currentUser)
+                    override val remotePath: String = "$dir/$other"
+                    override fun resolve(next: String): Client.Path = throw UnsupportedOperationException()
+                }
+        }
+        openOptimizedClient(sshdPort).use { (_, sftpClient) ->
+            val cachedSizes = mutableMapOf<String, Long>()
+            val iterator = openDirectoryEntryIterator(
+                rootPath,
+                { RemoteDirectoryReader.open(sftpClient.sftpEngine, dir.toString()) }
+            ) { child, attrs ->
+                cachedSizes[child.remotePath] = attrs.size
+            }
+            iterator.use { it.asSequence().toList() }
+            assertEquals(fileCount, cachedSizes.size)
+            assertEquals(42L, cachedSizes["$dir/file_42.txt"])
+
+            val early = openDirectoryEntryIterator(
+                rootPath,
+                { RemoteDirectoryReader.open(sftpClient.sftpEngine, dir.toString()) }
+            ) { _, _ -> }
+            early.use {
+                assertTrue(it.hasNext())
+                it.next()
+            }
+        }
+    }
+
+    @Test
+    fun senderEngineServerSideCopyDataAndSecondarySessionWork() {
+        val source = createRemoteFile("copy_data_src.bin", 2 * 1024 * 1024 + 321)
+        val targetPath = tempDir.resolve("copy_data_dst.bin").toString()
+        val sshClient = SSHClient(SftpSshConfig()).apply {
+            socketFactory = BufferedSocketFactory()
+            connectTimeout = 15_000
+            addHostKeyVerifier(PromiscuousVerifier())
+        }
+        sshClient.use {
+            sshClient.connect("127.0.0.1", sshdPort)
+            sshClient.authPublickey(currentUser, sshClient.loadKeys(userKeyPath.toString()))
+            sshClient.connection.windowSize = 8L * 1024 * 1024
+            sshClient.connection.maxPacketSize = 64 * 1024
+            SenderEngine.open(sshClient).use { metaEngine ->
+                assertTrue(
+                    "Expected OpenSSH copy-data extension",
+                    metaEngine.hasServerExtension("copy-data")
+                )
+                SenderEngine.open(sshClient).use { dataEngine ->
+                    dataEngine.open(
+                        source.path, EnumSet.of(OpenMode.READ), net.schmizz.sshj.sftp.FileAttributes.EMPTY
+                    ).use { srcFile ->
+                        dataEngine.open(
+                            targetPath,
+                            EnumSet.of(OpenMode.WRITE, OpenMode.CREAT, OpenMode.TRUNC),
+                            net.schmizz.sshj.sftp.FileAttributes.EMPTY
+                        ).use { dstFile ->
+                            val size = srcFile.length()
+                            var offset = 0L
+                            while (true) {
+                                val length = (size - offset).coerceIn(0L, 1024L * 1024L)
+                                val req = dataEngine.newExtendedRequest("copy-data")
+                                    .putString(srcFile.rawHandle)
+                                    .putUInt64(offset)
+                                    .putUInt64(length)
+                                    .putString(dstFile.rawHandle)
+                                    .putUInt64(offset)
+                                dataEngine.request(req)
+                                    .retrieve(dataEngine.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+                                    .ensureStatusPacketIsOK()
+                                if (length == 0L) break
+                                offset += length
+                            }
+                        }
+                    }
+                    // Metadata session stays responsive independently of data session.
+                    assertEquals(source.sha256, sha256(Files.readAllBytes(Path.of(targetPath))))
+                    assertEquals(
+                        2 * 1024 * 1024L + 321L,
+                        metaEngine.stat(targetPath).size
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun downloadCorrectnessAcrossBoundarySizes() {
         val sizes = listOf(
             0,

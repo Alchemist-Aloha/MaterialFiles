@@ -16,6 +16,7 @@ import me.zhanghai.android.files.app.application
 fun initializeCoil() {
     Coil.setImageLoader(
         ImageLoader.Builder(application)
+            .diskCache { ThumbnailCache.diskCache }
             .components {
                 add(AppIconApplicationInfoKeyer())
                 add(AppIconApplicationInfoFetcherFactory(application))

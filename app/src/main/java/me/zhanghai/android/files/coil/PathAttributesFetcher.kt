@@ -7,10 +7,14 @@ package me.zhanghai.android.files.coil
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.media.MediaMetadataRetriever
 import android.os.ParcelFileDescriptor
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
+import coil.decode.BitmapFactoryDecoder
+import coil.decode.DataSource
 import coil.decode.ImageSource
 import coil.fetch.DrawableResult
 import coil.fetch.FetchResult
@@ -57,7 +61,7 @@ import me.zhanghai.android.files.util.setDataSource as appSetDataSource
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
     override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
         val (path, attributes) = data
-        return "$path:${attributes.lastModifiedInstant.toEpochMilli()}"
+        return "$path:${attributes.lastModifiedInstant.toEpochMilli()}:${attributes.size()}"
     }
 }
 
@@ -75,6 +79,7 @@ class PathAttributesFetcher(
         // @see android.provider.MediaStore.ThumbnailConstants.MINI_SIZE
         val isThumbnail = width is Dimension.Pixels && width.px <= 512
             && height is Dimension.Pixels && height.px <= 384
+        var remoteCacheKey: String? = null
         if (isThumbnail) {
             width as Dimension.Pixels
             height as Dimension.Pixels
@@ -102,23 +107,56 @@ class PathAttributesFetcher(
                 if (!shouldReadRemotePath) {
                     error("Cannot read $path for thumbnail")
                 }
+                remoteCacheKey = "$path:${attributes.lastModifiedInstant.toEpochMilli()}" +
+                    ":${attributes.size()}:${width.px}x${height.px}"
+                try {
+                    val diskCache = ThumbnailCache.diskCache
+                    diskCache.openSnapshot(remoteCacheKey)?.let { snapshot ->
+                        return SourceResult(
+                            ImageSource(
+                                file = snapshot.data,
+                                fileSystem = diskCache.fileSystem,
+                                diskCacheKey = remoteCacheKey,
+                                closeable = snapshot
+                            ),
+                            "image/webp",
+                            DataSource.DISK
+                        )
+                    }
+                } catch (_: Exception) {
+                    // Fall through to normal fetch.
+                }
             }
         }
         val mimeType = AndroidFileTypeDetector.getMimeType(data.first, data.second).asMimeType()
-        when {
+        val result: FetchResult? = when {
             mimeType.isApk && path.isGetPackageArchiveInfoCompatible -> {
                 try {
-                    return appIconFetcherFactory.create(path, options, imageLoader).fetch()
+                    appIconFetcherFactory.create(path, options, imageLoader).fetch()
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    null
                 }
             }
             mimeType.isImage || mimeType == MimeType.GENERIC -> {
-                val inputStream = path.newInputStream()
-                return SourceResult(
-                    ImageSource(inputStream.source().buffer(), options.context),
-                    if (mimeType != MimeType.GENERIC) mimeType.value else null, path.dataSource
-                )
+                if (remoteCacheKey != null && mimeType.isImage
+                    && mimeType != MimeType.IMAGE_SVG_XML
+                    && mimeType != MimeType.IMAGE_GIF) {
+                    val decodeOptions = options.copy(config = Bitmap.Config.ARGB_8888)
+                    val inputStream = path.newInputStream()
+                    val decodeResult = ImageSource(
+                        inputStream.source().buffer(), options.context
+                    ).use { imageSource ->
+                        BitmapFactoryDecoder(imageSource, decodeOptions).decode()
+                    }
+                    DrawableResult(decodeResult.drawable, decodeResult.isSampled, path.dataSource)
+                } else {
+                    val inputStream = path.newInputStream()
+                    SourceResult(
+                        ImageSource(inputStream.source().buffer(), options.context),
+                        if (mimeType != MimeType.GENERIC) mimeType.value else null, path.dataSource
+                    )
+                }
             }
             mimeType.isMedia && path.isMediaMetadataRetrieverCompatible -> {
                 val embeddedPicture = try {
@@ -131,29 +169,41 @@ class PathAttributesFetcher(
                     null
                 }
                 if (embeddedPicture != null) {
-                    return SourceResult(
+                    SourceResult(
                         ImageSource(
                             embeddedPicture.inputStream().source().buffer(), options.context
                         ), null, path.dataSource
                     )
-                }
-                if (mimeType.isVideo) {
+                } else if (mimeType.isVideo) {
                     try {
-                        return videoFrameFetcherFactory.create(path, options, imageLoader).fetch()
+                        videoFrameFetcherFactory.create(path, options, imageLoader).fetch()
                     } catch (e: Exception) {
                         e.printStackTrace()
+                        null
                     }
+                } else {
+                    null
                 }
             }
             mimeType.isPdf && (path.isLinuxPath || path.isDocumentPath) -> {
                 try {
-                    return pdfPageFetcherFactory.create(path, options, imageLoader).fetch()
+                    pdfPageFetcherFactory.create(path, options, imageLoader).fetch()
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    null
+                }
+            }
+            else -> null
+        }
+        if (remoteCacheKey != null && result is DrawableResult) {
+            val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
+            if (bitmap != null) {
+                ThumbnailCache.compressBitmapToWebp(bitmap)?.let { bytes ->
+                    ThumbnailCache.putBytes(remoteCacheKey, bytes)
                 }
             }
         }
-        return null
+        return result
     }
 
     class Factory(private val context: Context) : Fetcher.Factory<Pair<Path, BasicFileAttributes>> {

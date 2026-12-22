@@ -360,6 +360,14 @@
         </service>
 
         <service
+            android:name="me.zhanghai.android.files.file.OpenFileService"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="This is a generic file manager app serving files from local, archive, or network storages to external apps via FileProvider, and external media players or document viewers require live network connections to stay open in the background for the duration of playback or viewing." />
+        </service>
+
+        <service
             android:name="me.zhanghai.android.files.ftpserver.FtpServerService"
             android:foregroundServiceType="specialUse">
             <property
