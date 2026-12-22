@@ -22,6 +22,7 @@ import java.nio.channels.ClosedByInterruptException
 import java.nio.channels.ClosedChannelException
 import java.nio.channels.NonReadableChannelException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * Pipelined SeekableByteChannel over SSHJ RemoteFile.
@@ -60,11 +61,13 @@ class FileByteChannel(
         initialWindow = if (chunkSizeKnown) SftpWindowController.INITIAL_READ_WINDOW else 1,
         chunkSize = readChunkSize,
         cap = null,
-        timeoutMillis = IO_TIMEOUT_MILLIS,
         maxBytes = MAX_IN_FLIGHT_READ_BYTES
     )
     private var eofOffset = Long.MAX_VALUE
     private var tentativeShortReadSize = 0
+    private var chunkSizeBeforeShortRead = 0
+    // Only request what's likely needed until access turns out to be sequential after a seek.
+    private var isAfterSeek = false
 
     // Write pipeline state (guarded by ioLock).
     private val pendingWrites = ArrayDeque<PendingWrite>()
@@ -82,7 +85,6 @@ class FileByteChannel(
         ),
         chunkSize = effectiveWriteChunkSize,
         cap = null,
-        timeoutMillis = IO_TIMEOUT_MILLIS,
         maxBytes = MAX_IN_FLIGHT_WRITE_BYTES
     )
 
@@ -104,11 +106,28 @@ class FileByteChannel(
             while (destination.hasRemaining()) {
                 val chunk = currentChunk
                 if (chunk == null || !chunk.hasRemaining()) {
-                    if (totalRead > 0 && pendingReads.firstOrNull()?.promise?.isDelivered != true) {
-                        fillReadPipelineLocked()
-                        break
+                    if (chunk != null) {
+                        // We've read through the entire chunk, so this is sequential.
+                        isAfterSeek = false
                     }
-                    if (!fetchNextChunkLocked()) {
+                    val hasChunk = try {
+                        if (totalRead > 0
+                            && pendingReads.firstOrNull()?.promise?.isDelivered != true) {
+                            fillReadPipelineLocked()
+                            false
+                        } else {
+                            fetchNextChunkLocked()
+                        }
+                    } catch (e: IOException) {
+                        // Requests queued after the failed one no longer match our position.
+                        resetReadStateLocked(position)
+                        if (totalRead > 0 && isOpen()) {
+                            // Don't lose what we've already read, the next read will retry.
+                            break
+                        }
+                        throw e
+                    }
+                    if (!hasChunk) {
                         break
                     }
                     continue
@@ -330,11 +349,15 @@ class FileByteChannel(
     private fun fillReadPipelineLocked() {
         while (
             nextRequestOffset < eofOffset &&
-            pendingReads.size < readWindow.window &&
+            pendingReads.size < (if (isAfterSeek) 1 else readWindow.window) &&
             pendingReads.size < MAX_IN_FLIGHT_READ_REQUESTS &&
             inFlightReadBytes < MAX_IN_FLIGHT_READ_BYTES
         ) {
-            val reqLen = readChunkSize
+            val reqLen = if (isAfterSeek) {
+                readChunkSize.coerceAtMost(SEEK_READ_SIZE)
+            } else {
+                readChunkSize
+            }
             val offset = nextRequestOffset
             val sentAtNs = readWindow.nowNs()
             val promise = try {
@@ -365,8 +388,12 @@ class FileByteChannel(
         inFlightReadBytes -= pending.requestedLength
         val waited = !pending.promise.isDelivered
         val response = try {
-            pending.promise.retrieve(readWindow.timeoutMillis(), TimeUnit.MILLISECONDS)
+            pending.promise.retrieve(IO_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
         } catch (e: IOException) {
+            if (e.findCauseByClass<TimeoutException>() != null) {
+                // Drop the unresponsive connection, so that reopening the file gets a new one.
+                (file as? SenderEngine.File)?.engine?.disconnect()
+            }
             throw e.maybeToSpecificException()
         }
         when (response.type) {
@@ -379,7 +406,7 @@ class FileByteChannel(
                 eofOffset = minOf(eofOffset, pending.offset)
                 pendingReads.clear()
                 inFlightReadBytes = 0
-                tentativeShortReadSize = 0
+                discardTentativeShortReadLocked()
                 currentChunk = null
                 return false
             }
@@ -398,7 +425,7 @@ class FileByteChannel(
                     eofOffset = minOf(eofOffset, pending.offset)
                     pendingReads.clear()
                     inFlightReadBytes = 0
-                    tentativeShortReadSize = 0
+                    discardTentativeShortReadLocked()
                     currentChunk = null
                     return false
                 }
@@ -421,13 +448,16 @@ class FileByteChannel(
                     nextRequestOffset = pending.offset + length
                     if (!isServerMaxReadConfirmed && length >= MIN_CHUNK_SIZE) {
                         val oldChunkSize = readChunkSize
+                        chunkSizeBeforeShortRead = oldChunkSize
                         readChunkSize = length
                         tentativeShortReadSize = length
                         readWindow.onChunkSizeChanged(oldChunkSize, length)
                     }
                     readWindow.resetForSeek()
                 }
-                fillReadPipelineLocked()
+                if (!isAfterSeek) {
+                    fillReadPipelineLocked()
+                }
                 return true
             }
             else -> throw SFTPException("Unexpected packet type ${response.type}")
@@ -441,8 +471,18 @@ class FileByteChannel(
         inFlightReadBytes = 0
         nextRequestOffset = offset
         eofOffset = Long.MAX_VALUE
-        tentativeShortReadSize = 0
+        isAfterSeek = true
+        discardTentativeShortReadLocked()
         readWindow.resetForSeek()
+    }
+
+    // The short read was (or may have been) merely the end of the file and not a server limit.
+    private fun discardTentativeShortReadLocked() {
+        if (tentativeShortReadSize > 0) {
+            readWindow.onChunkSizeChanged(readChunkSize, chunkSizeBeforeShortRead)
+            readChunkSize = chunkSizeBeforeShortRead
+            tentativeShortReadSize = 0
+        }
     }
 
     @Throws(IOException::class)
@@ -477,7 +517,7 @@ class FileByteChannel(
         pendingWriteBytes -= pending.length
         val waited = !pending.promise.isDelivered
         try {
-            pending.promise.retrieve(writeWindow.timeoutMillis(), TimeUnit.MILLISECONDS)
+            pending.promise.retrieve(IO_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
                 .ensureStatusPacketIsOK()
             writeWindow.onReply(pending.sentAtNs, pending.length, waited, effectiveWriteChunkSize)
         } catch (e: IOException) {
@@ -535,6 +575,8 @@ class FileByteChannel(
         internal const val MIN_CHUNK_SIZE = 4 * 1024
         internal const val DEFAULT_READ_CHUNK_SIZE = 64 * 1024
         internal const val MAX_READ_CHUNK_SIZE = 256 * 1024
+        // The largest read from FUSE, i.e. from another app reading through FileProvider.
+        private const val SEEK_READ_SIZE = 128 * 1024
         private const val MAX_IN_FLIGHT_READ_BYTES = 4 * 1024 * 1024
         private const val MAX_IN_FLIGHT_READ_REQUESTS = 64
 

@@ -12,6 +12,7 @@ import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByte
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.findCauseByClass
 import me.zhanghai.android.files.util.withInterruptCleared
+import net.schmizz.keepalive.KeepAliveRunner
 import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.connection.channel.OpenFailException
 import net.schmizz.sshj.sftp.FileAttributes
@@ -39,6 +40,9 @@ object Client {
     private const val SSH_WINDOW_SIZE = 8L * 1024 * 1024
     private const val SSH_MAX_PACKET_SIZE = 64 * 1024
     private const val KEEP_ALIVE_INTERVAL_SECONDS = 30
+    private const val KEEP_ALIVE_MAX_COUNT = 3
+    // OpenSSH allows 10 sessions per connection by default.
+    private const val MAX_FILE_ENGINES = 3
     private const val COPY_DATA_LENGTH = 32L * 1024 * 1024
     private const val COPY_DATA_TIMEOUT_MILLIS = 5L * 60 * 1000
 
@@ -209,12 +213,14 @@ object Client {
         attributes: FileAttributes
     ): SeekableByteChannel {
         val entry = getClientEntry(path.authority)
-        val fileEngine = getFileEngine(entry)
+        val fileEngine = acquireFileEngine(entry)
         val file = try {
             fileEngine.open(path.remotePath, flags, attributes)
         } catch (e: IOException) {
+            fileEngine.openFileCount.decrementAndGet()
             throw ClientException(e)
         }
+        file.onClosed = { fileEngine.openFileCount.decrementAndGet() }
         val isAppend = flags.contains(OpenMode.APPEND)
         val isWritable = flags.contains(OpenMode.WRITE) || isAppend
         return NotifyEntryModifiedSeekableByteChannel(
@@ -373,32 +379,48 @@ object Client {
     private fun lockFor(authority: Authority): Any =
         authorityLocks.computeIfAbsent(authority) { Any() }
 
-    // File data uses its own SFTP session where allowed, so interactive metadata calls do not sit
-    // behind megabytes of in-flight read/write packets.
+    // File data uses its own SFTP sessions where allowed, so interactive metadata calls do not sit
+    // behind megabytes of in-flight read/write packets. Servers serialize requests per session, so
+    // files opened at the same time are also spread across a few of them.
     @Throws(ClientException::class)
-    private fun getFileEngine(entry: ClientEntry): SenderEngine {
+    private fun acquireFileEngine(entry: ClientEntry): SenderEngine =
         synchronized(entry) {
-            entry.fileEngine?.let {
-                if (it.subsystem.isOpen) {
-                    return it
-                }
-                if (it !== entry.engine) {
-                    it.closeSafe()
-                }
-                entry.fileEngine = null
+            entry.fileEngines.removeAll { !it.subsystem.isOpen }
+            val leastBusyEngine = entry.fileEngines.minByOrNull { it.openFileCount.get() }
+            val canOpenEngine = entry.fileEngines.size < entry.maxFileEngines
+            val engine = when {
+                leastBusyEngine != null
+                    && (leastBusyEngine.openFileCount.get() == 0 || !canOpenEngine) ->
+                    leastBusyEngine
+                !canOpenEngine -> entry.engine
+                else ->
+                    try {
+                        SenderEngine.open(entry.sshClient).also { entry.fileEngines += it }
+                    } catch (e: IOException) {
+                        if (Thread.currentThread().isInterrupted
+                            || (leastBusyEngine == null && e !is OpenFailException)) {
+                            throw ClientException(e)
+                        }
+                        // The server refuses another session, so make do with what we have.
+                        e.printStackTrace()
+                        entry.maxFileEngines = entry.fileEngines.size
+                        leastBusyEngine ?: entry.engine
+                    }
             }
-            val engine = try {
-                SenderEngine.open(entry.sshClient)
-            } catch (e: OpenFailException) {
-                // Only share the metadata session when the server refuses another channel.
-                e.printStackTrace()
-                entry.engine
-            } catch (e: IOException) {
-                throw ClientException(e)
-            }
-            return engine.also { entry.fileEngine = it }
+            engine.also { it.openFileCount.incrementAndGet() }
         }
-    }
+
+    internal fun createSshClient(): SSHClient =
+        SSHClient(SftpSshConfig()).apply {
+            socketFactory = BufferedSocketFactory()
+            connectTimeout = CONNECT_TIMEOUT_MS
+            addHostKeyVerifier(PromiscuousVerifier())
+            // SSHJ only starts its keep-alive thread if this is set before connecting.
+            (connection.keepAlive as KeepAliveRunner).apply {
+                keepAliveInterval = KEEP_ALIVE_INTERVAL_SECONDS
+                maxAliveCount = KEEP_ALIVE_MAX_COUNT
+            }
+        }
 
     @Throws(ClientException::class)
     private fun getClientEntry(authority: Authority): ClientEntry {
@@ -419,11 +441,7 @@ object Client {
             stale?.closeSafe()
             val authentication = authenticator.getAuthentication(authority)
                 ?: throw ClientException("No authentication found for $authority")
-            val sshClient = SSHClient(SftpSshConfig()).apply {
-                socketFactory = BufferedSocketFactory()
-                connectTimeout = CONNECT_TIMEOUT_MS
-                addHostKeyVerifier(PromiscuousVerifier())
-            }
+            val sshClient = createSshClient()
             try {
                 sshClient.connect(authority.host, authority.port)
             } catch (e: IOException) {
@@ -444,7 +462,6 @@ object Client {
             try {
                 sshClient.connection.windowSize = SSH_WINDOW_SIZE
                 sshClient.connection.maxPacketSize = SSH_MAX_PACKET_SIZE
-                sshClient.connection.keepAlive.keepAliveInterval = KEEP_ALIVE_INTERVAL_SECONDS
                 engine = SenderEngine.open(sshClient)
                 sftpClient = SFTPClient(engine)
             } catch (e: IOException) {
@@ -523,22 +540,21 @@ object Client {
         val sshClient: SSHClient,
         val engine: SenderEngine,
         val sftpClient: SFTPClient,
-        @Volatile var fileEngine: SenderEngine? = null,
+        val fileEngines: MutableList<SenderEngine> = mutableListOf(),
+        var maxFileEngines: Int = MAX_FILE_ENGINES,
         @Volatile var maxReadLength: Int,
         @Volatile var maxWriteLength: Int,
         @Volatile var hasKnownMaxReadLength: Boolean,
         @Volatile var hasKnownMaxWriteLength: Boolean
     ) {
-        fun isAlive(): Boolean = sshClient.isConnected && engine.subsystem.isOpen
+        // The transport only notices a closed socket after a while.
+        fun isAlive(): Boolean =
+            sshClient.isConnected && !sshClient.socket.isClosed && engine.subsystem.isOpen
 
         fun closeSafe() {
             synchronized(this) {
-                fileEngine?.let {
-                    if (it !== engine) {
-                        it.closeSafe()
-                    }
-                    fileEngine = null
-                }
+                fileEngines.forEach { it.closeSafe() }
+                fileEngines.clear()
             }
             sftpClient.closeSafe()
             sshClient.closeSafe()
