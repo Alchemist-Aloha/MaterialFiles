@@ -2280,8 +2280,13 @@ class WriteFileJob(
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        val successful = write(file, content)
-        listener?.let { mainExecutor.execute { it(successful) } }
+        var successful = false
+        try {
+            successful = write(file, content)
+        } finally {
+            // Also called if canceled, or the listener would wait forever.
+            listener?.let { mainExecutor.execute { it(successful) } }
+        }
     }
 }
 
