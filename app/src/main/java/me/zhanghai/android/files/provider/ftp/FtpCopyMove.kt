@@ -38,14 +38,20 @@ internal object FtpCopyMove {
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
             }
-            try {
-                Client.delete(target, targetFile.isDirectory)
-            } catch (e: IOException) {
-                throw e.toFileSystemExceptionForFtp(target.toString())
+        }
+        // Only called once we know that the source can be read.
+        fun deleteTarget() {
+            if (targetFile != null) {
+                try {
+                    Client.delete(target, targetFile.isDirectory)
+                } catch (e: IOException) {
+                    throw e.toFileSystemExceptionForFtp(target.toString())
+                }
             }
         }
         when {
             sourceFile.isDirectory -> {
+                deleteTarget()
                 try {
                     Client.createDirectory(target)
                 } catch (e: IOException) {
@@ -62,6 +68,7 @@ internal object FtpCopyMove {
                     throw e.toFileSystemExceptionForFtp(source.toString())
                 }
                 try {
+                    deleteTarget()
                     val targetOutputStream = try {
                         Client.storeFile(target)
                     } catch (e: IOException) {

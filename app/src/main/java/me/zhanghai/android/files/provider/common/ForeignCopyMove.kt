@@ -40,15 +40,16 @@ internal object ForeignCopyMove {
         }
         when {
             sourceAttributes.isRegularFile -> {
-                if (copyOptions.replaceExisting) {
-                    target.deleteIfExists()
-                }
                 val openOptions = if (copyOptions.noFollowLinks) {
                     arrayOf(LinkOption.NOFOLLOW_LINKS)
                 } else {
                     emptyArray()
                 }
                 source.newInputStream(*openOptions).use { inputStream ->
+                    // Only delete the target once we know that the source can be read.
+                    if (copyOptions.replaceExisting) {
+                        target.deleteIfExists()
+                    }
                     val outputStream = target.newOutputStream(
                         StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
                     )

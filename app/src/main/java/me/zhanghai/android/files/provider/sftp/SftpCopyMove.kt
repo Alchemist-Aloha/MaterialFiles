@@ -75,6 +75,12 @@ internal object SftpCopyMove {
         when (sourceType) {
             FileMode.Type.REGULAR -> {
                 if (targetAttributes != null) {
+                    // Only delete the target once we know that the source can be read.
+                    try {
+                        Client.access(source, enumSetOf(OpenMode.READ))
+                    } catch (e: ClientException) {
+                        throw e.toFileSystemException(source.toString())
+                    }
                     try {
                         Client.remove(target)
                     } catch (e: ClientException) {

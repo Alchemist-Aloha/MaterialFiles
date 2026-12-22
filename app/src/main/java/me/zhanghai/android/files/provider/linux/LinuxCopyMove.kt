@@ -54,21 +54,22 @@ internal object LinuxCopyMove {
             // Symbolic links may not be supported so we cannot simply remove the target here.
         }
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
-            if (targetStat != null) {
-                try {
-                    Syscall.remove(target)
-                } catch (e: SyscallException) {
-                    if (e.errno != OsConstants.ENOENT) {
-                        throw e.toFileSystemException(target.toString())
-                    }
-                }
-            }
             val sourceFd = try {
                 Syscall.open(source, OsConstants.O_RDONLY, 0)
             } catch (e: SyscallException) {
                 throw e.toFileSystemException(source.toString())
             }
             try {
+                // Only delete the target once we know that the source can be read.
+                if (targetStat != null) {
+                    try {
+                        Syscall.remove(target)
+                    } catch (e: SyscallException) {
+                        if (e.errno != OsConstants.ENOENT) {
+                            throw e.toFileSystemException(target.toString())
+                        }
+                    }
+                }
                 var targetFlags = (OsConstants.O_WRONLY or OsConstants.O_TRUNC
                     or OsConstants.O_CREAT)
                 if (!copyOptions.replaceExisting) {

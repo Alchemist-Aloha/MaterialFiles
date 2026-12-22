@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.smb
 
 import com.hierynomus.msdtyp.FileTime
+import com.hierynomus.msdtyp.AccessMask
 import com.hierynomus.msfscc.FileAttributes
 import com.hierynomus.msfscc.fileinformation.FileBasicInformation
 import com.hierynomus.protocol.commons.EnumWithValue
@@ -72,6 +73,14 @@ internal object SmbCopyMove {
         }
         if (sourceIsRegularFile) {
             if (targetInformation != null) {
+                // Only delete the target once we know that the source can be read.
+                try {
+                    Client.checkAccess(
+                        source, enumSetOf(AccessMask.FILE_READ_DATA), copyOptions.noFollowLinks
+                    )
+                } catch (e: ClientException) {
+                    throw e.toFileSystemException(source.toString())
+                }
                 try {
                     Client.delete(target)
                 } catch (e: ClientException) {

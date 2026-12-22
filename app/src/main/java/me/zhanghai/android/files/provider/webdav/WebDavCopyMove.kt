@@ -43,14 +43,20 @@ internal object WebDavCopyMove {
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(source.toString(), target.toString(), null)
             }
-            try {
-                Client.delete(target)
-            } catch (e: DavException) {
-                throw e.toFileSystemException(target.toString())
+        }
+        // Only called once we know that the source can be read.
+        fun deleteTarget() {
+            if (targetFile != null) {
+                try {
+                    Client.delete(target)
+                } catch (e: DavException) {
+                    throw e.toFileSystemException(target.toString())
+                }
             }
         }
         when {
             sourceResponse.isDirectory -> {
+                deleteTarget()
                 try {
                     Client.makeCollection(target)
                 } catch (e: DavException) {
@@ -67,6 +73,7 @@ internal object WebDavCopyMove {
                     throw e.toFileSystemException(source.toString())
                 }
                 try {
+                    deleteTarget()
                     val targetOutputStream = try {
                         Client.put(target)
                     } catch (e: DavException) {
