@@ -5,31 +5,30 @@
 
 package me.zhanghai.android.files.file
 
-import me.zhanghai.android.files.R
-
-enum class MimeTypeIcon(val resourceId: Int) {
-    APK(R.drawable.file_apk_icon),
-    ARCHIVE(R.drawable.file_archive_icon),
-    AUDIO(R.drawable.file_audio_icon),
-    CALENDAR(R.drawable.file_calendar_icon),
-    CERTIFICATE(R.drawable.file_certificate_icon),
-    CODE(R.drawable.file_code_icon),
-    CONTACT(R.drawable.file_contact_icon),
-    DIRECTORY(R.drawable.file_directory_icon),
-    DOCUMENT(R.drawable.file_document_icon),
-    EBOOK(R.drawable.file_ebook_icon),
-    EMAIL(R.drawable.file_email_icon),
-    FONT(R.drawable.file_font_icon),
-    GENERIC(R.drawable.file_generic_icon),
-    IMAGE(R.drawable.file_image_icon),
-    PDF(R.drawable.file_pdf_icon),
-    PRESENTATION(R.drawable.file_presentation_icon),
-    SPREADSHEET(R.drawable.file_spreadsheet_icon),
-    TEXT(R.drawable.file_text_icon),
-    VIDEO(R.drawable.file_video_icon),
-    WORD(R.drawable.file_word_icon),
-    EXCEL(R.drawable.file_excel_icon),
-    POWERPOINT(R.drawable.file_powerpoint_icon)
+/** @param materialIcon The icon in [MaterialIcons] if there is none for the file name. */
+enum class MimeTypeIcon(val materialIcon: String) {
+    APK("android"),
+    ARCHIVE("zip"),
+    AUDIO("audio"),
+    CALENDAR("email"),
+    CERTIFICATE("certificate"),
+    CODE("xml"),
+    CONTACT("email"),
+    DIRECTORY("folder"),
+    DOCUMENT("word"),
+    EBOOK("epub"),
+    EMAIL("email"),
+    FONT("font"),
+    GENERIC("file"),
+    IMAGE("image"),
+    PDF("pdf"),
+    PRESENTATION("powerpoint"),
+    SPREADSHEET("table"),
+    TEXT("document"),
+    VIDEO("video"),
+    WORD("word"),
+    EXCEL("table"),
+    POWERPOINT("powerpoint")
 }
 
 // See also https://android.googlesource.com/platform/frameworks/base.git/+/master/core/java/com/android/internal/util/MimeIconUtils.java
@@ -230,6 +229,3 @@ private val suffixToIconMap = mapOf(
     "xml" to MimeTypeIcon.CODE,
     "zip" to MimeTypeIcon.ARCHIVE
 )
-
-val MimeType.iconRes: Int
-    get() = icon.resourceId

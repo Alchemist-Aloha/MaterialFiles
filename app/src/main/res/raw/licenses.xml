@@ -181,4 +181,11 @@
         <copyright>Copyright 2003 The Apache Software Foundation</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
+
+    <notice>
+        <name>Material Icon Theme</name>
+        <url>https://github.com/material-extensions/vscode-material-icon-theme</url>
+        <copyright>Copyright 2025 Material Extensions</copyright>
+        <license>MIT License</license>
+    </notice>
 </notices>
