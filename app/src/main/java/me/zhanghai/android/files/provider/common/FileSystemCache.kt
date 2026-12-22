@@ -5,9 +5,9 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.FileSystem
-import java8.nio.file.FileSystemAlreadyExistsException
-import java8.nio.file.FileSystemNotFoundException
+import java.nio.file.FileSystem
+import java.nio.file.FileSystemAlreadyExistsException
+import java.nio.file.FileSystemNotFoundException
 import java.lang.ref.WeakReference
 
 class FileSystemCache<K : Any, FS : FileSystem?> {

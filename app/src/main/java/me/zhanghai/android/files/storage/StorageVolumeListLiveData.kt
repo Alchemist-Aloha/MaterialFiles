@@ -16,7 +16,6 @@ import androidx.lifecycle.LiveData
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.compat.registerReceiverCompat
-import me.zhanghai.android.files.compat.storageVolumesCompat
 
 object StorageVolumeListLiveData : LiveData<List<StorageVolume>>() {
     init {
@@ -43,6 +42,6 @@ object StorageVolumeListLiveData : LiveData<List<StorageVolume>>() {
     }
 
     private fun loadValue() {
-        value = storageManager.storageVolumesCompat
+        value = storageManager.storageVolumes
     }
 }

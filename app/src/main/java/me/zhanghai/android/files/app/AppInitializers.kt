@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.app
 
 import android.os.AsyncTask
-import android.os.Build
 import android.webkit.WebView
 import jcifs.context.SingletonContext
 import me.zhanghai.android.files.BuildConfig
@@ -53,7 +52,6 @@ private fun initializeWebViewDebugging() {
 }
 
 private fun initializeFileSystemProviders() {
-    FileSystemProviders.install()
     FileSystemProviders.overflowWatchEvents = true
     // SingletonContext.init() calls NameServiceClientImpl.initCache() which connects to network.
     AsyncTask.THREAD_POOL_EXECUTOR.execute {
@@ -85,14 +83,12 @@ private fun initializeNightMode() {
 }
 
 private fun createNotificationChannels() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        notificationManager.createNotificationChannels(
-            listOf(
-                backgroundActivityStartNotificationTemplate.channelTemplate,
-                fileJobNotificationTemplate.channelTemplate,
-                ftpServerServiceNotificationTemplate.channelTemplate,
-                openFileServiceNotificationTemplate.channelTemplate
-            ).map { it.create(application) }
-        )
-    }
+    notificationManager.createNotificationChannels(
+        listOf(
+            backgroundActivityStartNotificationTemplate.channelTemplate,
+            fileJobNotificationTemplate.channelTemplate,
+            ftpServerServiceNotificationTemplate.channelTemplate,
+            openFileServiceNotificationTemplate.channelTemplate
+        ).map { it.create(application) }
+    )
 }

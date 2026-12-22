@@ -7,8 +7,6 @@ package me.zhanghai.android.files.filejob
 
 import android.app.PendingIntent
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.widget.Toast
 import androidx.annotation.AnyRes
@@ -18,19 +16,19 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
-import java8.nio.file.CopyOption
-import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.FileAlreadyExistsException
-import java8.nio.file.FileVisitResult
-import java8.nio.file.FileVisitor
-import java8.nio.file.Files
-import java8.nio.file.LinkOption
-import java8.nio.file.Path
-import java8.nio.file.Paths
-import java8.nio.file.SimpleFileVisitor
-import java8.nio.file.StandardCopyOption
-import java8.nio.file.StandardOpenOption
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.CopyOption
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileVisitResult
+import java.nio.file.FileVisitor
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.BasicFileAttributes
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlinx.coroutines.runBlocking
@@ -1470,13 +1468,7 @@ class InstallApkJob(private val file: Path) : FileJob() {
             file, R.string.file_install_apk_from_background_title_format,
             R.string.file_install_apk_from_background_text
         ) { file ->
-            val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                file.fileProviderUri
-            } else {
-                // PackageInstaller only supports file URI before N.
-                Uri.fromFile(file.toFile())
-            }
-            uri.createInstallPackageIntent()
+            file.fileProviderUri.createInstallPackageIntent()
         }
     }
 }

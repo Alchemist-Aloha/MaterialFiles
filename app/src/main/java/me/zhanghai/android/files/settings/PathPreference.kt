@@ -16,7 +16,7 @@ import androidx.core.content.res.use
 import androidx.preference.Preference
 import com.takisoft.preferencex.PreferenceActivityResultListener
 import com.takisoft.preferencex.PreferenceFragmentCompat
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.toUserFriendlyString
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData

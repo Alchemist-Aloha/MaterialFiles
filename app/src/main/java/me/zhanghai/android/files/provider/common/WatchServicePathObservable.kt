@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.ClosedWatchServiceException
-import java8.nio.file.Path
-import java8.nio.file.StandardWatchEventKinds
-import java8.nio.file.WatchService
+import java.nio.file.ClosedWatchServiceException
+import java.nio.file.Path
+import java.nio.file.StandardWatchEventKinds
+import java.nio.file.WatchService
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 

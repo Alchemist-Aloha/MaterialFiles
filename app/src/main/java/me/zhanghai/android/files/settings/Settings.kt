@@ -7,8 +7,8 @@ package me.zhanghai.android.files.settings
 
 import android.os.Environment
 import android.text.TextUtils
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.compat.EnvironmentCompat2

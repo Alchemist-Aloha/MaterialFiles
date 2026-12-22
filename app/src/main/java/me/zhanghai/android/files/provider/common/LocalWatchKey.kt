@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.Path
-import java8.nio.file.WatchEvent
+import java.nio.file.Path
+import java.nio.file.WatchEvent
 
 class LocalWatchKey(
     watchService: LocalWatchService,

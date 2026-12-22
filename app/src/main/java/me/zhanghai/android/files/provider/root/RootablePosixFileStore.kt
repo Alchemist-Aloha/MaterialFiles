@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.provider.root
 
 import android.os.Parcelable
-import java8.nio.file.Path
-import java8.nio.file.attribute.FileAttributeView
+import java.nio.file.Path
+import java.nio.file.attribute.FileAttributeView
 import me.zhanghai.android.files.provider.common.PosixFileStore
 import java.io.IOException
 

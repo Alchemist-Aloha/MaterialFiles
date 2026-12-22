@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.LinkOption
-import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.ExecutionException

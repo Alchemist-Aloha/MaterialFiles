@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import java.io.IOException
 import java.nio.ByteBuffer
 

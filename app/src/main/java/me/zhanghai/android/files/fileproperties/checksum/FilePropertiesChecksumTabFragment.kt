@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.fileproperties.checksum
 
 import androidx.core.widget.doAfterTextChanged
-import java8.nio.file.Path
+import java.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R

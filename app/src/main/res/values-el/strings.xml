@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Δεν βρέθηκε εφαρμογή για να χειριστεί αυτή την ενέργεια</string>
     <string name="open_settings">Άνοιγμα ρυθμίσεων</string>
-    <string name="shortcut_created">Δημιουργήθηκε συντόμευση</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>

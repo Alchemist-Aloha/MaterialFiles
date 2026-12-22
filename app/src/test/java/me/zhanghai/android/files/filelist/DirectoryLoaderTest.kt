@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.filelist
 
-import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.DirectoryStream
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows

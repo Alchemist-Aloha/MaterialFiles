@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.sftp.client
 
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.ForceableChannel
 import me.zhanghai.android.files.provider.common.RecentChunks
 import me.zhanghai.android.files.util.closeSafe

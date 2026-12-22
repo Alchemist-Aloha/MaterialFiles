@@ -7,8 +7,8 @@ package me.zhanghai.android.files.provider.remote
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.CopyOption
-import java8.nio.file.LinkOption
+import java.nio.file.CopyOption
+import java.nio.file.LinkOption
 import me.zhanghai.android.files.compat.readSerializableCompat
 import java.io.Serializable
 

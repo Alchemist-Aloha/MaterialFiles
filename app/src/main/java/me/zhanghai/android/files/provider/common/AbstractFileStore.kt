@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.FileStore
-import java8.nio.file.attribute.FileStoreAttributeView
+import java.nio.file.FileStore
+import java.nio.file.attribute.FileStoreAttributeView
 import java.io.IOException
 
 abstract class AbstractFileStore : FileStore() {

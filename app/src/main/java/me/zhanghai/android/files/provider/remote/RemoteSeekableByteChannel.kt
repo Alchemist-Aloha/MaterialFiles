@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.remote
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.ForceableChannel
 import me.zhanghai.android.files.provider.common.force
 import java.io.IOException

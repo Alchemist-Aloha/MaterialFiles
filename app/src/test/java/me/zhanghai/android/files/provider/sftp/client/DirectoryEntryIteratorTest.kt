@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.provider.sftp.client
 
 import java.io.IOException
-import java8.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryIteratorException
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPException

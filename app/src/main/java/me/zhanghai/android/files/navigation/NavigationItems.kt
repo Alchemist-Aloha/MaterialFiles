@@ -13,8 +13,8 @@ import android.os.storage.StorageVolume
 import androidx.annotation.DrawableRes
 import androidx.annotation.Size
 import androidx.annotation.StringRes
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat

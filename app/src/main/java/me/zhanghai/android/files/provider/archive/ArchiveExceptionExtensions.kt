@@ -6,8 +6,8 @@
 package me.zhanghai.android.files.provider.archive
 
 import android.system.OsConstants
-import java8.nio.file.FileSystemException
-import java8.nio.file.Path
+import java.nio.file.FileSystemException
+import java.nio.file.Path
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.IOException

@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.remote
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.attribute.FileAttribute
+import java.nio.file.attribute.FileAttribute
 import me.zhanghai.android.files.compat.readSerializableCompat
 import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileModeBit

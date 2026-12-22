@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.LinkOption
+import java.nio.file.LinkOption
 
 class LinkOptions(val noFollowLinks: Boolean) {
     fun toArray(): Array<LinkOption> {

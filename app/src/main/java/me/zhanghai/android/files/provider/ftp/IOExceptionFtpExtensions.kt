@@ -1,6 +1,6 @@
 package me.zhanghai.android.files.provider.ftp
 
-import java8.nio.file.FileSystemException
+import java.nio.file.FileSystemException
 import me.zhanghai.android.files.provider.ftp.client.NegativeReplyCodeException
 import java.io.IOException
 

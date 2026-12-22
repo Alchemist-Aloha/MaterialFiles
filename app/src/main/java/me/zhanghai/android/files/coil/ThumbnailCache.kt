@@ -45,8 +45,7 @@ object ThumbnailCache {
     }
 
     fun compressBitmapToWebp(bitmap: Bitmap): ByteArray? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            && bitmap.config == Bitmap.Config.HARDWARE) {
+        if (bitmap.config == Bitmap.Config.HARDWARE) {
             return null
         }
         return try {

@@ -5,9 +5,9 @@
 
 package me.zhanghai.android.files.provider.linux
 
-import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.DirectoryStream
-import java8.nio.file.Path
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.DirectoryStream
+import java.nio.file.Path
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException

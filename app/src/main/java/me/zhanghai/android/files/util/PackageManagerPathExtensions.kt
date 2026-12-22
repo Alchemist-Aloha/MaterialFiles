@@ -7,7 +7,7 @@ package me.zhanghai.android.files.util
 
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.compat.getPackageArchiveInfoCompat
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.document.resolver.DocumentResolver

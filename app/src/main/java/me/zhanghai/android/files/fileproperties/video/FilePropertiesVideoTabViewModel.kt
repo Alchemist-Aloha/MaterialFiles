@@ -7,7 +7,7 @@ package me.zhanghai.android.files.fileproperties.video
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.util.Stateful
 
 class FilePropertiesVideoTabViewModel(path: Path) : ViewModel() {

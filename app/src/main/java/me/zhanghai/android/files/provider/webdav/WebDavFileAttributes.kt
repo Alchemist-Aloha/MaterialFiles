@@ -8,7 +8,7 @@ package me.zhanghai.android.files.provider.webdav
 import android.os.Parcelable
 import at.bitfire.dav4jvm.Response
 import java.time.Instant
-import java8.nio.file.attribute.FileTime
+import java.nio.file.attribute.FileTime
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.provider.common.AbstractBasicFileAttributes

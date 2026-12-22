@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.common
 
 import android.content.Context
 import android.content.Intent
-import java8.nio.file.FileSystemException
+import java.nio.file.FileSystemException
 import kotlin.coroutines.Continuation
 
 abstract class UserActionRequiredException : FileSystemException {

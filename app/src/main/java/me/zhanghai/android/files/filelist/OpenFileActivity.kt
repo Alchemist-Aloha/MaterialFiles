@@ -7,7 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Intent
 import android.os.Bundle
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType

@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.common
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.attribute.GroupPrincipal
+import java.nio.file.attribute.GroupPrincipal
 
 class PosixGroup : PosixPrincipal, GroupPrincipal {
     constructor(id: Int, name: ByteString?) : super(id, name)

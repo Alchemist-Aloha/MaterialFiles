@@ -50,7 +50,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">この操作を処理できるアプリが見つかりません</string>
     <string name="open_settings">設定を開く</string>
-    <string name="shortcut_created">ショートカットを作成しました</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="other">%1$,d バイト</item>

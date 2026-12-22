@@ -8,7 +8,7 @@ package me.zhanghai.android.files.fileproperties.apk
 import android.content.pm.PackageManager
 import android.os.AsyncTask
 import android.os.Build
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.app.packageManager
 import me.zhanghai.android.files.fileproperties.PathObserverLiveData
 import me.zhanghai.android.files.util.Failure

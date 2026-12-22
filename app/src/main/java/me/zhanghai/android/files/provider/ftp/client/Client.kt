@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.ftp.client
 
-import java8.nio.file.Path as Java8Path
+import java.nio.file.Path as JavaPath
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -17,7 +17,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Collections
 import java.util.Locale
 import java.util.WeakHashMap
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.DelegateInputStream
 import me.zhanghai.android.files.provider.common.DelegateOutputStream
 import me.zhanghai.android.files.provider.common.LocalWatchService
@@ -188,13 +188,13 @@ object Client {
                 client.throwNegativeReplyCodeException()
             }
         }
-        LocalWatchService.onEntryCreated(path as Java8Path)
+        LocalWatchService.onEntryCreated(path as JavaPath)
     }
 
     @Throws(IOException::class)
     fun createFile(path: Path) {
         storeFile(path).close()
-        LocalWatchService.onEntryCreated(path as Java8Path)
+        LocalWatchService.onEntryCreated(path as JavaPath)
     }
 
     @Throws(IOException::class)
@@ -220,7 +220,7 @@ object Client {
             }
         }
         directoryFilesCache -= path
-        LocalWatchService.onEntryDeleted(path as Java8Path)
+        LocalWatchService.onEntryDeleted(path as JavaPath)
     }
 
     @Throws(IOException::class)
@@ -231,7 +231,7 @@ object Client {
             }
         }
         directoryFilesCache -= path
-        LocalWatchService.onEntryDeleted(path as Java8Path)
+        LocalWatchService.onEntryDeleted(path as JavaPath)
     }
 
     @Throws(IOException::class)
@@ -246,8 +246,8 @@ object Client {
         }
         directoryFilesCache -= source
         directoryFilesCache -= target
-        LocalWatchService.onEntryDeleted(source as Java8Path)
-        LocalWatchService.onEntryCreated(target as Java8Path)
+        LocalWatchService.onEntryDeleted(source as JavaPath)
+        LocalWatchService.onEntryCreated(target as JavaPath)
     }
 
     @Throws(IOException::class)
@@ -331,7 +331,7 @@ object Client {
                 client, { acquireClient(authority) },
                 { client, isBroken -> releaseClient(authority, client, isBroken) },
                 path.remotePath, isAppend
-            ), path as Java8Path
+            ), path as JavaPath
         )
     }
 
@@ -343,7 +343,7 @@ object Client {
                 client.throwNegativeReplyCodeException()
             }
         }
-        LocalWatchService.onEntryModified(path as Java8Path)
+        LocalWatchService.onEntryModified(path as JavaPath)
     }
 
     @Throws(IOException::class)
@@ -357,7 +357,7 @@ object Client {
             throw t
         }
         return NotifyEntryModifiedOutputStream(
-            CompletePendingCommandOutputStream(outputStream, authority, client), path as Java8Path
+            CompletePendingCommandOutputStream(outputStream, authority, client), path as JavaPath
         )
     }
 

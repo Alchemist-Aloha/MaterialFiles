@@ -6,7 +6,7 @@
 package me.zhanghai.android.files.navigation
 
 import androidx.lifecycle.MediatorLiveData
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.util.valueCompat
 
 object NavigationRootMapLiveData : MediatorLiveData<Map<Path, NavigationRoot>>() {

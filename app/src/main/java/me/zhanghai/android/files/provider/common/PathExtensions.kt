@@ -5,25 +5,25 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.channels.SeekableByteChannel
-import java8.nio.file.AccessMode
-import java8.nio.file.CopyOption
-import java8.nio.file.DirectoryStream
-import java8.nio.file.FileStore
-import java8.nio.file.Files
-import java8.nio.file.LinkOption
-import java8.nio.file.OpenOption
-import java8.nio.file.Path
-import java8.nio.file.ProviderMismatchException
-import java8.nio.file.StandardOpenOption
-import java8.nio.file.attribute.BasicFileAttributes
-import java8.nio.file.attribute.FileAttribute
-import java8.nio.file.attribute.FileAttributeView
-import java8.nio.file.attribute.FileOwnerAttributeView
-import java8.nio.file.attribute.FileTime
-import java8.nio.file.attribute.GroupPrincipal
-import java8.nio.file.attribute.UserPrincipal
-import java8.nio.file.spi.FileSystemProvider
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.AccessMode
+import java.nio.file.CopyOption
+import java.nio.file.DirectoryStream
+import java.nio.file.FileStore
+import java.nio.file.Files
+import java.nio.file.LinkOption
+import java.nio.file.OpenOption
+import java.nio.file.Path
+import java.nio.file.ProviderMismatchException
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.BasicFileAttributes
+import java.nio.file.attribute.FileAttribute
+import java.nio.file.attribute.FileAttributeView
+import java.nio.file.attribute.FileOwnerAttributeView
+import java.nio.file.attribute.FileTime
+import java.nio.file.attribute.GroupPrincipal
+import java.nio.file.attribute.UserPrincipal
+import java.nio.file.spi.FileSystemProvider
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.IOException
@@ -36,7 +36,7 @@ import java.nio.channels.ClosedByInterruptException
 import java.nio.charset.Charset
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
-import java8.nio.file.attribute.PosixFileAttributeView as Java8PosixFileAttributeView
+import java.nio.file.attribute.PosixFileAttributeView as JavaPosixFileAttributeView
 
 @Throws(IOException::class)
 fun Path.checkAccess(vararg modes: AccessMode) {
@@ -345,7 +345,7 @@ fun Path.search(query: String, intervalMillis: Long, listener: (List<Path>) -> U
 
 @Throws(IOException::class)
 fun Path.setGroup(group: GroupPrincipal, vararg options: LinkOption) {
-    val view = getFileAttributeView(Java8PosixFileAttributeView::class.java, *options)
+    val view = getFileAttributeView(JavaPosixFileAttributeView::class.java, *options)
         ?: throw UnsupportedOperationException()
     view.setGroup(group)
 }

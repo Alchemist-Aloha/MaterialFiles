@@ -53,8 +53,6 @@ object RootFileService : RemoteFileService(
     fun main() {
         Log.i(LOG_TAG, "Creating package context")
         rootContext = createPackageContext(BuildConfig.APPLICATION_ID)
-        Log.i(LOG_TAG, "Installing file system providers")
-        FileSystemProviders.install()
         FileSystemProviders.overflowWatchEvents = true
     }
 

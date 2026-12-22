@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.Path
-import java8.nio.file.WatchEvent
-import java8.nio.file.WatchKey
-import java8.nio.file.WatchService
+import java.nio.file.Path
+import java.nio.file.WatchEvent
+import java.nio.file.WatchKey
+import java.nio.file.WatchService
 import java.io.IOException
 
 abstract class AbstractPath<T : AbstractPath<T>> : CovariantPath<T> {

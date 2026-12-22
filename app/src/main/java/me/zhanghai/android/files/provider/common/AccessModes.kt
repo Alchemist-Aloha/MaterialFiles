@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.AccessMode
+import java.nio.file.AccessMode
 
 class AccessModes(val read: Boolean, val write: Boolean, val execute: Boolean)
 

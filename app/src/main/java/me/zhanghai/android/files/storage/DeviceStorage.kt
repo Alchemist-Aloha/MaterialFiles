@@ -9,8 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.storage.StorageVolume
 import androidx.annotation.DrawableRes
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.getDescriptionCompat

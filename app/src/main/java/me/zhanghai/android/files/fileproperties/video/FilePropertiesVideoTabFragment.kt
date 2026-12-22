@@ -8,7 +8,7 @@ package me.zhanghai.android.files.fileproperties.video
 import android.content.Intent
 import android.location.Geocoder
 import androidx.lifecycle.lifecycleScope
-import java8.nio.file.Path
+import java.nio.file.Path
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch

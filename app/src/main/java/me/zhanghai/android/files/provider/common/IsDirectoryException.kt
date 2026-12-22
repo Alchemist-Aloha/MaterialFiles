@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.FileSystemException
+import java.nio.file.FileSystemException
 
 class IsDirectoryException : FileSystemException {
     constructor(file: String?) : super(file)

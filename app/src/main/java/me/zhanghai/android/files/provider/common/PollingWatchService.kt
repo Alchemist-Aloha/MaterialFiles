@@ -5,12 +5,12 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.DirectoryIteratorException
-import java8.nio.file.LinkOption
-import java8.nio.file.Path
-import java8.nio.file.StandardWatchEventKinds
-import java8.nio.file.WatchEvent
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.DirectoryIteratorException
+import java.nio.file.LinkOption
+import java.nio.file.Path
+import java.nio.file.StandardWatchEventKinds
+import java.nio.file.WatchEvent
+import java.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.provider.FileSystemProviders
 import java.io.IOException

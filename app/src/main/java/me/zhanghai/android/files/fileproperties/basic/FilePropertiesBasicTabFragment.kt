@@ -7,11 +7,11 @@ package me.zhanghai.android.files.fileproperties.basic
 
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
-import java8.nio.file.FileVisitResult
-import java8.nio.file.FileVisitor
-import java8.nio.file.Files
-import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.file.FileVisitResult
+import java.nio.file.FileVisitor
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.isActive

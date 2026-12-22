@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.compat.getDrawableCompat
 
 abstract class NavigationItem {

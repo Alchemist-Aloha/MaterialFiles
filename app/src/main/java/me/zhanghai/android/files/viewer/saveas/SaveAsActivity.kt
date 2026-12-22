@@ -7,8 +7,8 @@ package me.zhanghai.android.files.viewer.saveas
 
 import android.os.Bundle
 import android.os.Environment
-import java8.nio.file.Path
-import java8.nio.file.Paths
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.file.MimeType

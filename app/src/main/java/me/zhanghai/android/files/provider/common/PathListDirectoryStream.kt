@@ -5,8 +5,8 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.DirectoryStream
-import java8.nio.file.Path
+import java.nio.file.DirectoryStream
+import java.nio.file.Path
 
 class PathListDirectoryStream(
     paths: List<Path>,

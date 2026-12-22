@@ -5,9 +5,9 @@
 
 package me.zhanghai.android.files.provider.ftp
 
-import java8.nio.file.FileAlreadyExistsException
-import java8.nio.file.NoSuchFileException
-import java8.nio.file.StandardCopyOption
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.NoSuchFileException
+import java.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.ftp.client.Client

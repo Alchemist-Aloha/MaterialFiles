@@ -7,10 +7,10 @@ package me.zhanghai.android.files.provider.sftp
 
 import java.io.IOException
 import java.time.Instant
-import java8.nio.file.FileAlreadyExistsException
-import java8.nio.file.FileSystemException
-import java8.nio.file.NoSuchFileException
-import java8.nio.file.StandardCopyOption
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.FileSystemException
+import java.nio.file.NoSuchFileException
+import java.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.newInputStream

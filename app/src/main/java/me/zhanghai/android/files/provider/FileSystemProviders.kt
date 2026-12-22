@@ -5,11 +5,9 @@
 
 package me.zhanghai.android.files.provider
 
-import java8.nio.file.Files
-import java8.nio.file.ProviderNotFoundException
-import java8.nio.file.spi.FileSystemProvider
+import java.nio.file.ProviderNotFoundException
+import java.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.archive.ArchiveFileSystemProvider
-import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
 import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.provider.document.DocumentFileSystemProvider
 import me.zhanghai.android.files.provider.ftp.FtpFileSystemProvider
@@ -33,29 +31,25 @@ object FileSystemProviders {
     @Volatile
     var overflowWatchEvents = false
 
-    fun install() {
-        FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider)
-        FileSystemProvider.installProvider(ArchiveFileSystemProvider)
-        if (!isRunningAsRoot) {
-            FileSystemProvider.installProvider(ContentFileSystemProvider)
-            FileSystemProvider.installProvider(DocumentFileSystemProvider)
-            FileSystemProvider.installProvider(FtpFileSystemProvider)
-            FileSystemProvider.installProvider(FtpsFileSystemProvider)
-            FileSystemProvider.installProvider(FtpesFileSystemProvider)
-            FileSystemProvider.installProvider(SftpFileSystemProvider)
-            FileSystemProvider.installProvider(SmbFileSystemProvider)
-            FileSystemProvider.installProvider(WebDavFileSystemProvider)
-            FileSystemProvider.installProvider(WebDavsFileSystemProvider)
-        }
-        Files.installFileTypeDetector(AndroidFileTypeDetector)
-    }
-
-    operator fun get(scheme: String): FileSystemProvider {
-        for (provider in FileSystemProvider.installedProviders()) {
-            if (provider.scheme.equals(scheme, ignoreCase = true)) {
-                return provider
+    private val providers: List<FileSystemProvider> by lazy {
+        buildList {
+            add(LinuxFileSystemProvider)
+            add(ArchiveFileSystemProvider)
+            if (!isRunningAsRoot) {
+                add(ContentFileSystemProvider)
+                add(DocumentFileSystemProvider)
+                add(FtpFileSystemProvider)
+                add(FtpsFileSystemProvider)
+                add(FtpesFileSystemProvider)
+                add(SftpFileSystemProvider)
+                add(SmbFileSystemProvider)
+                add(WebDavFileSystemProvider)
+                add(WebDavsFileSystemProvider)
             }
         }
-        throw ProviderNotFoundException(scheme)
     }
+
+    operator fun get(scheme: String): FileSystemProvider =
+        providers.find { it.scheme.equals(scheme, ignoreCase = true) }
+            ?: throw ProviderNotFoundException(scheme)
 }

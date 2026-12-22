@@ -5,10 +5,10 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.attribute.GroupPrincipal
-import java8.nio.file.attribute.PosixFileAttributeView
-import java8.nio.file.attribute.PosixFilePermission
-import java8.nio.file.attribute.UserPrincipal
+import java.nio.file.attribute.GroupPrincipal
+import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermission
+import java.nio.file.attribute.UserPrincipal
 import java.io.IOException
 
 interface PosixFileAttributeView : PosixFileAttributeView {

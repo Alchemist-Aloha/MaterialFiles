@@ -18,6 +18,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.ParcelFileDescriptor
+import android.os.ProxyFileDescriptorCallback
 import android.os.Process
 import android.os.StrictMode
 import android.provider.DocumentsContract
@@ -25,20 +26,18 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.OsConstants
-import java8.nio.channels.SeekableByteChannel
-import java8.nio.file.AccessDeniedException
-import java8.nio.file.FileSystemException
-import java8.nio.file.FileSystemLoopException
-import java8.nio.file.NoSuchFileException
-import java8.nio.file.OpenOption
-import java8.nio.file.Path
-import java8.nio.file.Paths
-import java8.nio.file.StandardOpenOption
-import java8.nio.file.attribute.BasicFileAttributes
+import java.nio.channels.SeekableByteChannel
+import java.nio.file.AccessDeniedException
+import java.nio.file.FileSystemException
+import java.nio.file.FileSystemLoopException
+import java.nio.file.NoSuchFileException
+import java.nio.file.OpenOption
+import java.nio.file.Path
+import me.zhanghai.android.files.provider.Paths
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.storageManager
-import me.zhanghai.android.files.compat.ProxyFileDescriptorCallbackCompat
-import me.zhanghai.android.files.compat.openProxyFileDescriptorCompat
 import me.zhanghai.android.files.filelist.isRemotePath
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
@@ -224,7 +223,7 @@ class FileProvider : ContentProvider() {
         }
         OpenFileService.onFileOpened()
         return try {
-            storageManager.openProxyFileDescriptorCompat(
+            storageManager.openProxyFileDescriptor(
                 modeBits, ChannelCallback(channel), nextCallbackHandler()
             )
         } catch (e: Exception) {
@@ -293,7 +292,7 @@ class FileProvider : ContentProvider() {
 
     private class ChannelCallback(
         private val channel: SeekableByteChannel
-    ) : ProxyFileDescriptorCallbackCompat() {
+    ) : ProxyFileDescriptorCallback() {
         private var released = false
 
         @Throws(ErrnoException::class)

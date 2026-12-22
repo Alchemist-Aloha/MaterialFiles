@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Parcelable
 import androidx.annotation.DrawableRes
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.takeIfNotEmpty
 

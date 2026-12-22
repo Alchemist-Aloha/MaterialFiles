@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.common
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.attribute.FileTime
+import java.nio.file.attribute.FileTime
 import me.zhanghai.android.files.compat.readSerializableCompat
 
 class ParcelableFileTime(val value: FileTime) : Parcelable {

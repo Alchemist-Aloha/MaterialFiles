@@ -6,9 +6,9 @@
 package me.zhanghai.android.files.provider.webdav
 
 import at.bitfire.dav4jvm.exception.DavException
-import java8.nio.file.LinkOption
-import java8.nio.file.attribute.BasicFileAttributeView
-import java8.nio.file.attribute.FileTime
+import java.nio.file.LinkOption
+import java.nio.file.attribute.BasicFileAttributeView
+import java.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.webdav.client.Client
 import java.io.IOException
 

@@ -7,7 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
-import java8.nio.file.Path
+import java.nio.file.Path
 import me.zhanghai.android.files.settings.PathSettings
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings

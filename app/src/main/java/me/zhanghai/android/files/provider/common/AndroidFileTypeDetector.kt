@@ -5,21 +5,13 @@
 
 package me.zhanghai.android.files.provider.common
 
-import java8.nio.file.Path
-import java8.nio.file.attribute.BasicFileAttributes
-import java8.nio.file.spi.FileTypeDetector
+import java.nio.file.Path
+import java.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.forSpecialPosixFileType
 import me.zhanghai.android.files.file.guessFromPath
-import java.io.IOException
 
-object AndroidFileTypeDetector : FileTypeDetector() {
-    @Throws(IOException::class)
-    override fun probeContentType(path: Path): String {
-        val attributes = path.readAttributes(BasicFileAttributes::class.java)
-        return getMimeType(path, attributes)
-    }
-
+object AndroidFileTypeDetector {
     fun getMimeType(path: Path, attributes: BasicFileAttributes): String {
         MimeType.forSpecialPosixFileType(attributes.posixFileType)?.let { return it.value }
         if (attributes.isDirectory) {

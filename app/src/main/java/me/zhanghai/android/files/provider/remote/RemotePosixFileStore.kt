@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.remote
 
-import java8.nio.file.attribute.FileAttributeView
+import java.nio.file.attribute.FileAttributeView
 import me.zhanghai.android.files.provider.common.PosixFileStore
 import java.io.IOException
 

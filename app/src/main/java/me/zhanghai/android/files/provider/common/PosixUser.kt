@@ -7,7 +7,7 @@ package me.zhanghai.android.files.provider.common
 
 import android.os.Parcel
 import android.os.Parcelable
-import java8.nio.file.attribute.UserPrincipal
+import java.nio.file.attribute.UserPrincipal
 
 class PosixUser : PosixPrincipal, UserPrincipal {
     constructor(id: Int, name: ByteString?) : super(id, name)

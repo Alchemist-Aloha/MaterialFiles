@@ -5,7 +5,7 @@
 
 package me.zhanghai.android.files.provider.sftp.client
 
-import java8.nio.channels.SeekableByteChannel
+import java.nio.channels.SeekableByteChannel
 import me.zhanghai.android.files.provider.common.CloseableIterator
 import me.zhanghai.android.files.provider.common.LocalWatchService
 import me.zhanghai.android.files.provider.common.NotifyEntryModifiedSeekableByteChannel
@@ -33,7 +33,7 @@ import java.util.EnumSet
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import java8.nio.file.Path as Java8Path
+import java.nio.file.Path as JavaPath
 
 object Client {
     private const val CONNECT_TIMEOUT_MS = 15_000
@@ -165,7 +165,7 @@ object Client {
             engine.closeSafe()
         }
         if (supported) {
-            LocalWatchService.onEntryCreated(target as Java8Path)
+            LocalWatchService.onEntryCreated(target as JavaPath)
         }
         return supported
     }
@@ -193,7 +193,7 @@ object Client {
         } catch (e: IOException) {
             throw ClientException(e)
         }
-        LocalWatchService.onEntryCreated(path as Java8Path)
+        LocalWatchService.onEntryCreated(path as JavaPath)
     }
 
     @Throws(ClientException::class)
@@ -236,7 +236,7 @@ object Client {
                     entry.maxReadLength = learned
                     entry.hasKnownMaxReadLength = true
                 }
-            ), path as Java8Path,
+            ), path as JavaPath,
             isModified = flags.contains(OpenMode.CREAT) || flags.contains(OpenMode.TRUNC)
         )
     }
@@ -302,8 +302,8 @@ object Client {
         }
         directoryFileAttributesCache -= path
         directoryFileAttributesCache -= newPath
-        LocalWatchService.onEntryDeleted(path as Java8Path)
-        LocalWatchService.onEntryCreated(newPath as Java8Path)
+        LocalWatchService.onEntryDeleted(path as JavaPath)
+        LocalWatchService.onEntryCreated(newPath as JavaPath)
     }
 
     @Throws(ClientException::class)
@@ -315,7 +315,7 @@ object Client {
             throw ClientException(e)
         }
         directoryFileAttributesCache -= path
-        LocalWatchService.onEntryDeleted(path as Java8Path)
+        LocalWatchService.onEntryDeleted(path as JavaPath)
     }
 
     @Throws(ClientException::class)
@@ -331,7 +331,7 @@ object Client {
             throw ClientException(e)
         }
         directoryFileAttributesCache -= path
-        LocalWatchService.onEntryModified(path as Java8Path)
+        LocalWatchService.onEntryModified(path as JavaPath)
     }
 
     @Throws(ClientException::class)
@@ -359,7 +359,7 @@ object Client {
         } catch (e: IOException) {
             throw ClientException(e)
         }
-        LocalWatchService.onEntryCreated(link as Java8Path)
+        LocalWatchService.onEntryCreated(link as JavaPath)
     }
 
     @Throws(ClientException::class)
@@ -371,7 +371,7 @@ object Client {
             throw ClientException(e)
         }
         directoryFileAttributesCache -= path
-        LocalWatchService.onEntryDeleted(path as Java8Path)
+        LocalWatchService.onEntryDeleted(path as JavaPath)
     }
 
     @Throws(ClientException::class)

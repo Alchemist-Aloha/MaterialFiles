@@ -52,7 +52,6 @@
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">לא נמצא יישום מתאים לפעולה זו</string>
     <string name="open_settings">פתיחת הגדרות</string>
-    <string name="shortcut_created">נוצר קיצור דרך</string>
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">בייט %1$,d</item>

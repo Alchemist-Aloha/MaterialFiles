@@ -7,7 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.os.Parcelable
 import androidx.lifecycle.LiveData
-import java8.nio.file.Path
+import java.nio.file.Path
 
 class TrailLiveData : LiveData<TrailData>() {
     fun navigateTo(lastState: Parcelable, path: Path) {
