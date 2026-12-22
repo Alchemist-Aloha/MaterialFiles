@@ -194,6 +194,14 @@ internal object SmbCopyMove {
                 ?: throw FileSystemException(target.toString(), null, "Cannot move shares")
             if (SmbFileKey(source, sourceInformation.fileId)
                 == SmbFileKey(target, targetInformation.fileId)) {
+                // The other name also finds the file if only the case is being changed.
+                if (source != target && source.toString().equals(target.toString(), true)) {
+                    try {
+                        Client.rename(source, target)
+                    } catch (e: ClientException) {
+                        throw e.toFileSystemException(source.toString(), target.toString())
+                    }
+                }
                 copyOptions.progressListener?.invoke(sourceInformation.endOfFile)
                 return
             }

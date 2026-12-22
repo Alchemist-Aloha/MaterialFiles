@@ -11,6 +11,7 @@ import java.nio.file.FileSystemException
 import java.nio.file.StandardCopyOption
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
+import me.zhanghai.android.files.provider.common.substringBeforeLast
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.syscall.Constants
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
@@ -22,6 +23,7 @@ import java.io.InterruptedIOException
 internal object LinuxCopyMove {
     private const val SEND_FILE_COUNT = 1024 * 1024
 
+    private val BYTE_STRING_SLASH = "/".toByteString()
     private val XATTR_NAME_PREFIX_USER = "user.".toByteString()
 
     @Throws(IOException::class)
@@ -251,6 +253,10 @@ internal object LinuxCopyMove {
         }
         if (targetStat != null) {
             if (sourceStat.st_dev == targetStat.st_dev && sourceStat.st_ino == targetStat.st_ino) {
+                // The other name also finds the file on case-insensitive storage.
+                if (source != target && source.toString().equals(target.toString(), true)) {
+                    changeCase(source, target)
+                }
                 copyOptions.progressListener?.invoke(sourceStat.st_size)
                 return
             }
@@ -301,6 +307,28 @@ internal object LinuxCopyMove {
                 }
             }
             throw e.toFileSystemException(source.toString())
+        }
+    }
+
+    /** Goes through another name, because rename() does nothing if both names are the same file. */
+    @Throws(IOException::class)
+    private fun changeCase(source: ByteString, target: ByteString) {
+        val temporary = source.substringBeforeLast(BYTE_STRING_SLASH) +
+            "/.rename-${System.nanoTime()}".toByteString()
+        try {
+            Syscall.rename(source, temporary)
+            try {
+                Syscall.rename(temporary, target)
+            } catch (e: SyscallException) {
+                try {
+                    Syscall.rename(temporary, source)
+                } catch (e2: SyscallException) {
+                    e.addSuppressed(e2)
+                }
+                throw e
+            }
+        } catch (e: SyscallException) {
+            throw e.toFileSystemException(source.toString(), target.toString())
         }
     }
 }
