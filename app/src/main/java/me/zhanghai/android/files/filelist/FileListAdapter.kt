@@ -44,7 +44,8 @@ import java.util.Locale
 
 class FileListAdapter(
     private val listener: Listener
-) : AnimatedListAdapter<FileItem, FileListAdapter.ViewHolder>(CALLBACK), PopupTextProvider {
+) : AnimatedListAdapter<FileItem, FileListAdapter.ViewHolder>(CALLBACK, FileItem::path),
+    PopupTextProvider {
     private var isSearching = false
 
     private lateinit var _viewType: FileViewType

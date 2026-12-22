@@ -13,8 +13,9 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.getAnimation
 
 abstract class AnimatedListAdapter<T, VH : RecyclerView.ViewHolder>(
-    callback: DiffUtil.ItemCallback<T>
-) : ListAdapter<T, VH>(callback) {
+    callback: DiffUtil.ItemCallback<T>,
+    getKey: ((T) -> Any)? = null
+) : ListAdapter<T, VH>(callback, getKey) {
     private var isAnimating = false
 
     private var animationStartOffset = 0

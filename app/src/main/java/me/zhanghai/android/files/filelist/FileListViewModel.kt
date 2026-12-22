@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filelist
 
 import android.os.Parcelable
+import android.util.LruCache
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -18,7 +19,10 @@ import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.util.CloseableLiveData
+import me.zhanghai.android.files.util.Failure
+import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.Stateful
+import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
 
@@ -67,6 +71,10 @@ class FileListViewModel : ViewModel() {
         get() = _fileListLiveData
     val fileListStateful: Stateful<List<FileItem>>
         get() = _fileListLiveData.valueCompat
+
+    /** Whether the file list is known in full, even if it is still being refreshed. */
+    val isFileListComplete: Boolean
+        get() = fileListStateful is Success || _fileListLiveData.hasCachedFileList
 
     fun reload() {
         val path = currentPath
@@ -247,6 +255,15 @@ class FileListViewModel : ViewModel() {
     ) : MediatorLiveData<Stateful<List<FileItem>>>(), Closeable {
         private var liveData: CloseableLiveData<Stateful<List<FileItem>>>? = null
 
+        /** Remote directories already visited, to be shown while they are being refreshed. */
+        private val fileListCache =
+            object : LruCache<Path, List<FileItem>>(MAX_CACHED_FILE_COUNT) {
+                override fun sizeOf(key: Path, value: List<FileItem>): Int = value.size + 1
+            }
+
+        val hasCachedFileList: Boolean
+            get() = liveData is FileListLiveData && fileListCache[pathLiveData.valueCompat] != null
+
         init {
             addSource(pathLiveData) { updateSource() }
             addSource(searchStateLiveData) { updateSource() }
@@ -262,10 +279,24 @@ class FileListViewModel : ViewModel() {
             val liveData = if (searchState.isSearching) {
                 SearchFileListLiveData(path, searchState.query)
             } else {
-                FileListLiveData(path)
+                val cachedFileList = fileListCache[path]
+                if (cachedFileList != null) {
+                    // Clear the files of the previous directory first.
+                    value = Loading(null)
+                }
+                FileListLiveData(path, cachedFileList)
             }
             this.liveData = liveData
-            addSource(liveData) { value = it }
+            addSource(liveData) {
+                if (!searchState.isSearching && path.isPipelinedRemotePath) {
+                    when (it) {
+                        is Loading -> {}
+                        is Success -> fileListCache.put(path, it.value)
+                        is Failure -> fileListCache.remove(path)
+                    }
+                }
+                value = it
+            }
         }
 
         fun reload() {
@@ -281,6 +312,10 @@ class FileListViewModel : ViewModel() {
                 it.close()
                 this.liveData = null
             }
+        }
+
+        companion object {
+            private const val MAX_CACHED_FILE_COUNT = 20_000
         }
     }
 }

@@ -10,7 +10,9 @@ import androidx.recyclerview.widget.ListUpdateCallback
 
 class ListDiffer<T>(
     private val updateCallback: ListUpdateCallback,
-    private val diffCallback: DiffUtil.ItemCallback<T>
+    private val diffCallback: DiffUtil.ItemCallback<T>,
+    /** A key that is equal exactly when [diffCallback] considers two items the same. */
+    private val getKey: ((T) -> Any)? = null
 ) {
     private var _list: List<T> = emptyList()
     var list: List<T>
@@ -31,6 +33,9 @@ class ListDiffer<T>(
                 return
             }
             val oldList = _list
+            if (getKey != null && updateInOrder(oldList, newList, getKey)) {
+                return
+            }
             val result = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
                 override fun getOldListSize(): Int {
                     return oldList.size
@@ -84,4 +89,53 @@ class ListDiffer<T>(
             _list = newList
             result.dispatchUpdatesTo(updateCallback)
         }
+
+    /**
+     * Updates the list in linear time if no item was moved, because [DiffUtil] takes quadratic time
+     * in the number of changes, which is too slow for a large list that is loaded progressively.
+     */
+    private fun updateInOrder(oldList: List<T>, newList: List<T>, getKey: (T) -> Any): Boolean {
+        val oldPositions = HashMap<Any, Int>(oldList.size * 2)
+        oldList.forEachIndexed { index, item -> oldPositions[getKey(item)] = index }
+        val newToOldPositions = IntArray(newList.size) { oldPositions[getKey(newList[it])] ?: -1 }
+        var lastOldPosition = -1
+        for (oldPosition in newToOldPositions) {
+            if (oldPosition != -1) {
+                if (oldPosition <= lastOldPosition) {
+                    return false
+                }
+                lastOldPosition = oldPosition
+            }
+        }
+        _list = newList
+        // Go backwards so that the positions of the items yet to be handled remain valid.
+        var oldEnd = oldList.size
+        var newEnd = newList.size
+        for (newPosition in newList.lastIndex downTo -1) {
+            val oldPosition = if (newPosition != -1) newToOldPositions[newPosition] else -1
+            if (newPosition != -1 && oldPosition == -1) {
+                continue
+            }
+            val oldStart = oldPosition + 1
+            if (oldEnd > oldStart) {
+                updateCallback.onRemoved(oldStart, oldEnd - oldStart)
+            }
+            val newStart = newPosition + 1
+            if (newEnd > newStart) {
+                updateCallback.onInserted(oldStart, newEnd - newStart)
+            }
+            if (newPosition != -1) {
+                val oldItem = oldList[oldPosition]
+                val newItem = newList[newPosition]
+                if (!diffCallback.areContentsTheSame(oldItem!!, newItem!!)) {
+                    updateCallback.onChanged(
+                        oldPosition, 1, diffCallback.getChangePayload(oldItem, newItem)
+                    )
+                }
+            }
+            oldEnd = oldPosition
+            newEnd = newPosition
+        }
+        return true
+    }
 }

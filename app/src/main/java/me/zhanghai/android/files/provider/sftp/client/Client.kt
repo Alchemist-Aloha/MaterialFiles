@@ -236,7 +236,8 @@ object Client {
                     entry.maxReadLength = learned
                     entry.hasKnownMaxReadLength = true
                 }
-            ), path as Java8Path
+            ), path as Java8Path,
+            isModified = flags.contains(OpenMode.CREAT) || flags.contains(OpenMode.TRUNC)
         )
     }
 

@@ -609,14 +609,19 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
         }
         binding.emptyView.fadeToVisibilityUnsafe(stateful is Success && !hasFiles)
+        val isAtTop = adapter.itemCount > 0 && !binding.recyclerView.canScrollVertically(-1)
         if (files != null) {
             updateAdapterFileList()
         } else {
             // This resets animation as well.
             adapter.clear()
         }
-        if (stateful is Success) {
-            viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
+        val pendingState = if (viewModel.isFileListComplete) viewModel.pendingState else null
+        if (pendingState != null) {
+            layoutManager.onRestoreInstanceState(pendingState)
+        } else if (isAtTop) {
+            // Otherwise files loaded later that sort before the first one would be out of sight.
+            layoutManager.scrollToPosition(0)
         }
     }
 
