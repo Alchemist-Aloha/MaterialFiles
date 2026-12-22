@@ -13,6 +13,9 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
+// Binder transactions of a process share a buffer of only 1 MiB.
+internal const val REMOTE_BUFFER_SIZE_MAX = 128 * 1024
+
 @OptIn(ExperimentalContracts::class)
 @Throws(IOException::class)
 fun <T : IInterface, R> T.call(block: T.(ParcelableException) -> R): R {

@@ -28,7 +28,8 @@ class RemoteSeekableByteChannel : ForceableChannel, SeekableByteChannel, Parcela
     @Throws(IOException::class)
     override fun read(destination: ByteBuffer): Int =
         if (remoteChannel != null) {
-            val destinationBytes = ByteArray(destination.remaining())
+            val destinationBytes =
+                ByteArray(destination.remaining().coerceAtMost(REMOTE_BUFFER_SIZE_MAX))
             val size = remoteChannel.call { exception -> read(destinationBytes, exception) }
             if (size > 0) {
                 destination.put(destinationBytes, 0, size)
@@ -42,7 +43,7 @@ class RemoteSeekableByteChannel : ForceableChannel, SeekableByteChannel, Parcela
     override fun write(source: ByteBuffer): Int =
         if (remoteChannel != null) {
             val oldPosition = source.position()
-            val sourceBytes = ByteArray(source.remaining())
+            val sourceBytes = ByteArray(source.remaining().coerceAtMost(REMOTE_BUFFER_SIZE_MAX))
             source.get(sourceBytes)
             source.position(oldPosition)
             val size = remoteChannel.call { exception -> write(sourceBytes, exception) }

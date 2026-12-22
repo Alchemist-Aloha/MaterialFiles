@@ -30,7 +30,7 @@ class RemoteInputStream : InputStream, Parcelable {
     @Throws(IOException::class)
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
         if (remoteInputStream != null) {
-            val remoteBuffer = ByteArray(length)
+            val remoteBuffer = ByteArray(length.coerceAtMost(REMOTE_BUFFER_SIZE_MAX))
             val size = remoteInputStream.call { exception -> read2(remoteBuffer, exception) }
             if (size > 0) {
                 remoteBuffer.copyInto(buffer, offset, 0, size)
