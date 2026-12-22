@@ -57,7 +57,7 @@ private class PipeWriter(
         try {
             ParcelFileDescriptor.AutoCloseOutputStream(pfd).use { outputStream ->
                 var offset = 0L
-                val buffer = ByteArray(4 * 1024)
+                val buffer = ByteArray(64 * 1024)
                 while (true) {
                     val size = runBlocking {
                         callback.awaitOnRead(offset, buffer.size, buffer, handler)

@@ -5,12 +5,11 @@
 
 package me.zhanghai.android.files.provider.sftp.client
 
-import me.zhanghai.android.files.provider.common.AbstractFileByteChannel
-import me.zhanghai.android.files.provider.common.EMPTY
-import me.zhanghai.android.files.provider.common.asFuture
-import me.zhanghai.android.files.provider.common.map
+import java8.nio.channels.SeekableByteChannel
+import me.zhanghai.android.files.provider.common.ForceableChannel
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.findCauseByClass
+import net.schmizz.concurrent.Promise
 import net.schmizz.sshj.sftp.PacketType
 import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.RemoteFileAccessor
@@ -20,70 +19,460 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.AsynchronousCloseException
 import java.nio.channels.ClosedByInterruptException
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.Future
+import java.nio.channels.ClosedChannelException
+import java.nio.channels.NonReadableChannelException
+import java.util.concurrent.TimeUnit
 
+/**
+ * Pipelined SeekableByteChannel over SSHJ RemoteFile.
+ *
+ * Keeps multiple SSH_FXP_READ / SSH_FXP_WRITE requests in flight to saturate high-BDP links,
+ * adapts automatically to server max-read caps without polluting the connection-level cache on
+ * small-file EOF tails, avoids extra FSTAT round trips on read-only channels, and supports
+ * zero-copy intra-chunk seeks.
+ */
 class FileByteChannel(
     private val file: RemoteFile,
-    isAppend: Boolean
-) : AbstractFileByteChannel(isAppend) {
-    override fun onReadAsync(position: Long, size: Int, timeoutMillis: Long): Future<ByteBuffer> =
-        try {
-            RemoteFileAccessor.asyncRead(file, position, size)
-        } catch (e: IOException) {
-            throw e.maybeToSpecificException()
+    private val isAppend: Boolean,
+    private val isWritable: Boolean = true,
+    initialChunkSize: Int = DEFAULT_READ_CHUNK_SIZE,
+    chunkSizeKnown: Boolean = false,
+    private val maxWriteChunkSize: Int = DEFAULT_WRITE_CHUNK_SIZE,
+    private val writeChunkSizeKnown: Boolean = false,
+    private val onServerMaxReadLength: ((Int) -> Unit)? = null
+) : ForceableChannel, SeekableByteChannel {
+    private val ioLock = Any()
+    private val closeLock = Any()
+
+    private var isOpen = true
+    private var position = 0L
+    private var cachedSize = -1L
+
+    // Read pipeline state (guarded by ioLock).
+    private var currentChunk: ByteBuffer? = null
+    private var currentChunkStartOffset = 0L
+    private val pendingReads = ArrayDeque<PendingRead>()
+    private var nextRequestOffset = 0L
+    private var inFlightReadBytes = 0
+    private var readChunkSize = initialChunkSize.coerceIn(MIN_CHUNK_SIZE, MAX_READ_CHUNK_SIZE)
+    private var isServerMaxReadConfirmed = chunkSizeKnown
+    private var targetInFlightBytes =
+        if (chunkSizeKnown) {
+            minOf(readChunkSize * 2, MAX_INITIAL_IN_FLIGHT_BYTES)
+        } else {
+            readChunkSize
         }
-            .asFuture()
-            .map(
-                { response ->
-                    val dataLength: Int
-                    when (response.type) {
-                        PacketType.STATUS -> {
-                            response.ensureStatusIs(Response.StatusCode.EOF)
-                            return@map ByteBuffer::class.EMPTY
-                        }
-                        PacketType.DATA -> {
-                            dataLength = response.readUInt32AsInt()
-                        }
-                        else -> throw SFTPException("Unexpected packet type ${response.type}")
+    private var eofOffset = Long.MAX_VALUE
+    private var tentativeShortReadSize = 0
+
+    // Write pipeline state (guarded by ioLock).
+    private val pendingWrites = ArrayDeque<PendingWrite>()
+    private var pendingWriteBytes = 0
+    private val effectiveWriteChunkSize =
+        if (writeChunkSizeKnown) {
+            maxWriteChunkSize.coerceIn(MIN_CHUNK_SIZE, MAX_WRITE_CHUNK_SIZE)
+        } else {
+            (maxWriteChunkSize - file.outgoingPacketOverhead)
+                .coerceIn(MIN_CHUNK_SIZE, MAX_WRITE_CHUNK_SIZE)
+        }
+
+    @Throws(IOException::class)
+    override fun read(destination: ByteBuffer): Int {
+        ensureOpen()
+        if (isAppend) {
+            throw NonReadableChannelException()
+        }
+        if (!destination.hasRemaining()) {
+            return 0
+        }
+        synchronized(ioLock) {
+            ensureOpen()
+            if (pendingWrites.isNotEmpty()) {
+                flushPendingWritesLocked()
+            }
+            var totalRead = 0
+            while (destination.hasRemaining()) {
+                val chunk = currentChunk
+                if (chunk == null || !chunk.hasRemaining()) {
+                    if (totalRead > 0 && pendingReads.firstOrNull()?.promise?.isDelivered != true) {
+                        fillReadPipelineLocked()
+                        break
                     }
-                    if (dataLength == 0) {
-                        return@map ByteBuffer::class.EMPTY
+                    if (!fetchNextChunkLocked()) {
+                        break
                     }
-                    val length = dataLength.coerceAtMost(size)
-                    ByteBuffer.wrap(response.array(), response.rpos(), length)
-                }, { e ->
-                    ((e as? ExecutionException)?.cause as? IOException)?.maybeToSpecificException()
-                        ?.let { ExecutionException(it) } ?: e
+                    continue
                 }
-            )
-
-    @Throws(IOException::class)
-    override fun onWrite(position: Long, source: ByteBuffer) {
-        // I don't think we are using native or read-only ByteBuffer, so just call array() here.
-        try {
-            file.write(
-                position, source.array(), source.arrayOffset() + source.position(),
-                source.remaining()
-            )
-        } catch (e: IOException) {
-            throw e.maybeToSpecificException()
-        }
-        source.position(source.limit())
-    }
-
-    @Throws(IOException::class)
-    override fun onTruncate(size: Long) {
-        try {
-            file.setLength(size)
-        } catch (e: IOException) {
-            throw e.maybeToSpecificException()
+                val bytesToCopy = minOf(destination.remaining(), chunk.remaining())
+                val oldLimit = chunk.limit()
+                chunk.limit(chunk.position() + bytesToCopy)
+                destination.put(chunk)
+                chunk.limit(oldLimit)
+                totalRead += bytesToCopy
+                position += bytesToCopy
+            }
+            return if (totalRead == 0) -1 else totalRead
         }
     }
 
     @Throws(IOException::class)
-    override fun onSize(): Long =
-        try{
+    override fun write(source: ByteBuffer): Int {
+        ensureOpen()
+        val remaining = source.remaining()
+        if (remaining == 0) {
+            return 0
+        }
+        synchronized(ioLock) {
+            ensureOpen()
+            resetReadStateLocked(position)
+            cachedSize = -1L
+            val writeStartPosition = if (isAppend) {
+                if (pendingWrites.isNotEmpty()) {
+                    flushPendingWritesLocked()
+                }
+                fetchLengthLocked()
+            } else {
+                position
+            }
+            var currentOffset = writeStartPosition
+            while (source.hasRemaining()) {
+                drainDeliveredWritesLocked()
+                while (
+                    pendingWrites.size >= MAX_IN_FLIGHT_WRITE_REQUESTS ||
+                    pendingWriteBytes >= MAX_IN_FLIGHT_WRITE_BYTES
+                ) {
+                    awaitOldestWriteLocked()
+                }
+                val chunkLen = minOf(source.remaining(), effectiveWriteChunkSize)
+                val promise = try {
+                    if (source.hasArray()) {
+                        val arrayOffset = source.arrayOffset() + source.position()
+                        val sent = RemoteFileAccessor.asyncWrite(
+                            file, currentOffset, source.array(), arrayOffset, chunkLen
+                        )
+                        source.position(source.position() + chunkLen)
+                        sent
+                    } else {
+                        val temp = ByteArray(chunkLen)
+                        source.get(temp, 0, chunkLen)
+                        RemoteFileAccessor.asyncWrite(file, currentOffset, temp, 0, chunkLen)
+                    }
+                } catch (e: IOException) {
+                    throw e.maybeToSpecificException()
+                }
+                pendingWrites.addLast(PendingWrite(chunkLen, promise))
+                pendingWriteBytes += chunkLen
+                currentOffset += chunkLen
+            }
+            position = currentOffset
+            nextRequestOffset = currentOffset
+            return remaining
+        }
+    }
+
+    @Throws(IOException::class)
+    override fun position(): Long {
+        ensureOpen()
+        synchronized(ioLock) {
+            ensureOpen()
+            if (isAppend) {
+                if (pendingWrites.isNotEmpty()) {
+                    flushPendingWritesLocked()
+                }
+                position = fetchLengthLocked()
+            }
+            return position
+        }
+    }
+
+    override fun position(newPosition: Long): SeekableByteChannel {
+        ensureOpen()
+        require(newPosition >= 0L) { "Negative position: $newPosition" }
+        if (isAppend) {
+            return this
+        }
+        synchronized(ioLock) {
+            ensureOpen()
+            if (newPosition == position) {
+                return this
+            }
+            val chunk = currentChunk
+            if (chunk != null && newPosition in currentChunkStartOffset..(currentChunkStartOffset + chunk.limit())) {
+                chunk.position((newPosition - currentChunkStartOffset).toInt())
+                position = newPosition
+                return this
+            }
+            position = newPosition
+            resetReadStateLocked(newPosition)
+        }
+        return this
+    }
+
+    @Throws(IOException::class)
+    override fun size(): Long {
+        ensureOpen()
+        synchronized(ioLock) {
+            ensureOpen()
+            if (!isWritable && cachedSize >= 0L) {
+                return cachedSize
+            }
+            if (pendingWrites.isNotEmpty()) {
+                flushPendingWritesLocked()
+            }
+            val length = fetchLengthLocked()
+            if (!isWritable) {
+                cachedSize = length
+            }
+            return length
+        }
+    }
+
+    @Throws(IOException::class)
+    override fun truncate(size: Long): SeekableByteChannel {
+        ensureOpen()
+        require(size >= 0L) { "Negative size: $size" }
+        synchronized(ioLock) {
+            ensureOpen()
+            if (pendingWrites.isNotEmpty()) {
+                flushPendingWritesLocked()
+            }
+            val currentSize = fetchLengthLocked()
+            if (size >= currentSize) {
+                return this
+            }
+            try {
+                file.setLength(size)
+            } catch (e: IOException) {
+                throw e.maybeToSpecificException()
+            }
+            cachedSize = -1L
+            position = position.coerceAtMost(size)
+            resetReadStateLocked(position)
+        }
+        return this
+    }
+
+    @Throws(IOException::class)
+    override fun force(metaData: Boolean) {
+        ensureOpen()
+        synchronized(ioLock) {
+            ensureOpen()
+            flushPendingWritesLocked()
+        }
+    }
+
+    override fun isOpen(): Boolean = synchronized(closeLock) { isOpen }
+
+    @Throws(IOException::class)
+    override fun close() {
+        synchronized(closeLock) {
+            if (!isOpen) {
+                return
+            }
+            isOpen = false
+        }
+        synchronized(ioLock) {
+            var primaryException: IOException? = null
+            try {
+                flushPendingWritesLocked()
+            } catch (e: IOException) {
+                primaryException = e
+            } finally {
+                currentChunk = null
+                pendingReads.clear()
+                inFlightReadBytes = 0
+                pendingWrites.clear()
+                pendingWriteBytes = 0
+                try {
+                    onCloseFile()
+                } catch (e: IOException) {
+                    if (primaryException == null) {
+                        primaryException = e
+                    } else {
+                        primaryException.addSuppressed(e)
+                    }
+                }
+            }
+            if (primaryException != null) {
+                throw primaryException
+            }
+        }
+    }
+
+    private fun setClosed() {
+        synchronized(closeLock) {
+            isOpen = false
+        }
+    }
+
+    @Throws(ClosedChannelException::class)
+    private fun ensureOpen() {
+        synchronized(closeLock) {
+            if (!isOpen) {
+                throw ClosedChannelException()
+            }
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun fillReadPipelineLocked() {
+        while (
+            nextRequestOffset < eofOffset &&
+            pendingReads.size < MAX_IN_FLIGHT_READ_REQUESTS &&
+            inFlightReadBytes < targetInFlightBytes
+        ) {
+            val reqLen = readChunkSize
+            val offset = nextRequestOffset
+            val promise = try {
+                RemoteFileAccessor.asyncRead(file, offset, reqLen)
+            } catch (e: IOException) {
+                throw e.maybeToSpecificException()
+            }
+            pendingReads.addLast(PendingRead(offset, reqLen, promise))
+            nextRequestOffset += reqLen
+            inFlightReadBytes += reqLen
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun fetchNextChunkLocked(): Boolean {
+        if (pendingReads.isEmpty()) {
+            if (nextRequestOffset >= eofOffset) {
+                currentChunk = null
+                return false
+            }
+            fillReadPipelineLocked()
+            if (pendingReads.isEmpty()) {
+                currentChunk = null
+                return false
+            }
+        }
+        val pending = pendingReads.removeFirst()
+        inFlightReadBytes -= pending.requestedLength
+        val response = try {
+            pending.promise.retrieve(IO_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+        } catch (e: IOException) {
+            throw e.maybeToSpecificException()
+        }
+        when (response.type) {
+            PacketType.STATUS -> {
+                try {
+                    response.ensureStatusIs(Response.StatusCode.EOF)
+                } catch (e: IOException) {
+                    throw e.maybeToSpecificException()
+                }
+                eofOffset = minOf(eofOffset, pending.offset)
+                pendingReads.clear()
+                inFlightReadBytes = 0
+                tentativeShortReadSize = 0
+                currentChunk = null
+                return false
+            }
+            PacketType.DATA -> {
+                val dataLength = try {
+                    response.readUInt32AsInt()
+                } catch (e: IOException) {
+                    throw e.maybeToSpecificException()
+                }
+                if (dataLength < 0 || dataLength > response.available()) {
+                    throw SFTPException(
+                        "Invalid SFTP data length $dataLength (available ${response.available()})"
+                    )
+                }
+                if (dataLength == 0) {
+                    eofOffset = minOf(eofOffset, pending.offset)
+                    pendingReads.clear()
+                    inFlightReadBytes = 0
+                    tentativeShortReadSize = 0
+                    currentChunk = null
+                    return false
+                }
+                // Any DATA response after a previous short read confirms the previous short read
+                // was a server-enforced read limit rather than an EOF tail.
+                if (tentativeShortReadSize > 0) {
+                    val confirmedSize = tentativeShortReadSize
+                    tentativeShortReadSize = 0
+                    isServerMaxReadConfirmed = true
+                    onServerMaxReadLength?.invoke(confirmedSize)
+                }
+                val length = minOf(dataLength, pending.requestedLength)
+                currentChunk = ByteBuffer.wrap(response.array(), response.rpos(), length).slice()
+                currentChunkStartOffset = pending.offset
+                if (length < pending.requestedLength) {
+                    // Discard requests queued past the gap and restart cleanly at offset + length.
+                    pendingReads.clear()
+                    inFlightReadBytes = 0
+                    nextRequestOffset = pending.offset + length
+                    if (!isServerMaxReadConfirmed && length >= MIN_CHUNK_SIZE) {
+                        readChunkSize = length
+                        tentativeShortReadSize = length
+                        targetInFlightBytes = readChunkSize
+                    } else {
+                        targetInFlightBytes = readChunkSize
+                    }
+                } else {
+                    targetInFlightBytes = (targetInFlightBytes * 2)
+                        .coerceAtMost(MAX_IN_FLIGHT_READ_BYTES)
+                }
+                fillReadPipelineLocked()
+                return true
+            }
+            else -> throw SFTPException("Unexpected packet type ${response.type}")
+        }
+    }
+
+    private fun resetReadStateLocked(offset: Long) {
+        currentChunk = null
+        currentChunkStartOffset = 0L
+        pendingReads.clear()
+        inFlightReadBytes = 0
+        nextRequestOffset = offset
+        eofOffset = Long.MAX_VALUE
+        tentativeShortReadSize = 0
+        targetInFlightBytes = readChunkSize
+    }
+
+    @Throws(IOException::class)
+    private fun drainDeliveredWritesLocked() {
+        while (pendingWrites.firstOrNull()?.promise?.isDelivered == true) {
+            awaitOldestWriteLocked()
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun flushPendingWritesLocked() {
+        var firstError: IOException? = null
+        while (pendingWrites.isNotEmpty()) {
+            try {
+                awaitOldestWriteLocked()
+            } catch (e: IOException) {
+                if (firstError == null) {
+                    firstError = e
+                } else {
+                    firstError.addSuppressed(e)
+                }
+            }
+        }
+        if (firstError != null) {
+            throw firstError
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun awaitOldestWriteLocked() {
+        val pending = pendingWrites.removeFirst()
+        pendingWriteBytes -= pending.length
+        try {
+            pending.promise.retrieve(IO_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS)
+                .ensureStatusPacketIsOK()
+        } catch (e: IOException) {
+            throw e.maybeToSpecificException()
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun fetchLengthLocked(): Long =
+        try {
             file.length()
         } catch (e: IOException) {
             throw e.maybeToSpecificException()
@@ -103,7 +492,7 @@ class FileByteChannel(
         }
 
     @Throws(IOException::class)
-    override fun onClose() {
+    private fun onCloseFile() {
         try {
             file.close()
         } catch (e: SFTPException) {
@@ -112,5 +501,32 @@ class FileByteChannel(
                 throw e
             }
         }
+    }
+
+    private class PendingRead(
+        val offset: Long,
+        val requestedLength: Int,
+        val promise: Promise<Response, SFTPException>
+    )
+
+    private class PendingWrite(
+        val length: Int,
+        val promise: Promise<Response, SFTPException>
+    )
+
+    companion object {
+        internal const val MIN_CHUNK_SIZE = 4 * 1024
+        internal const val DEFAULT_READ_CHUNK_SIZE = 64 * 1024
+        internal const val MAX_READ_CHUNK_SIZE = 256 * 1024
+        private const val MAX_INITIAL_IN_FLIGHT_BYTES = 256 * 1024
+        private const val MAX_IN_FLIGHT_READ_BYTES = 4 * 1024 * 1024
+        private const val MAX_IN_FLIGHT_READ_REQUESTS = 64
+
+        internal const val DEFAULT_WRITE_CHUNK_SIZE = 32 * 1024
+        internal const val MAX_WRITE_CHUNK_SIZE = 128 * 1024
+        private const val MAX_IN_FLIGHT_WRITE_BYTES = 2 * 1024 * 1024
+        private const val MAX_IN_FLIGHT_WRITE_REQUESTS = 64
+
+        private const val IO_TIMEOUT_MILLIS = 30_000L
     }
 }

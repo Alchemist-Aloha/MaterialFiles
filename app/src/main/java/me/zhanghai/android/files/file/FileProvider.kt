@@ -57,20 +57,31 @@ import java.io.InterruptedIOException
 import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.channels.ClosedByInterruptException
+import java.util.concurrent.atomic.AtomicInteger
 
 class FileProvider : ContentProvider() {
-    private lateinit var callbackThread: HandlerThread
-    private lateinit var callbackHandler: Handler
+    private lateinit var callbackThreads: Array<HandlerThread>
+    private lateinit var callbackHandlers: Array<Handler>
+    private val nextCallbackHandlerIndex = AtomicInteger()
 
     override fun onCreate(): Boolean {
-        callbackThread = HandlerThread("FileProvider.CallbackThread")
-        callbackThread.start()
-        callbackHandler = Handler(callbackThread.looper)
+        callbackThreads = Array(CALLBACK_THREAD_COUNT) { index ->
+            HandlerThread("FileProvider.CallbackThread-$index").apply { start() }
+        }
+        callbackHandlers = Array(CALLBACK_THREAD_COUNT) { index ->
+            Handler(callbackThreads[index].looper)
+        }
         return true
     }
 
     override fun shutdown() {
-        callbackThread.quitSafely()
+        callbackThreads.forEach { it.quitSafely() }
+    }
+
+    private fun nextCallbackHandler(): Handler {
+        val index = (nextCallbackHandlerIndex.getAndIncrement() and Int.MAX_VALUE) %
+            callbackHandlers.size
+        return callbackHandlers[index]
     }
 
     override fun attachInfo(context: Context, info: ProviderInfo) {
@@ -204,7 +215,7 @@ class FileProvider : ContentProvider() {
         }
         return try {
             storageManager.openProxyFileDescriptorCompat(
-                modeBits, ChannelCallback(channel), callbackHandler
+                modeBits, ChannelCallback(channel), nextCallbackHandler()
             )
         } catch (e: IOException) {
             throw e.toFileNotFoundException()
@@ -377,6 +388,8 @@ class FileProvider : ContentProvider() {
         private val CHOOSER_ACTIVITY_DEFAULT_PROJECTION = arrayOf(
             OpenableColumns.DISPLAY_NAME
         )
+
+        private const val CALLBACK_THREAD_COUNT = 4
     }
 }
 

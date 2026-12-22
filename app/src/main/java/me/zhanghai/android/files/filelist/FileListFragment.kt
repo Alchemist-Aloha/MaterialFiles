@@ -1237,7 +1237,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun installApk(file: FileItem) {
         val path = file.path
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            if (!path.isArchivePath) path.fileProviderUri else null
+            if (!path.isArchivePath && !path.isRemotePath) path.fileProviderUri else null
         } else {
             // PackageInstaller only supports file URI before N.
             if (path.isLinuxPath) Uri.fromFile(path.toFile()) else null

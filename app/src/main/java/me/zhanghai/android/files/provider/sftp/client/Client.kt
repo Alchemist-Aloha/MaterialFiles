@@ -13,6 +13,7 @@ import net.schmizz.sshj.SSHClient
 import net.schmizz.sshj.sftp.FileAttributes
 import net.schmizz.sshj.sftp.FileMode
 import net.schmizz.sshj.sftp.OpenMode
+import net.schmizz.sshj.sftp.PacketType
 import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPClient
@@ -23,13 +24,19 @@ import net.schmizz.sshj.userauth.UserAuthException
 import java.io.IOException
 import java.util.Collections
 import java.util.WeakHashMap
+import java.util.concurrent.TimeUnit
 import java8.nio.file.Path as Java8Path
 
 object Client {
+    private const val CONNECT_TIMEOUT_MS = 15_000
+    private const val SSH_WINDOW_SIZE = 8L * 1024 * 1024
+    private const val SSH_MAX_PACKET_SIZE = 64 * 1024
+    private const val KEEP_ALIVE_INTERVAL_SECONDS = 30
+
     @Volatile
     lateinit var authenticator: Authenticator
 
-    private val clients = mutableMapOf<Authority, SFTPClient>()
+    private val clients = mutableMapOf<Authority, ClientEntry>()
 
     private val directoryFileAttributesCache =
         Collections.synchronizedMap(WeakHashMap<Path, FileAttributes>())
@@ -86,9 +93,28 @@ object Client {
         flags: Set<OpenMode>,
         attributes: FileAttributes
     ): SeekableByteChannel {
-        val file = open(path, flags, attributes)
+        val entry = getClientEntry(path.authority)
+        val file = try {
+            entry.sftpClient.open(path.remotePath, flags, attributes)
+        } catch (e: IOException) {
+            throw ClientException(e)
+        }
+        val isAppend = flags.contains(OpenMode.APPEND)
+        val isWritable = flags.contains(OpenMode.WRITE) || isAppend
         return NotifyEntryModifiedSeekableByteChannel(
-            FileByteChannel(file, flags.contains(OpenMode.APPEND)), path as Java8Path
+            FileByteChannel(
+                file = file,
+                isAppend = isAppend,
+                isWritable = isWritable,
+                initialChunkSize = entry.maxReadLength,
+                chunkSizeKnown = entry.hasKnownMaxReadLength,
+                maxWriteChunkSize = entry.maxWriteLength,
+                writeChunkSizeKnown = entry.hasKnownMaxWriteLength,
+                onServerMaxReadLength = { learned ->
+                    entry.maxReadLength = learned
+                    entry.hasKnownMaxReadLength = true
+                }
+            ), path as Java8Path
         )
     }
 
@@ -224,20 +250,28 @@ object Client {
     }
 
     @Throws(ClientException::class)
-    private fun getClient(authority: Authority): SFTPClient {
+    private fun getClient(authority: Authority): SFTPClient = getClientEntry(authority).sftpClient
+
+    @Throws(ClientException::class)
+    private fun getClientEntry(authority: Authority): ClientEntry {
         synchronized(clients) {
-            var client = clients[authority]
-            if (client != null) {
-                if (client.sftpEngine.subsystem.isOpen) {
-                    return client
+            var entry = clients[authority]
+            if (entry != null) {
+                if (entry.sshClient.isConnected && entry.sftpClient.sftpEngine.subsystem.isOpen) {
+                    return entry
                 } else {
-                    client.closeSafe()
+                    entry.sftpClient.closeSafe()
+                    entry.sshClient.closeSafe()
                     clients -= authority
                 }
             }
             val authentication = authenticator.getAuthentication(authority)
                 ?: throw ClientException("No authentication found for $authority")
-            val sshClient = SSHClient().apply { addHostKeyVerifier(PromiscuousVerifier()) }
+            val sshClient = SSHClient(SftpSshConfig()).apply {
+                socketFactory = BufferedSocketFactory()
+                connectTimeout = CONNECT_TIMEOUT_MS
+                addHostKeyVerifier(PromiscuousVerifier())
+            }
             try {
                 sshClient.connect(authority.host, authority.port)
             } catch (e: IOException) {
@@ -253,11 +287,88 @@ object Client {
                 sshClient.closeSafe()
                 throw ClientException(e)
             }
-            client = sshClient.newSFTPClient()
-            clients[authority] = client
-            return client
+            val sftpClient = try {
+                sshClient.connection.windowSize = SSH_WINDOW_SIZE
+                sshClient.connection.maxPacketSize = SSH_MAX_PACKET_SIZE
+                sshClient.connection.keepAlive.keepAliveInterval = KEEP_ALIVE_INTERVAL_SECONDS
+                sshClient.newSFTPClient()
+            } catch (e: IOException) {
+                sshClient.closeSafe()
+                throw ClientException(e)
+            }
+            val limits = queryServerLimits(sftpClient)
+            entry = ClientEntry(
+                sshClient = sshClient,
+                sftpClient = sftpClient,
+                maxReadLength = limits.maxReadLength,
+                maxWriteLength = limits.maxWriteLength,
+                hasKnownMaxReadLength = limits.hasKnownMaxReadLength,
+                hasKnownMaxWriteLength = limits.hasKnownMaxWriteLength
+            )
+            clients[authority] = entry
+            return entry
         }
     }
+
+    internal data class ServerLimits(
+        val maxReadLength: Int = FileByteChannel.DEFAULT_READ_CHUNK_SIZE,
+        val maxWriteLength: Int = FileByteChannel.DEFAULT_WRITE_CHUNK_SIZE,
+        val hasKnownMaxReadLength: Boolean = false,
+        val hasKnownMaxWriteLength: Boolean = false
+    )
+
+    internal fun queryServerLimits(sftpClient: SFTPClient): ServerLimits {
+        val engine = sftpClient.sftpEngine
+        if (!engine.supportsServerExtension("limits", "openssh.com")) {
+            return ServerLimits()
+        }
+        return try {
+            val response = engine.request(engine.newExtendedRequest("limits@openssh.com"))
+                .retrieve(engine.timeoutMs.toLong(), TimeUnit.MILLISECONDS)
+            if (response.type != PacketType.EXTENDED_REPLY) {
+                return ServerLimits()
+            }
+            // RFC / OpenSSH limits@openssh.com reply:
+            // uint64 max-packet-len, max-read-len, max-write-len, max-open-handles
+            response.readUInt64() // max-packet-len
+            val rawMaxReadLen = response.readUInt64()
+            val rawMaxWriteLen = response.readUInt64()
+            response.readUInt64() // max-open-handles
+            val hasRead = rawMaxReadLen > 0L
+            val hasWrite = rawMaxWriteLen > 0L
+            ServerLimits(
+                maxReadLength = if (hasRead) {
+                    rawMaxReadLen.coerceIn(
+                        FileByteChannel.MIN_CHUNK_SIZE.toLong(),
+                        FileByteChannel.MAX_READ_CHUNK_SIZE.toLong()
+                    ).toInt()
+                } else {
+                    FileByteChannel.DEFAULT_READ_CHUNK_SIZE
+                },
+                maxWriteLength = if (hasWrite) {
+                    rawMaxWriteLen.coerceIn(
+                        FileByteChannel.MIN_CHUNK_SIZE.toLong(),
+                        FileByteChannel.MAX_WRITE_CHUNK_SIZE.toLong()
+                    ).toInt()
+                } else {
+                    FileByteChannel.DEFAULT_WRITE_CHUNK_SIZE
+                },
+                hasKnownMaxReadLength = hasRead,
+                hasKnownMaxWriteLength = hasWrite
+            )
+        } catch (_: IOException) {
+            ServerLimits()
+        }
+    }
+
+    private class ClientEntry(
+        val sshClient: SSHClient,
+        val sftpClient: SFTPClient,
+        @Volatile var maxReadLength: Int,
+        @Volatile var maxWriteLength: Int,
+        @Volatile var hasKnownMaxReadLength: Boolean,
+        @Volatile var hasKnownMaxWriteLength: Boolean
+    )
 
     interface Path {
         val authority: Authority

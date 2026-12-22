@@ -880,11 +880,12 @@ private fun FileJob.copy(
     target: Path,
     isExtract: Boolean,
     transferInfo: TransferInfo,
-    actionAllInfo: ActionAllInfo
+    actionAllInfo: ActionAllInfo,
+    followLinks: Boolean = false
 ): Boolean =
     copyOrMove(
         source, target, if (isExtract) CopyMoveType.EXTRACT else CopyMoveType.COPY, true, false,
-        transferInfo, actionAllInfo
+        transferInfo, actionAllInfo, followLinks
     )
 
 class CreateFileJob(private val path: Path, private val createDirectory: Boolean) : FileJob() {
@@ -1188,7 +1189,8 @@ private fun FileJob.copyOrMove(
     useCopy: Boolean,
     copyAttributes: Boolean,
     transferInfo: TransferInfo,
-    actionAllInfo: ActionAllInfo
+    actionAllInfo: ActionAllInfo,
+    followLinks: Boolean = false
 ): Boolean {
     val targetParent = target.parent
     if (targetParent.startsWith(source)) {
@@ -1272,12 +1274,14 @@ private fun FileJob.copyOrMove(
         }
     }
     var target = target
-    var replaceExisting = false
+    var replaceExisting = actionAllInfo.replace && !target.isDirectory(LinkOption.NOFOLLOW_LINKS)
     var retry: Boolean
     do {
         retry = false
         val options = mutableListOf<CopyOption>().apply {
-            this += LinkOption.NOFOLLOW_LINKS
+            if (!followLinks) {
+                this += LinkOption.NOFOLLOW_LINKS
+            }
             if (copyAttributes) {
                 this += StandardCopyOption.COPY_ATTRIBUTES
             }
@@ -1511,20 +1515,29 @@ private fun FileJob.open(
     intentCreator: (Path) -> Intent
 ) {
     val isExtract = file.isArchivePath
-    val scanInfo = scan(
-        file, if (isExtract) {
-            R.plurals.file_job_extract_scan_notification_title_format
-        } else {
-            R.plurals.file_job_copy_scan_notification_title_format
+    val scanTitleRes = if (isExtract) {
+        R.plurals.file_job_extract_scan_notification_title_format
+    } else {
+        R.plurals.file_job_copy_scan_notification_title_format
+    }
+    val scanInfo = if (isExtract) {
+        scan(file, scanTitleRes)
+    } else {
+        ScanInfo().also { info ->
+            val attributes = file.readAttributes(BasicFileAttributes::class.java)
+            scanPath(attributes, info, scanTitleRes)
+            throwIfInterrupted()
         }
-    )
+    }
     val cacheDirectory = Paths.get(cacheDirectory.path, "open_cache")
     cacheDirectory.createDirectories()
     val targetFileName = getTargetFileName(file)
     val targetFile = cacheDirectory.resolveForeign(targetFileName)
     val transferInfo = TransferInfo(scanInfo, cacheDirectory)
     val actionAllInfo = ActionAllInfo(replace = true)
-    val copied = copy(file, targetFile, isExtract, transferInfo, actionAllInfo)
+    val copied = copy(
+        file, targetFile, isExtract, transferInfo, actionAllInfo, followLinks = !isExtract
+    )
     if (!copied) {
         return
     }
