@@ -21,6 +21,7 @@ This is a fork of [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialF
 - Remote thumbnails: Kept on disk, so they don't have to be downloaded again.
 - Installing APKs: Shows download progress for APKs on remote servers or inside archives.
 - File icons: File and folder icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), chosen by file name, extension or folder name.
+- Material 3 Expressive: Uses the newer design by default on all Android versions, with an expanding add menu, grouped settings, rounded menus and selections, and new loading indicators. Turn off "Material Design 3" in settings for the original look and theme colors.
 - No tracking: Removed Firebase Analytics and Crashlytics.
 - Fewer dependencies: Requires Android 8.0+ (originally 6.0+), which allowed replacing several libraries with platform features. Most of the remaining ones are updated.
 - Smaller APKs: Optional separate release APKs for each CPU type, with `./gradlew assembleRelease -PenableAbiSplits=true`.

@@ -19,6 +19,7 @@
 - 远程缩略图：保存在磁盘上，无需重复下载。
 - 安装 APK：安装远程服务器上或压缩文件中的 APK 时显示下载进度。
 - 文件图标：使用 [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) 的文件和文件夹图标，根据文件名、扩展名或文件夹名选择。
+- Material 3 Expressive：在所有 Android 版本上默认使用新版设计，包括展开式新建菜单、分组的设置列表、圆角菜单和选中效果，以及新的加载指示器。在设置中关闭“质感设计 3”可恢复原来的外观和主题颜色。
 - 无跟踪：移除了 Firebase Analytics 和 Crashlytics。
 - 更少的依赖：需要 Android 8.0+（原为 6.0+），因此可以用系统功能替代多个依赖库，其余的大多已更新。
 - 更小的 APK：可以选择为每种 CPU 类型单独构建发行版 APK：`./gradlew assembleRelease -PenableAbiSplits=true`。

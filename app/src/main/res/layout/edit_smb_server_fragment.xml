@@ -36,7 +36,7 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <ProgressBar
+            <com.google.android.material.loadingindicator.LoadingIndicator
                 android:id="@+id/progress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -226,8 +226,10 @@
                 android:id="@+id/saveOrConnectAndAddButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:text="@string/save"
-                style="?buttonBarButtonStyle" />
+                style="?materialButtonStyle" />
         </LinearLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingLinearLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

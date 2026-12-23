@@ -13,8 +13,12 @@ import android.view.WindowInsets
 import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
+import androidx.drawerlayout.widget.DrawerLayout
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.MaterialShapeUtils
+import com.google.android.material.shape.ShapeAppearanceModel
+import me.zhanghai.android.files.util.dpToDimension
+import me.zhanghai.android.files.util.isMaterial3Theme
 
 class NavigationFrameLayout : FrameLayout {
     constructor(context: Context) : super(context)
@@ -47,6 +51,21 @@ class NavigationFrameLayout : FrameLayout {
         super.onAttachedToWindow()
 
         MaterialShapeUtils.setParentAbsoluteElevation(this)
+        if (parent is DrawerLayout && context.isMaterial3Theme) {
+            val cornerSize = context.dpToDimension(16f)
+            val isRtl = resources.configuration.layoutDirection == LAYOUT_DIRECTION_RTL
+            (background as? MaterialShapeDrawable)?.shapeAppearanceModel =
+                ShapeAppearanceModel.builder().apply {
+                    if (isRtl) {
+                        setTopLeftCornerSize(cornerSize)
+                        setBottomLeftCornerSize(cornerSize)
+                    } else {
+                        setTopRightCornerSize(cornerSize)
+                        setBottomRightCornerSize(cornerSize)
+                    }
+                }.build()
+            clipToOutline = true
+        }
     }
 
     override fun setElevation(elevation: Float) {

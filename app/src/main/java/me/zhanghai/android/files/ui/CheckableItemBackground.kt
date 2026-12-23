@@ -11,12 +11,14 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import androidx.annotation.Dimension
 import androidx.appcompat.graphics.drawable.AnimatedStateListDrawableCompat
 import me.zhanghai.android.files.util.asColor
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelOffset
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.shortAnimTime
 import me.zhanghai.android.files.util.withModulatedAlpha
 
@@ -29,7 +31,8 @@ object CheckableItemBackground {
     // inflated as ColorStateList instead of StateListDrawable and don't have this problem.
     @SuppressLint("RestrictedApi")
     fun create(
-        @Dimension(unit = Dimension.DP) insetDp: Float,
+        @Dimension(unit = Dimension.DP) horizontalInsetDp: Float,
+        @Dimension(unit = Dimension.DP) verticalInsetDp: Float,
         @Dimension(unit = Dimension.DP) cornerSizeDp: Float,
         context: Context
     ): Drawable =
@@ -39,11 +42,25 @@ object CheckableItemBackground {
             setExitFadeDuration(shortAnimTime)
             val checkedDrawable = GradientDrawable().apply {
                 cornerRadius = context.dpToDimension(cornerSizeDp)
-                val primaryColor = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-                setColor(primaryColor.asColor().withModulatedAlpha(0.12f).value)
-                setStroke(2 * context.dpToDimensionPixelOffset(insetDp), Color.TRANSPARENT)
+                setColor(
+                    if (context.isMaterial3Theme) {
+                        context.getColorByAttr(
+                            com.google.android.material.R.attr.colorSecondaryContainer
+                        )
+                    } else {
+                        context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary).asColor()
+                            .withModulatedAlpha(0.12f).value
+                    }
+                )
             }
-            addState(intArrayOf(android.R.attr.state_checked), checkedDrawable)
+            val horizontalInset = context.dpToDimensionPixelOffset(horizontalInsetDp)
+            val verticalInset = context.dpToDimensionPixelOffset(verticalInsetDp)
+            addState(
+                intArrayOf(android.R.attr.state_checked),
+                InsetDrawable(
+                    checkedDrawable, horizontalInset, verticalInset, horizontalInset, verticalInset
+                )
+            )
             addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
         }
 }

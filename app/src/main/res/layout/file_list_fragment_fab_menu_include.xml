@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ All Rights Reserved.
+  -->
+
+<merge
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <me.zhanghai.android.files.ui.FabMenuLayout
+        android:id="@+id/fabMenuLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:elevation="6dp"
+        android:fitsSystemWindows="true">
+
+        <LinearLayout
+            android:id="@+id/fabMenuItemsLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_marginEnd="@dimen/screen_edge_margin"
+            android:layout_marginBottom="@dimen/fab_menu_items_margin_bottom"
+            android:clipChildren="false"
+            android:gravity="end"
+            android:orientation="vertical"
+            android:visibility="invisible">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/createFileButton"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:layout_marginBottom="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/file_list_action_create_file"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                app:icon="@drawable/file_icon_white_24dp"
+                app:iconPadding="8dp"
+                app:iconSize="@dimen/icon_size" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/createDirectoryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:layout_marginBottom="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/file_list_action_create_directory"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                app:icon="@drawable/directory_icon_white_24dp"
+                app:iconPadding="8dp"
+                app:iconSize="@dimen/icon_size" />
+        </LinearLayout>
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fabMenuButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_margin="@dimen/screen_edge_margin"
+            android:contentDescription="@string/file_list_action_create"
+            app:srcCompat="@drawable/add_icon_white_24dp" />
+    </me.zhanghai.android.files.ui.FabMenuLayout>
+</merge>
