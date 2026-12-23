@@ -9,7 +9,10 @@ import android.os.Bundle
 import android.view.View
 import androidx.preference.ListPreference
 import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
+import androidx.recyclerview.widget.RecyclerView
 import com.takisoft.preferencex.PreferenceFragmentCompat as TakisoftPreferenceFragmentCompat
+import me.zhanghai.android.files.util.isMaterial3Theme
 
 abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
     // @see https://github.com/Gericop/Android-Support-Preference-V7-Fix/issues/201
@@ -20,7 +23,19 @@ abstract class PreferenceFragmentCompat : TakisoftPreferenceFragmentCompat() {
         }
 
         super.onViewCreated(view, savedInstanceState)
+
+        if (requireContext().isMaterial3Theme) {
+            // Items are grouped by their shapes instead.
+            setDivider(null)
+        }
     }
+
+    override fun onCreateAdapter(preferenceScreen: PreferenceScreen): RecyclerView.Adapter<*> =
+        if (requireContext().isMaterial3Theme) {
+            SegmentedPreferenceGroupAdapter(preferenceScreen)
+        } else {
+            super.onCreateAdapter(preferenceScreen)
+        }
 
     override fun onDisplayPreferenceDialog(preference: Preference) {
         if (parentFragmentManager.findFragmentByTag(DIALOG_FRAGMENT_TAG) == null
