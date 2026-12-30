@@ -21,11 +21,14 @@ import java.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveReader
 import me.zhanghai.android.files.provider.archive.archiver.ReadArchive
 import me.zhanghai.android.files.provider.archive.archiver.SequentialEntryReader
+import me.zhanghai.android.files.provider.archive.archiver.ZipEntryReader
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.ByteStringListPathCreator
 import me.zhanghai.android.files.provider.common.IsDirectoryException
+import me.zhanghai.android.files.provider.common.newByteChannel
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.util.readParcelable
 import me.zhanghai.android.libarchive.ArchiveException
 import java.io.IOException
 import java.io.InputStream
@@ -62,6 +65,8 @@ internal class ArchiveFileSystem(
 
     private val entryReader = SequentialEntryReader { ArchiveReader.open(archiveFile, it) }
 
+    private val zipEntryReader = ZipEntryReader { archiveFile.newByteChannel() }
+
     @Throws(IOException::class)
     fun getEntry(path: Path): ReadArchive.Entry =
         synchronized(lock) {
@@ -76,20 +81,27 @@ internal class ArchiveFileSystem(
         }
 
     @Throws(IOException::class)
-    fun newInputStream(file: Path): InputStream =
-        synchronized(lock) {
+    fun newInputStream(file: Path): InputStream {
+        val (entry, passwords) = synchronized(lock) {
             ensureEntriesLocked(file)
-            val entry = getEntryLocked(file)
-            if (entry.isDirectory) {
-                throw IsDirectoryException(file.toString())
-            }
-            val inputStream = try {
-                entryReader.newInputStream(entry.index, entry.name, passwords)
-            } catch (e: ArchiveException) {
-                throw e.toFileSystemOrInterruptedIOException(file)
-            } ?: throw NoSuchFileException(file.toString())
-            ArchiveExceptionInputStream(inputStream, file)
+            getEntryLocked(file) to passwords
         }
+        if (entry.isDirectory) {
+            throw IsDirectoryException(file.toString())
+        }
+        // Don't block others with the lock when opening, because it can be slow.
+        if (entry.zipLocation != null) {
+            zipEntryReader.newInputStream(entry.zipLocation)?.let {
+                return it
+            }
+        }
+        val inputStream = try {
+            entryReader.newInputStream(entry.index, entry.name, passwords)
+        } catch (e: ArchiveException) {
+            throw e.toFileSystemOrInterruptedIOException(file)
+        } ?: throw NoSuchFileException(file.toString())
+        return ArchiveExceptionInputStream(inputStream, file)
+    }
 
     @Throws(IOException::class)
     fun getDirectoryChildren(directory: Path): List<Path> =
@@ -129,6 +141,7 @@ internal class ArchiveFileSystem(
             }
             isRefreshNeeded = true
             entryReader.reset()
+            zipEntryReader.reset()
         }
     }
 
@@ -161,6 +174,7 @@ internal class ArchiveFileSystem(
             entries = null
             tree = null
             entryReader.reset()
+            zipEntryReader.reset()
             isOpen = false
         }
     }
@@ -236,8 +250,7 @@ internal class ArchiveFileSystem(
         @JvmField
         val CREATOR = object : Parcelable.Creator<ArchiveFileSystem> {
             override fun createFromParcel(source: Parcel): ArchiveFileSystem {
-                val archiveFile = source.readParcelable<Parcelable>(Path::class.java.classLoader)
-                    as Path
+                val archiveFile = source.readParcelable<Parcelable>() as Path
                 return ArchiveFileSystemProvider.getOrNewFileSystem(archiveFile)
             }
 

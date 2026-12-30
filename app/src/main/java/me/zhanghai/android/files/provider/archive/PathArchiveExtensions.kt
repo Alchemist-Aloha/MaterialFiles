@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.provider.archive
 
+import java.io.IOException
 import java.nio.file.Path
 import java.nio.file.ProviderMismatchException
 
@@ -17,6 +18,14 @@ val Path.archiveFile: Path
     get() {
         this as? ArchivePath ?: throw ProviderMismatchException(toString())
         return fileSystem.archiveFile
+    }
+
+/** Whether reading this file is fast without having read the ones before it in the archive. */
+val Path.archiveSupportsRandomAccess: Boolean
+    @Throws(IOException::class)
+    get() {
+        this as? ArchivePath ?: throw ProviderMismatchException(toString())
+        return fileSystem.getEntry(this).zipLocation != null
     }
 
 fun Path.archiveRefresh() {

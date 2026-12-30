@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.archive.archiver
 
 import androidx.preference.PreferenceManager
+import java.nio.channels.ClosedByInterruptException
 import java.nio.channels.SeekableByteChannel
 import java.nio.charset.StandardCharsets
 import java.nio.file.Path
@@ -24,6 +25,7 @@ import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
+import java.io.InterruptedIOException
 import java.nio.charset.Charset
 
 object ArchiveReader {
@@ -90,6 +92,7 @@ object ArchiveReader {
     @Throws(IOException::class)
     private fun readEntries(file: Path, passwords: List<String>): List<ReadArchive.Entry> {
         val charset = archiveFileNameCharset
+        readZipEntries(file, charset)?.let { return it }
         val (archive, closeable) = openArchive(file, passwords)
         return closeable.use {
             buildList {
@@ -99,6 +102,20 @@ object ArchiveReader {
             }
         }
     }
+
+    @Throws(IOException::class)
+    private fun readZipEntries(file: Path, charset: Charset): List<ReadArchive.Entry>? =
+        try {
+            file.newByteChannel().use { ZipDirectory.readEntries(it, charset) }
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: ClosedByInterruptException) {
+            throw e
+        } catch (e: Exception) {
+            // Let libarchive try, which doesn't need a channel.
+            e.printStackTrace()
+            null
+        }
 
     @Throws(IOException::class)
     fun open(file: Path, passwords: List<String>): SequentialEntryReader.OpenArchive {

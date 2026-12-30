@@ -10,6 +10,7 @@ import android.os.Parcelable
 import java.nio.file.CopyOption
 import java.nio.file.LinkOption
 import me.zhanghai.android.files.compat.readSerializableCompat
+import me.zhanghai.android.files.util.readParcelable
 import java.io.Serializable
 
 class ParcelableCopyOptions(val value: Array<out CopyOption>) : Parcelable {
@@ -17,8 +18,7 @@ class ParcelableCopyOptions(val value: Array<out CopyOption>) : Parcelable {
         Array(source.readInt()) {
             when (val type = source.readInt()) {
                 0 ->
-                    source.readParcelable<Parcelable>(CopyOption::class.java.classLoader)!!
-                        as CopyOption
+                    source.readParcelable<Parcelable>()!! as CopyOption
                 1 -> source.readSerializableCompat()!!
                 else -> throw AssertionError(type)
             }
