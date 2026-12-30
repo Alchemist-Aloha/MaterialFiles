@@ -14,17 +14,24 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import java.nio.file.Path
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
@@ -34,6 +41,7 @@ import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
+import me.zhanghai.android.files.util.hideSoftInput
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
@@ -53,6 +61,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+
+    // Created on first use because WebView is slow to start.
+    private var markdownView: MarkdownView? = null
+    private var markdownJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,6 +88,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
             launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
+            launch { viewModel.isPreviewingMarkdown.collect { updateMarkdownPreview() } }
         }
     }
 
@@ -134,6 +147,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+
+        removeMarkdownView()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
@@ -145,12 +164,17 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         updateSaveMenuItem()
         updateEncodingMenuItems()
+        updatePreviewMenuItem()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
             R.id.action_save -> {
                 save()
+                true
+            }
+            R.id.action_preview -> {
+                viewModel.isPreviewingMarkdown.value = !viewModel.isPreviewingMarkdown.value
                 true
             }
             R.id.action_reload -> {
@@ -214,6 +238,49 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.textEdit.fadeOutUnsafe()
             }
         }
+        updateMarkdownPreview()
+    }
+
+    private fun updateMarkdownPreview() {
+        updatePreviewMenuItem()
+        markdownJob?.cancel()
+        val previewing = viewModel.isPreviewingMarkdown.value
+            && viewModel.textState.value is DataState.Success
+        binding.scrollView.isInvisible = previewing
+        markdownView?.isVisible = previewing
+        if (!previewing) {
+            return
+        }
+        binding.textEdit.hideSoftInput()
+        val markdownView = markdownView
+            ?: MarkdownView(requireContext(), argsFile) {
+                removeMarkdownView()
+                viewModel.isPreviewingMarkdown.value = false
+            }.also {
+                markdownView = it
+                (binding.scrollView.parent as ViewGroup).addView(it)
+            }
+        markdownJob = lifecycleScope.launch {
+            try {
+                markdownView.setMarkdown(binding.textEdit.text.toString())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The parser rejects some pathological documents, e.g. ones with huge tables.
+                e.printStackTrace()
+                showToast(e.toString())
+                viewModel.isPreviewingMarkdown.value = false
+            }
+        }
+    }
+
+    private fun removeMarkdownView() {
+        markdownJob?.cancel()
+        markdownView?.let {
+            (it.parent as ViewGroup).removeView(it)
+            it.destroy()
+        }
+        markdownView = null
     }
 
     private fun setText(text: String?) {
@@ -285,12 +352,32 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         menuBinding.saveItem.isEnabled = viewModel.writeFileState.value.isReady
     }
 
+    private fun updatePreviewMenuItem() {
+        if (!this::menuBinding.isInitialized) {
+            return
+        }
+        val previewing = viewModel.isPreviewingMarkdown.value
+        menuBinding.previewItem.apply {
+            isVisible = MimeType.guessFromPath(argsFile.toString()).value == "text/markdown"
+                && WebView.getCurrentWebViewPackage() != null
+            setIcon(
+                if (previewing) {
+                    R.drawable.edit_icon_control_normal_24dp
+                } else {
+                    R.drawable.preview_icon_control_normal_24dp
+                }
+            )
+            setTitle(if (previewing) R.string.edit else R.string.text_editor_preview)
+        }
+    }
+
     @Parcelize
     class Args(val intent: Intent) : ParcelableArgs
 
     private class MenuBinding private constructor(
         val menu: Menu,
         val saveItem: MenuItem,
+        val previewItem: MenuItem,
         val encodingSubMenu: SubMenu
     ) {
         companion object {
@@ -303,7 +390,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                         .titleCondensed = charsetName
                 }
                 encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
-                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingSubMenu)
+                return MenuBinding(
+                    menu, menu.findItem(R.id.action_save), menu.findItem(R.id.action_preview),
+                    encodingSubMenu
+                )
             }
         }
     }

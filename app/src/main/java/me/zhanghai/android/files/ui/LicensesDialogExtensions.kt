@@ -96,7 +96,7 @@ private fun createStyle(context: Context): String {
     """.trimIndent()
 }
 
-private fun Int.toCssColor(): String =
+fun Int.toCssColor(): String =
     if (Color.alpha(this) == 0xFF) {
         "#%06X".format(this and 0x00FFFFFF)
     } else {

@@ -184,6 +184,9 @@ dependencies {
     implementation 'org.apache.ftpserver:ftpserver-core:1.2.1'
     // Also a dependency of jCIFS-NG.
     implementation 'org.slf4j:slf4j-android:1.7.36'
+    def commonmark_version = '0.33.0'
+    implementation "org.commonmark:commonmark-ext-github:$commonmark_version"
+    implementation "org.commonmark:commonmark-ext-heading-anchor:$commonmark_version"
 
     testImplementation 'junit:junit:4.13.2'
 }

@@ -176,6 +176,20 @@
     </notice>
 
     <notice>
+        <name>commonmark-java</name>
+        <url>https://github.com/commonmark/commonmark-java</url>
+        <copyright>Copyright 2015 Robin Stocker</copyright>
+        <license>BSD 2-Clause License</license>
+    </notice>
+
+    <notice>
+        <name>autolink-java</name>
+        <url>https://github.com/robinst/autolink-java</url>
+        <copyright>Copyright 2015 Robin Stocker</copyright>
+        <license>MIT License</license>
+    </notice>
+
+    <notice>
         <name>Material Icon Theme</name>
         <url>https://github.com/material-extensions/vscode-material-icon-theme</url>
         <copyright>Copyright 2025 Material Extensions</copyright>

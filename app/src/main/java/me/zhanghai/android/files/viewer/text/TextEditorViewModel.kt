@@ -125,6 +125,8 @@ class TextEditorViewModel(file: Path) : ViewModel() {
 
     val isTextChanged = MutableStateFlow(false)
 
+    val isPreviewingMarkdown = MutableStateFlow(false)
+
     private val _writeFileState =
         MutableStateFlow<ActionState<Pair<Path, String>, Unit>>(ActionState.Ready())
     val writeFileState = _writeFileState.asStateFlow()
