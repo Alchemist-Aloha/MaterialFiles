@@ -226,6 +226,7 @@
 
     <string name="file_open_apk_message">This file is an Android package. Do you want to install it, or view its contents?</string>
     <string name="file_edit_title" translatable="false">@string/edit</string>
+    <string name="file_open_with_mpv_playlist">Playlist</string>
     <string name="file_open_as_title">Open as…</string>
     <string name="file_open_as_title_format">Open “%1$s” as</string>
     <string name="file_open_as_type_text">Text</string>

@@ -9,6 +9,7 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LabeledIntent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -69,6 +70,7 @@ import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
@@ -1266,47 +1268,108 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     extraPath = path
                     maybeAddImageViewerActivityExtras(this, path, mimeType)
                 }
-                .let {
-                    if (withChooser) {
-                        it.withChooser(
-                            EditFileActivity::class.createIntent()
-                                .putArgs(EditFileActivity.Args(path, mimeType)),
-                            OpenFileAsDialogActivity::class.createIntent()
-                                .putArgs(OpenFileAsDialogFragment.Args(path))
-                        )
-                    } else {
-                        it
-                    }
+            val playlist = if (mimeType.isVideo) {
+                getSiblingPaths(path, MPV_PLAYLIST_SIZE_MAX) { it.isVideo }
+                    ?.takeIf { (paths, _) -> paths.size > 1 }
+            } else {
+                null
+            }
+            startActivitySafe(
+                if (withChooser) {
+                    createOpenWithChooser(intent, path, mimeType, playlist)
+                } else {
+                    playlist?.let { maybeCreateMpvPlaylistIntent(intent, it) } ?: intent
                 }
-            startActivitySafe(intent)
+            )
         }
     }
+
+    private fun createOpenWithChooser(
+        intent: Intent,
+        path: Path,
+        mimeType: MimeType,
+        playlist: Pair<List<Path>, Int>?
+    ): Intent {
+        val context = requireContext()
+        val mpvAndroidIntent = playlist
+            ?.takeIf { intent.isHandledByPackage(MPV_ANDROID_PACKAGE_NAME) }
+            ?.let { (paths, position) ->
+                LabeledIntent(
+                    createMpvAndroidPlaylistIntent(paths, position, context),
+                    MPV_ANDROID_PACKAGE_NAME, getString(R.string.file_open_with_mpv_playlist), 0
+                )
+            }
+        return intent.withChooser(
+            // The system only shows two initial intents, and editing a video as text is useless.
+            mpvAndroidIntent ?: EditFileActivity::class.createIntent()
+                .putArgs(EditFileActivity.Args(path, mimeType)),
+            OpenFileAsDialogActivity::class.createIntent()
+                .putArgs(OpenFileAsDialogFragment.Args(path))
+        ).apply {
+            if (playlist != null && intent.isHandledByPackage(MPV_EX_PACKAGE_NAME)) {
+                val (paths, position) = playlist
+                val extras = createMpvExPlaylistExtras(paths, position, context).extras
+                putExtra(
+                    Intent.EXTRA_REPLACEMENT_EXTRAS,
+                    Bundle().apply { putBundle(MPV_EX_PACKAGE_NAME, extras) }
+                )
+            }
+        }
+    }
+
+    private fun maybeCreateMpvPlaylistIntent(
+        intent: Intent,
+        playlist: Pair<List<Path>, Int>
+    ): Intent? {
+        val (paths, position) = playlist
+        val context = requireContext()
+        // This is the system resolver activity if there's no default app.
+        return when (intent.resolveActivity(context.packageManager)?.packageName) {
+            MPV_ANDROID_PACKAGE_NAME -> createMpvAndroidPlaylistIntent(paths, position, context)
+            MPV_EX_PACKAGE_NAME ->
+                intent.putExtras(createMpvExPlaylistExtras(paths, position, context))
+            else -> null
+        }
+    }
+
+    private fun Intent.isHandledByPackage(packageName: String): Boolean =
+        Intent(this).setPackage(packageName)
+            .resolveActivity(requireContext().packageManager) != null
 
     private fun maybeAddImageViewerActivityExtras(intent: Intent, path: Path, mimeType: MimeType) {
         if (!mimeType.isImage) {
             return
         }
-        var paths = mutableListOf<Path>()
+        val (paths, position) =
+            getSiblingPaths(path, IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX) { it.isImage } ?: return
+        ImageViewerActivity.putExtras(intent, paths, position)
+    }
+
+    /** Returns the paths of matching files in display order, and the position of [path] in it. */
+    private fun getSiblingPaths(
+        path: Path,
+        maxSize: Int,
+        predicate: (MimeType) -> Boolean
+    ): Pair<List<Path>, Int>? {
+        val paths = mutableListOf<Path>()
         // We need the ordered list from our adapter instead of the list from FileListLiveData.
         for (index in 0..<adapter.itemCount) {
             val file = adapter.getItem(index)
             val filePath = file.path
-            if (file.mimeType.isImage || filePath == path) {
+            if (predicate(file.mimeType) || filePath == path) {
                 paths.add(filePath)
             }
         }
-        var position = paths.indexOf(path)
+        val position = paths.indexOf(path)
         if (position == -1) {
-            return
+            return null
         }
         // HACK: Don't send too many paths to avoid TransactionTooLargeException.
-        if (paths.size > IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX) {
-            val start = (position - IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX / 2)
-                .coerceIn(0, paths.size - IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX)
-            paths = paths.subList(start, start + IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX)
-            position -= start
+        if (paths.size > maxSize) {
+            val start = (position - maxSize / 2).coerceIn(0, paths.size - maxSize)
+            return paths.subList(start, start + maxSize) to position - start
         }
-        ImageViewerActivity.putExtras(intent, paths, position)
+        return paths to position
     }
 
     override fun cutFile(file: FileItem) {
@@ -1619,6 +1682,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
         private const val IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX = 1000
+
+        private const val MPV_PLAYLIST_SIZE_MAX = 200
     }
 
     private class RequestAllFilesAccessContract : ActivityResultContract<Unit, Boolean>() {
