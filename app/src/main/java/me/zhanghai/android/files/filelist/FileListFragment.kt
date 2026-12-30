@@ -81,6 +81,7 @@ import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
@@ -1263,6 +1264,16 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             // Only the opened file is extracted, but our image viewer can read the others from the
             // archive.
             val extras = Intent().apply { maybeAddImageViewerActivityExtras(this, path, mimeType) }
+            if (mimeType.isImage && !withChooser && !file.attributes.isEncrypted()) {
+                // Our image viewer doesn't need the file to be extracted, but only extracting asks for
+                // the password.
+                val intent = path.fileProviderUri.createViewIntent(mimeType)
+                val component = intent.resolveActivity(requireContext().packageManager)
+                if (component?.className == ImageViewerActivity::class.java.name) {
+                    startActivitySafe(intent.setComponent(component).putExtras(extras))
+                    return
+                }
+            }
             FileJobService.open(path, mimeType, withChooser, requireContext(), extras)
         } else {
             val intent = path.fileProviderUri.createViewIntent(mimeType)

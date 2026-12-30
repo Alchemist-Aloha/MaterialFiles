@@ -24,6 +24,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
@@ -113,6 +114,9 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         binding.viewPager.apply {
             // 1 is the default for the old androidx.viewpager.widget.ViewPager.
             offscreenPageLimit = 1
+            // This makes a page be bound and recycled again for every frame when swiping, and we already
+            // have offscreen pages and preloading.
+            (getChildAt(0) as RecyclerView).layoutManager!!.isItemPrefetchEnabled = false
             adapter = this@ImageViewerFragment.adapter
             // ViewPager saves its position and will restore it later.
             setCurrentItem(args.position, false)
@@ -120,6 +124,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     updateTitle()
+                    this@ImageViewerFragment.adapter.preload(position, requireContext())
                 }
             })
         }
@@ -135,6 +140,17 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
 
         updateTitle()
+        // There's no callback for the initial page. Wait for the pager to bind its pages first.
+        binding.viewPager.doOnPreDraw {
+            adapter.preload(binding.viewPager.currentItem, requireContext())
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+
+        // Recycle the pages, so that they release what they have opened.
+        binding.viewPager.adapter = null
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

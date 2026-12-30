@@ -21,6 +21,7 @@ import coil.fetch.FetchResult
 import coil.fetch.Fetcher
 import coil.fetch.SourceResult
 import coil.key.Keyer
+import coil.request.ImageRequest
 import coil.request.Options
 import coil.size.Dimension
 import java.nio.file.Path
@@ -37,6 +38,7 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.lastModifiedInstant
 import me.zhanghai.android.files.filelist.isRemotePath
 import me.zhanghai.android.files.provider.common.AndroidFileTypeDetector
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.content.resolver.ResolverException
 import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
@@ -52,6 +54,8 @@ import me.zhanghai.android.files.util.isMediaMetadataRetrieverCompatible
 import me.zhanghai.android.files.util.runWithCancellationSignal
 import me.zhanghai.android.files.util.setDataSource
 import me.zhanghai.android.files.util.valueCompat
+import okio.Buffer
+import okio.FileSystem
 import okio.buffer
 import okio.source
 import java.io.Closeable
@@ -59,11 +63,19 @@ import java.io.IOException
 import me.zhanghai.android.files.util.setDataSource as appSetDataSource
 
 class PathAttributesKeyer : Keyer<Pair<Path, BasicFileAttributes>> {
-    override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String {
-        val (path, attributes) = data
-        return "$path:${attributes.lastModifiedInstant.toEpochMilli()}:${attributes.size()}"
-    }
+    override fun key(data: Pair<Path, BasicFileAttributes>, options: Options): String =
+        getImageCacheKey(data.first, data.second)
 }
+
+// The string of a path doesn't include the server or archive it is in, so use its URI.
+fun getImageCacheKey(path: Path, attributes: BasicFileAttributes): String =
+    "${path.toUri()}:${attributes.lastModifiedInstant.toEpochMilli()}:${attributes.size()}"
+
+private const val PARAMETER_CACHE_ORIGINAL = "cache_original"
+
+fun ImageRequest.Builder.cacheOriginal(): ImageRequest.Builder =
+    // Don't make it part of the memory cache key.
+    setParameter(PARAMETER_CACHE_ORIGINAL, true, null)
 
 class PathAttributesFetcher(
     private val data: Pair<Path, BasicFileAttributes>,
@@ -107,28 +119,38 @@ class PathAttributesFetcher(
                 if (!shouldReadRemotePath) {
                     error("Cannot read $path for thumbnail")
                 }
-                remoteCacheKey = "$path:${attributes.lastModifiedInstant.toEpochMilli()}" +
-                    ":${attributes.size()}:${width.px}x${height.px}"
-                try {
-                    val diskCache = ThumbnailCache.diskCache
-                    diskCache.openSnapshot(remoteCacheKey)?.let { snapshot ->
-                        return SourceResult(
-                            ImageSource(
-                                file = snapshot.data,
-                                fileSystem = diskCache.fileSystem,
-                                diskCacheKey = remoteCacheKey,
-                                closeable = snapshot
-                            ),
-                            "image/webp",
-                            DataSource.DISK
-                        )
-                    }
+                remoteCacheKey =
+                    "${getImageCacheKey(path, attributes)}:${width.px}x${height.px}"
+                val diskCache = ThumbnailCache.diskCache
+                val snapshot = try {
+                    diskCache.openSnapshot(remoteCacheKey)
                 } catch (_: Exception) {
                     // Fall through to normal fetch.
+                    null
+                }
+                if (snapshot != null) {
+                    val decodeResult = ImageSource(
+                        file = snapshot.data,
+                        fileSystem = diskCache.fileSystem,
+                        diskCacheKey = remoteCacheKey,
+                        closeable = snapshot
+                    ).use { BitmapFactoryDecoder(it, options).decode() }
+                    // Or the memory cache will use this for the image viewer as if it's the original.
+                    return DrawableResult(decodeResult.drawable, true, DataSource.DISK)
                 }
             }
         }
         val mimeType = AndroidFileTypeDetector.getMimeType(data.first, data.second).asMimeType()
+        if (options.parameters.value<Boolean>(PARAMETER_CACHE_ORIGINAL) == true) {
+            OriginalImageCache.open(path, attributes)?.let { snapshot ->
+                return SourceResult(
+                    ImageSource(
+                        file = snapshot.data, fileSystem = FileSystem.SYSTEM, closeable = snapshot
+                    ),
+                    if (mimeType != MimeType.GENERIC) mimeType.value else null, DataSource.DISK
+                )
+            }
+        }
         val result: FetchResult? = when {
             mimeType.isApk && path.isGetPackageArchiveInfoCompatible -> {
                 try {
@@ -143,9 +165,16 @@ class PathAttributesFetcher(
                     && mimeType != MimeType.IMAGE_SVG_XML
                     && mimeType != MimeType.IMAGE_GIF) {
                     val decodeOptions = options.copy(config = Bitmap.Config.ARGB_8888)
-                    val inputStream = path.newInputStream()
+                    val source = path.withSequentialRead {
+                        if (path.isArchivePath) {
+                            // Finish reading so that others can start.
+                            path.newInputStream().use { Buffer().readFrom(it) }
+                        } else {
+                            path.newInputStream().source().buffer()
+                        }
+                    }
                     val decodeResult = ImageSource(
-                        inputStream.source().buffer(), options.context
+                        source, options.context
                     ).use { imageSource ->
                         BitmapFactoryDecoder(imageSource, decodeOptions).decode()
                     }
