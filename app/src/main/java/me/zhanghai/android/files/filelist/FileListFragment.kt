@@ -1260,7 +1260,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val path = file.path
         val mimeType = file.mimeType
         if (path.isArchivePath) {
-            FileJobService.open(path, mimeType, withChooser, requireContext())
+            // Only the opened file is extracted, but our image viewer can read the others from the
+            // archive.
+            val extras = Intent().apply { maybeAddImageViewerActivityExtras(this, path, mimeType) }
+            FileJobService.open(path, mimeType, withChooser, requireContext(), extras)
         } else {
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
@@ -1340,8 +1343,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (!mimeType.isImage) {
             return
         }
-        val (paths, position) =
-            getSiblingPaths(path, IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX) { it.isImage } ?: return
+        // Paths in an archive also contain the path of the archive, so they can be long.
+        val maxSize = (IMAGE_VIEWER_ACTIVITY_PATH_LIST_LENGTH_MAX / path.toUri().toString().length)
+            .coerceIn(1, IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX)
+        val (paths, position) = getSiblingPaths(path, maxSize) { it.isImage } ?: return
         ImageViewerActivity.putExtras(intent, paths, position)
     }
 
@@ -1682,6 +1687,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
         private const val IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX = 1000
+        // The list is sent twice, in the intent and the saved state, when restoring the activity.
+        private const val IMAGE_VIEWER_ACTIVITY_PATH_LIST_LENGTH_MAX = 150_000
 
         private const val MPV_PLAYLIST_SIZE_MAX = 200
     }

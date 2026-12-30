@@ -1498,7 +1498,8 @@ class InstallApkJob(private val file: Path) : FileJob() {
 class OpenFileJob(
     private val file: Path,
     private val mimeType: MimeType,
-    private val withChooser: Boolean
+    private val withChooser: Boolean,
+    private val intentExtras: Intent
 ) : FileJob() {
     override fun run() {
         open(
@@ -1507,7 +1508,10 @@ class OpenFileJob(
         ) { file ->
             file.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                .apply { extraPath = file }
+                .apply {
+                    extraPath = file
+                    putExtras(intentExtras)
+                }
                 .let {
                     if (withChooser) {
                         it.withChooser(

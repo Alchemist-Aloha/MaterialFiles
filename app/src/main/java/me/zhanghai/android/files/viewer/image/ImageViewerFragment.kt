@@ -34,6 +34,7 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.ui.DepthPageTransformer
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -49,6 +50,7 @@ import me.zhanghai.android.files.util.mediumAnimTime
 import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.util.takeIfNotEmpty
 import me.zhanghai.android.files.util.withChooser
 import java.io.IOException
 
@@ -67,7 +69,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        paths = (savedInstanceState?.getState<State>()?.paths ?: argsPaths).toMutableList()
+        paths = (savedInstanceState?.getState<State>()?.paths?.takeIfNotEmpty() ?: argsPaths)
+            .toMutableList()
 
         setHasOptionsMenu(true)
     }
@@ -137,13 +140,16 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        outState.putState(State(paths))
+        // Paths in an archive are large, so avoid a TransactionTooLargeException by leaving them empty
+        // if they are the same as in our arguments.
+        outState.putState(State(if (paths != argsPaths) paths else emptyList()))
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
         inflater.inflate(R.menu.image_viewer, menu)
+        menu.findItem(R.id.action_delete).isVisible = paths.none { it.isArchivePath }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =

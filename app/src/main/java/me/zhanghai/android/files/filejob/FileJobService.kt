@@ -181,8 +181,14 @@ class FileJobService : Service() {
             return job.id
         }
 
-        fun open(file: Path, mimeType: MimeType, withChooser: Boolean, context: Context) {
-            startJob(OpenFileJob(file, mimeType, withChooser), context)
+        fun open(
+            file: Path,
+            mimeType: MimeType,
+            withChooser: Boolean,
+            context: Context,
+            intentExtras: Intent = Intent()
+        ) {
+            startJob(OpenFileJob(file, mimeType, withChooser, intentExtras), context)
         }
 
         fun rename(path: Path, newName: String, context: Context) {

@@ -39,6 +39,7 @@ import java.nio.file.attribute.BasicFileAttributes
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.storageManager
 import me.zhanghai.android.files.filelist.isRemotePath
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.IsDirectoryException
 import me.zhanghai.android.files.provider.common.ReopeningByteChannel
@@ -46,6 +47,7 @@ import me.zhanghai.android.files.provider.common.force
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
 import me.zhanghai.android.files.provider.common.isForceable
 import me.zhanghai.android.files.provider.common.newByteChannel
+import me.zhanghai.android.files.provider.common.newInputStream
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.size
 import me.zhanghai.android.files.provider.document.documentUri
@@ -55,6 +57,7 @@ import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.util.closeSafe
 import me.zhanghai.android.files.util.hasBits
 import me.zhanghai.android.files.util.withoutPenaltyDeathOnNetwork
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -208,6 +211,13 @@ class FileProvider : ContentProvider() {
             return ParcelFileDescriptor.open(path.toFile(), modeBits)
         }
         val options = modeBits.toOpenOptions()
+        if (path.isArchivePath && options == setOf(StandardOpenOption.READ)) {
+            return try {
+                path.openExtracted()
+            } catch (e: IOException) {
+                throw e.toFileNotFoundException()
+            }
+        }
         val channel = try {
             // Strict mode thread policy is passed through binder, but some apps (notably music
             // players) like to open file on their main thread.
@@ -244,6 +254,18 @@ class FileProvider : ContentProvider() {
         val needRead = readOnly || readWrite
         val needWrite = writeOnly || readWrite
         return !((needRead && !file.canRead()) || (needWrite && !file.canWrite()))
+    }
+
+    /** Archives don't support random access, so extract to a file that is gone once closed. */
+    @Throws(IOException::class)
+    private fun Path.openExtracted(): ParcelFileDescriptor {
+        val file = File.createTempFile("archive", null, context!!.cacheDir)
+        try {
+            newInputStream().use { input -> file.outputStream().use { input.copyTo(it) } }
+            return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        } finally {
+            file.delete()
+        }
     }
 
     @Throws(IOException::class)
