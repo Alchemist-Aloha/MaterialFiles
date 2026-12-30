@@ -17,9 +17,14 @@ This is a fork of [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialF
 - SFTP and SMB speed: Transfers send several requests at once, folders load faster and show files as they arrive, and searches read several folders at a time.
 - Streaming: Playing remote files in other apps is smoother, reads less unneeded data and recovers from dropped connections.
 - FTP and WebDAV reliability: Added FTP timeouts, detection of incomplete FTP transfers, and a fix for WebDAV uploads that could hang.
-- Archives and sorting: Faster extraction of archives with many files, and faster sorting of large folders.
+- Archives and sorting: ZIP files open without reading through the whole archive, archives with many files extract faster, and large folders sort faster.
+- Image viewer: Swipe through the images inside an archive. Images on servers or in archives are cached and loaded ahead, and ones that fail to load can be retried.
+- Markdown preview: The text editor can show `.md` files rendered, with GitHub-style tables, task lists and alerts. It doesn't run scripts or load anything from the internet, including remote images.
+- Videos in mpv: Opening a video in mpv-android or mpvEx also adds the other videos in the folder as a playlist.
 - Remote thumbnails: Kept on disk, so they don't have to be downloaded again.
 - Installing APKs: Shows download progress for APKs on remote servers or inside archives.
+- Up-to-date file lists: Open folders on servers refresh after changes made elsewhere.
+- File operation fixes: Fixed several cases of lost or misplaced files when moving, replacing or renaming, and of partial files left behind by failed uploads.
 - File icons: File and folder icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), chosen by file name, extension or folder name.
 - Material 3 Expressive: Uses the newer design by default on all Android versions, with an expanding add menu, grouped settings, rounded menus and selections, and new loading indicators. Turn off "Material Design 3" in settings for the original look and theme colors.
 - No tracking: Removed Firebase Analytics and Crashlytics.
