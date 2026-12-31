@@ -17,7 +17,6 @@ import me.zhanghai.android.files.colorpicker.ColorPreferenceDialogFragment
 import me.zhanghai.android.files.compat.getColorCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.util.getColorByAttr
-import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.withTheme
 
 class ThemeColorPreference : BaseColorPreference {
@@ -75,12 +74,10 @@ class ThemeColorPreference : BaseColorPreference {
     init {
         val context = context
         entryValues = ThemeColor.entries.map { context.getColorCompat(it.resourceId) }.toIntArray()
-        if (context.isMaterial3Theme) {
-            // The default is the dynamic colors in the theme itself.
-            entryValues[ThemeColor.COLOR_PRIMARY.ordinal] =
-                context.withTheme(R.style.Theme_MaterialFiles_Material3)
-                    .getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-        }
+        // The default is the dynamic colors in the theme itself.
+        entryValues[ThemeColor.COLOR_PRIMARY.ordinal] =
+            context.withTheme(R.style.Theme_MaterialFiles)
+                .getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
     }
 
     override fun onGetDefaultValue(a: TypedArray, index: Int): Any? =

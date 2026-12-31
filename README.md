@@ -26,7 +26,7 @@ This is a fork of [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialF
 - Up-to-date file lists: Open folders on servers refresh after changes made elsewhere.
 - File operation fixes: Fixed several cases of lost or misplaced files when moving, replacing or renaming, and of partial files left behind by failed uploads.
 - File icons: File and folder icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme), chosen by file name, extension or folder name.
-- Material 3 Expressive: Uses the newer design by default on all Android versions, with an expanding add menu, grouped settings, rounded menus and selections, and new loading indicators. Theme colors work with it too, and the default follows your wallpaper on Android 12+. Turn off "Material Design 3" in settings for the original look.
+- Material 3 Expressive: Uses the newer design by default on all Android versions, with an expanding add menu, grouped settings, rounded menus and selections, and new loading indicators. Theme colors work with it too, and the default follows your wallpaper on Android 12+. The original design has been removed.
 - Top bar: Stays in place when scrolling file lists by default. Turn on "Hide top bar when scrolling" in settings for the original behavior.
 - No tracking: Removed Firebase Analytics and Crashlytics.
 - Fewer dependencies: Requires Android 8.0+ (originally 6.0+), which allowed replacing several libraries with platform features. Most of the remaining ones are updated.

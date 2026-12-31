@@ -737,7 +737,6 @@
     <string name="settings_locale_title">لغة</string>
     <string name="settings_theme_color_title">لون السمة</string>
     <string name="settings_theme_color_summary">اللون الذي يظهر بشكل متكرر في التطبيق</string>
-    <string name="settings_material_design_3_title">تصميم ماتيريال 3</string>
     <string name="settings_night_mode_title">الوضع الليلي</string>
     <string-array name="settings_night_mode_entries">
         <item>اتبع النظام</item>

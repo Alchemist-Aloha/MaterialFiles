@@ -66,9 +66,9 @@ class GenerateMaterial3ThemeOverlays {
             int argb = 0xFF000000 | Integer.parseInt(seed.group(1), 16);
             for (boolean dark : new boolean[] {false, true}) {
                 SchemeContent scheme = new SchemeContent(Hct.fromInt(argb), dark, 0);
-                xml.append("\n    <style name=\"ThemeOverlay.MaterialFiles.Material3.Color.")
+                xml.append("\n    <style name=\"ThemeOverlay.MaterialFiles.Color.")
                     .append(colors.group(1)).append(dark ? ".Dark" : ".Light")
-                    .append("\" parent=\"ThemeOverlay.MaterialFiles.Material3.Color\">\n");
+                    .append("\" parent=\"ThemeOverlay.MaterialFiles.Color\">\n");
                 attributes.forEach((name, color) -> xml.append(String.format(
                     "        <item name=\"%s\">#%06X</item>\n", name,
                     color.getArgb(scheme) & 0xFFFFFF)));
@@ -76,6 +76,6 @@ class GenerateMaterial3ThemeOverlays {
             }
         }
         xml.append("</resources>\n");
-        Files.writeString(values.resolve("themes_custom_material3.xml"), xml);
+        Files.writeString(values.resolve("themes_custom.xml"), xml);
     }
 }

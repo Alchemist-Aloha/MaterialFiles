@@ -41,7 +41,7 @@ class NavigationListAdapter(
     private val viewAttributes = context.obtainStyledAttributesCompat(
         null, com.google.android.material.R.styleable.NavigationView,
         com.google.android.material.R.attr.navigationViewStyle,
-        com.google.android.material.R.style.Widget_MaterialComponents_NavigationView
+        com.google.android.material.R.style.Widget_Material3_NavigationView
     ).use { a ->
         val itemShapeAppearance = a.getResourceId(
             com.google.android.material.R.styleable.NavigationView_itemShapeAppearance, 0

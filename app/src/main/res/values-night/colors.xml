@@ -13,8 +13,6 @@
 
     <color name="color_primary">@color/color_primary_dark</color>
 
-    <color name="color_surface">@color/color_surface_dark</color>
-
     <color name="activity_icon_tint">@color/secondary_text_default_material_dark</color>
 
     <color name="file_icon_grey">#9AA0A6</color>

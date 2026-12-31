@@ -18,7 +18,7 @@ import me.zhanghai.android.files.compat.themeResIdCompat
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.SimpleActivityLifecycleCallbacks
-import me.zhanghai.android.files.util.getBooleanByAttr
+import me.zhanghai.android.files.util.isLightTheme
 import me.zhanghai.android.files.util.valueCompat
 
 object CustomThemeHelper {
@@ -45,25 +45,24 @@ object CustomThemeHelper {
         activityBaseThemes[activity] = baseThemeRes
         val customThemeRes = getCustomThemeRes(baseThemeRes, activity)
         activityThemeColors[activity] = Settings.THEME_COLOR.valueCompat
-        activity.setThemeCompat(customThemeRes) { applyMaterial3Overlays(activity) }
+        activity.setThemeCompat(customThemeRes) { applyThemeColorOverlays(activity) }
     }
 
-    private fun applyMaterial3Overlays(activity: Activity) {
+    private fun applyThemeColorOverlays(activity: Activity) {
         val themeColor = Settings.THEME_COLOR.valueCompat
         // The default is the dynamic colors in the theme itself.
-        if (!Settings.MATERIAL_DESIGN_3.valueCompat || themeColor == ThemeColor.COLOR_PRIMARY) {
+        if (themeColor == ThemeColor.COLOR_PRIMARY) {
             return
         }
         // Immersive themes are always dark.
-        val isLightTheme =
-            activity.getBooleanByAttr(androidx.appcompat.R.attr.isLightTheme)
+        val isLightTheme = activity.isLightTheme
         val resources = activity.resources
         val colorName = resources.getResourceEntryName(themeColor.resourceId)
-        val overlayName = resources.getResourceName(R.style.ThemeOverlay_MaterialFiles_Material3_Color) +
+        val overlayName = resources.getResourceName(R.style.ThemeOverlay_MaterialFiles_Color) +
             ".$colorName" + if (isLightTheme) ".Light" else ".Dark"
         activity.theme.applyStyle(resources.getIdentifier(overlayName, null, null), true)
         if (!isLightTheme && Settings.BLACK_NIGHT_MODE.valueCompat) {
-            activity.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Material3_Black, true)
+            activity.theme.applyStyle(R.style.ThemeOverlay_MaterialFiles_Black, true)
         }
     }
 
@@ -90,19 +89,13 @@ object CustomThemeHelper {
     }
 
     private fun getCustomThemeRes(@StyleRes baseThemeRes: Int, context: Context): Int {
+        if (!Settings.BLACK_NIGHT_MODE.valueCompat) {
+            return baseThemeRes
+        }
         val resources = context.resources
-        val baseThemeName = resources.getResourceName(baseThemeRes)
-        val customThemeName = if (Settings.MATERIAL_DESIGN_3.valueCompat) {
-            val defaultThemeName = resources.getResourceEntryName(R.style.Theme_MaterialFiles)
-            val material3ThemeName =
-                resources.getResourceEntryName(R.style.Theme_MaterialFiles_Material3)
-            baseThemeName.replace(defaultThemeName, material3ThemeName)
-        } else {
-            val themeColorName =
-                resources.getResourceEntryName(Settings.THEME_COLOR.valueCompat.resourceId)
-            "$baseThemeName.$themeColorName"
-        } + if (Settings.BLACK_NIGHT_MODE.valueCompat) ".Black" else ""
-        return resources.getIdentifier(customThemeName, null, null)
+        return resources.getIdentifier(
+            "${resources.getResourceName(baseThemeRes)}.Black", null, null
+        )
     }
 
     private fun isBlackThemeChange(

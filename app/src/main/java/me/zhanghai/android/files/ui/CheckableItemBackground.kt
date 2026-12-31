@@ -14,13 +14,10 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import androidx.annotation.Dimension
 import androidx.appcompat.graphics.drawable.AnimatedStateListDrawableCompat
-import me.zhanghai.android.files.util.asColor
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelOffset
 import me.zhanghai.android.files.util.getColorByAttr
-import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.shortAnimTime
-import me.zhanghai.android.files.util.withModulatedAlpha
 
 object CheckableItemBackground {
     // We need an <animated-selector> (AnimatedStateListDrawable) with an item drawable referencing
@@ -43,14 +40,9 @@ object CheckableItemBackground {
             val checkedDrawable = GradientDrawable().apply {
                 cornerRadius = context.dpToDimension(cornerSizeDp)
                 setColor(
-                    if (context.isMaterial3Theme) {
-                        context.getColorByAttr(
-                            com.google.android.material.R.attr.colorSecondaryContainer
-                        )
-                    } else {
-                        context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary).asColor()
-                            .withModulatedAlpha(0.12f).value
-                    }
+                    context.getColorByAttr(
+                        com.google.android.material.R.attr.colorSecondaryContainer
+                    )
                 )
             }
             val horizontalInset = context.dpToDimensionPixelOffset(horizontalInsetDp)

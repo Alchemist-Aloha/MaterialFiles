@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2019 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2021 Hai Zhang <dreaming.in.code.zh@gmail.com>
   ~ All Rights Reserved.
   -->
 
 <resources>
 
-    <style name="Platform.V23.Theme.MaterialFiles" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="Platform.V23.Theme.MaterialFiles" parent="Theme.Material3Expressive.DynamicColors.DayNight.NoActionBar">
         <item name="colorPrimaryDark">@color/system_window_scrim</item>
         <item name="android:windowLightStatusBar">?isLightTheme</item>
     </style>
@@ -22,21 +22,22 @@
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowAllowReturnTransitionOverlap">true</item>
 
-        <item name="colorPrimary">@color/color_primary</item>
-        <item name="colorPrimaryVariant">?colorPrimary</item>
-        <item name="colorSecondary">?colorPrimary</item>
-        <item name="colorOnSecondary">?colorOnPrimary</item>
-        <item name="colorSecondaryVariant">?colorSecondary</item>
-        <item name="colorSurface">@color/color_surface</item>
-        <item name="colorSurfaceContainer">?colorSurface</item>
-        <item name="colorSurfaceContainerLow">?colorSurface</item>
+        <item name="colorAccent">?colorPrimary</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MaterialFiles.SmallComponent</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MaterialFiles.MediumComponent</item>
-        <item name="buttonBarButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MaterialFiles.LargeComponent</item>
+        <item name="textAppearanceListItem">@style/TextAppearance.MaterialFiles.ListItem</item>
+        <item name="android:textAppearanceListItem">?textAppearanceListItem</item>
+        <item name="textAppearanceListItemSmall">@style/TextAppearance.MaterialFiles.ListItemSmall</item>
+        <item name="android:textAppearanceListItemSmall">?textAppearanceListItemSmall</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
         <item name="navigationViewStyle">@style/Widget.MaterialFiles.NavigationView</item>
+        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.SimpleMenuPreference</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.SwitchPreferenceCompat</item>
+        <item name="tabStyle">@style/Widget.MaterialFiles.TabLayout</item>
         <item name="textInputStyle">?textInputOutlinedStyle</item>
-        <item name="minTouchTargetSize">0dp</item>
+        <item name="toolbarStyle">@style/Widget.MaterialFiles.Toolbar</item>
 
         <item name="colorAppBarSurface">?colorSurface</item>
     </style>
@@ -58,7 +59,7 @@
     </style>
     <style name="Theme.MaterialFiles.Translucent" parent="Base.Theme.MaterialFiles.Translucent" />
 
-    <style name="Platform.V23.Theme.MaterialFiles.Immersive" parent="Theme.MaterialComponents.NoActionBar">
+    <style name="Platform.V23.Theme.MaterialFiles.Immersive" parent="Theme.Material3Expressive.DynamicColors.Dark.NoActionBar">
         <item name="android:navigationBarColor">?colorPrimaryDark</item>
 
         <item name="colorPrimaryDark">@color/dark_50_percent</item>
@@ -75,23 +76,43 @@
         <item name="android:windowAllowReturnTransitionOverlap">true</item>
         <item name="android:windowBackground">@android:color/black</item>
 
-        <item name="colorPrimary">@color/color_primary_dark</item>
-        <item name="colorPrimaryVariant">?colorPrimary</item>
-        <item name="colorSecondary">?colorPrimary</item>
-        <item name="colorOnSecondary">?colorOnPrimary</item>
-        <item name="colorSecondaryVariant">?colorSecondary</item>
-        <item name="colorSurface">@color/color_surface_dark</item>
-        <item name="colorSurfaceContainer">?colorSurface</item>
-        <item name="colorSurfaceContainerLow">?colorSurface</item>
+        <item name="colorAccent">?colorPrimary</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MaterialFiles.SmallComponent</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MaterialFiles.MediumComponent</item>
-        <item name="buttonBarButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.MaterialFiles.LargeComponent</item>
+        <item name="textAppearanceListItem">@style/TextAppearance.MaterialFiles.ListItem</item>
+        <item name="android:textAppearanceListItem">?textAppearanceListItem</item>
+        <item name="textAppearanceListItemSmall">@style/TextAppearance.MaterialFiles.ListItemSmall</item>
+        <item name="android:textAppearanceListItemSmall">?textAppearanceListItemSmall</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
         <item name="navigationViewStyle">@style/Widget.MaterialFiles.NavigationView</item>
+        <item name="simpleMenuPreferenceStyle">@style/Preference.MaterialFiles.SimpleMenuPreference</item>
         <item name="switchPreferenceCompatStyle">@style/Preference.MaterialFiles.SwitchPreferenceCompat</item>
+        <item name="tabStyle">@style/Widget.MaterialFiles.TabLayout</item>
         <item name="textInputStyle">?textInputOutlinedStyle</item>
-        <item name="minTouchTargetSize">0dp</item>
+        <item name="toolbarStyle">@style/Widget.MaterialFiles.Toolbar</item>
 
         <item name="colorAppBarSurface">@color/dark_50_percent</item>
     </style>
     <style name="Theme.MaterialFiles.Immersive" parent="Base.Theme.MaterialFiles.Immersive" />
+
+    <style name="Theme.MaterialFiles.Black" />
+    <style name="Theme.MaterialFiles.Translucent.Black" />
+    <style name="Theme.MaterialFiles.Immersive.Black" />
+
+    <!-- Applied on top of the themes above when a theme color other than the default is chosen. -->
+    <style name="ThemeOverlay.MaterialFiles.Color" parent="">
+        <item name="android:textColorPrimary">@color/text_color_primary</item>
+        <item name="android:textColorSecondary">@color/text_color_secondary</item>
+        <item name="android:textColorTertiary">@color/text_color_secondary</item>
+        <item name="android:textColorHint">@color/text_color_secondary</item>
+        <item name="android:textColorHighlight">@color/text_color_highlight</item>
+        <item name="android:textColorAlertDialogListItem">@color/text_color_primary</item>
+        <item name="android:colorControlActivated">?colorPrimary</item>
+        <item name="android:colorControlNormal">?colorOnSurfaceVariant</item>
+    </style>
+    <style name="ThemeOverlay.MaterialFiles.Black" parent="">
+        <item name="colorSurface">@android:color/black</item>
+    </style>
 </resources>

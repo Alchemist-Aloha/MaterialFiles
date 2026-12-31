@@ -21,7 +21,6 @@ import java.nio.file.Path
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.AppIconPackageName
-import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
@@ -36,7 +35,6 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
-import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
 import java.util.Locale
@@ -180,32 +178,12 @@ class FileListAdapter(
         }
         return holder.apply {
             itemLayout.apply {
-                val context = context
-                val isMaterial3Theme = context.isMaterial3Theme
-                if (isMaterial3Theme) {
-                    foreground = context.getDrawableCompat(
-                        when (viewType) {
-                            FileViewType.LIST -> R.drawable.file_item_list_foreground_material3
-                            FileViewType.GRID -> R.drawable.file_item_grid_foreground_material3
-                        }
-                    )
-                }
-                background = when {
-                    !isMaterial3Theme -> CheckableItemBackground.create(0f, 0f, 0f, context)
-                    viewType == FileViewType.LIST ->
-                        CheckableItemBackground.create(8f, 1f, 16f, context)
-                    else -> CheckableItemBackground.create(4f, 4f, 12f, context)
+                background = when (viewType) {
+                    FileViewType.LIST -> CheckableItemBackground.create(8f, 1f, 16f, context)
+                    FileViewType.GRID -> CheckableItemBackground.create(4f, 4f, 12f, context)
                 }
                 // The insets of the background are only visual.
                 setPadding(0, 0, 0, 0)
-            }
-            thumbnailOutlineView?.apply {
-                val context = context
-                if (context.isMaterial3Theme) {
-                    background = context.getDrawableCompat(
-                        R.drawable.file_item_grid_thumbnail_outline_material3
-                    )
-                }
             }
             popupMenu = PopupMenu(menuButton.context, menuButton)
                 .apply { inflate(R.menu.file_item) }

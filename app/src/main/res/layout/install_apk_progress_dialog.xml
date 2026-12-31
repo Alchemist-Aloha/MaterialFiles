@@ -35,7 +35,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?textAppearanceBody2"
+            android:textAppearance="?textAppearanceBodyMedium"
             android:textColor="?android:textColorSecondary" />
 
         <TextView
@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:textAppearance="?textAppearanceBody2"
+            android:textAppearance="?textAppearanceBodyMedium"
             android:textColor="?android:textColorSecondary" />
     </LinearLayout>
 </LinearLayout>

@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 
+# Run GenerateMaterial3ThemeOverlays.java after changing the colors here.
+
 CUSTOM_COLORS=(
     color_primary
     material_red
@@ -69,13 +71,6 @@ CUSTOM_COLORS_DARK=(
 )
 CUSTOM_COLORS_XML='../app/src/main/res/values/colors_custom.xml'
 CUSTOM_COLORS_NIGHT_XML='../app/src/main/res/values-night/colors_custom.xml'
-THEME_SUFFIXES=(
-    ''
-    .Translucent
-    .Immersive
-)
-CUSTOM_THEMES_XML='../app/src/main/res/values/themes_custom.xml'
-CUSTOM_THEMES_NIGHT_XML='../app/src/main/res/values-night/themes_custom.xml'
 CUSTOM_THEME_COLOR_KT='../app/src/main/java/me/zhanghai/android/files/theme/custom/ThemeColor.kt'
 
 cat >"${CUSTOM_COLORS_XML}" <<EOF
@@ -113,63 +108,6 @@ for color_index in "${!CUSTOM_COLORS[@]}"; do
 EOF
 done
 cat >>"${CUSTOM_COLORS_NIGHT_XML}" <<EOF
-</resources>
-EOF
-
-cat >"${CUSTOM_THEMES_XML}" <<EOF
-<?xml version="1.0" encoding="utf-8"?>
-
-<resources>
-
-EOF
-for color_index in "${!CUSTOM_COLORS[@]}"; do
-    for theme_suffix in "${THEME_SUFFIXES[@]}"; do
-        color="${CUSTOM_COLORS[color_index]}"
-        if [[ "${theme_suffix}" == '.Immersive' ]]; then
-            primary_color="${CUSTOM_COLORS_DARK[color_index]}"
-        else
-            primary_color="${color}"
-        fi
-        cat >>"${CUSTOM_THEMES_XML}" <<EOF
-    <style name="Theme.MaterialFiles${theme_suffix}.${color}">
-        <item name="colorPrimary">@color/${primary_color}</item>
-    </style>
-EOF
-    done
-done
-cat >>"${CUSTOM_THEMES_XML}" <<EOF
-
-EOF
-for color_index in "${!CUSTOM_COLORS[@]}"; do
-    for theme_suffix in "${THEME_SUFFIXES[@]}"; do
-        color="${CUSTOM_COLORS[color_index]}"
-        cat >>"${CUSTOM_THEMES_XML}" <<EOF
-    <style name="Theme.MaterialFiles${theme_suffix}.${color}.Black" />
-EOF
-    done
-done
-cat >>"${CUSTOM_THEMES_XML}" <<EOF
-</resources>
-EOF
-
-cat >"${CUSTOM_THEMES_NIGHT_XML}" <<EOF
-<?xml version="1.0" encoding="utf-8"?>
-
-<resources>
-
-EOF
-for color_index in "${!CUSTOM_COLORS[@]}"; do
-    for theme_suffix in "${THEME_SUFFIXES[@]}"; do
-        color="${CUSTOM_COLORS[color_index]}"
-        cat >>"${CUSTOM_THEMES_NIGHT_XML}" <<EOF
-    <style name="Theme.MaterialFiles${theme_suffix}.${color}.Black">
-        <item name="colorPrimaryDark">@color/color_primary_dark_black</item>
-        <item name="colorSurface">@android:color/black</item>
-    </style>
-EOF
-    done
-done
-cat >>"${CUSTOM_THEMES_NIGHT_XML}" <<EOF
 </resources>
 EOF
 

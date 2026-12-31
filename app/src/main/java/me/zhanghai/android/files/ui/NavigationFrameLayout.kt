@@ -18,7 +18,6 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.MaterialShapeUtils
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.util.dpToDimension
-import me.zhanghai.android.files.util.isMaterial3Theme
 
 class NavigationFrameLayout : FrameLayout {
     constructor(context: Context) : super(context)
@@ -51,7 +50,7 @@ class NavigationFrameLayout : FrameLayout {
         super.onAttachedToWindow()
 
         MaterialShapeUtils.setParentAbsoluteElevation(this)
-        if (parent is DrawerLayout && context.isMaterial3Theme) {
+        if (parent is DrawerLayout) {
             val cornerSize = context.dpToDimension(16f)
             val isRtl = resources.configuration.layoutDirection == LAYOUT_DIRECTION_RTL
             (background as? MaterialShapeDrawable)?.shapeAppearanceModel =

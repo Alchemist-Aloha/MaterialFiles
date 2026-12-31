@@ -30,15 +30,8 @@ public class ThemedSwipeRefreshLayout extends SwipeRefreshLayout {
 
     private void init() {
         Context context = getContext();
-        boolean isMaterial3Theme = ContextExtensionsKt.isMaterial3Theme(context);
-        int backgroundColor;
-        if (isMaterial3Theme) {
-            backgroundColor = ContextExtensionsKt.getColorByAttr(context,
-                    com.google.android.material.R.attr.colorSurfaceContainerHigh);
-        } else {
-            backgroundColor = ContextExtensionsKt.getColorByAttr(context,
-                    androidx.appcompat.R.attr.colorBackgroundFloating);
-        }
+        int backgroundColor = ContextExtensionsKt.getColorByAttr(context,
+                com.google.android.material.R.attr.colorSurfaceContainerHigh);
         ((ShapeDrawable) mCircleView.getBackground()).getPaint().setColor(backgroundColor);
         setColorSchemeColors(ContextExtensionsKt.getColorByAttr(context,
                 androidx.appcompat.R.attr.colorAccent));
