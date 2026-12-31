@@ -19,14 +19,12 @@
             android:key="@string/pref_key_theme_color"
             android:title="@string/settings_theme_color_title"
             android:defaultValue="@string/pref_default_value_theme_color"
-            android:dependency="@string/pref_key_material_design_3"
             android:summary="@string/settings_theme_color_summary" />
 
         <SwitchPreferenceCompat
             android:key="@string/pref_key_material_design_3"
             android:title="@string/settings_material_design_3_title"
-            android:defaultValue="@bool/pref_default_value_material_design_3"
-            android:disableDependentsState="true" />
+            android:defaultValue="@bool/pref_default_value_material_design_3" />
 
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_night_mode"
@@ -45,6 +43,11 @@
             android:key="@string/pref_key_file_list_animation"
             android:title="@string/settings_file_list_animation_title"
             android:defaultValue="@bool/pref_default_value_file_list_animation" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_file_list_hide_toolbar_on_scroll"
+            android:title="@string/settings_file_list_hide_toolbar_on_scroll_title"
+            android:defaultValue="@bool/pref_default_value_file_list_hide_toolbar_on_scroll" />
 
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_file_name_ellipsize"

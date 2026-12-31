@@ -21,8 +21,7 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:layout_scrollFlags="@integer/file_list_toolbar_scroll_flags">
+            android:layout_height="wrap_content">
 
             <me.zhanghai.android.files.ui.CrossfadeSubtitleToolbar
                 android:id="@+id/toolbar"

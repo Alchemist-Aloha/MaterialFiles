@@ -100,4 +100,19 @@
     <style name="Theme.MaterialFiles.Material3.Black" />
     <style name="Theme.MaterialFiles.Material3.Translucent.Black" />
     <style name="Theme.MaterialFiles.Material3.Immersive.Black" />
+
+    <!-- Applied on top of the themes above when a theme color other than the default is chosen. -->
+    <style name="ThemeOverlay.MaterialFiles.Material3.Color" parent="">
+        <item name="android:textColorPrimary">@color/text_color_primary_material3</item>
+        <item name="android:textColorSecondary">@color/text_color_secondary_material3</item>
+        <item name="android:textColorTertiary">@color/text_color_secondary_material3</item>
+        <item name="android:textColorHint">@color/text_color_secondary_material3</item>
+        <item name="android:textColorHighlight">@color/text_color_highlight_material3</item>
+        <item name="android:textColorAlertDialogListItem">@color/text_color_primary_material3</item>
+        <item name="android:colorControlActivated">?colorPrimary</item>
+        <item name="android:colorControlNormal">?colorOnSurfaceVariant</item>
+    </style>
+    <style name="ThemeOverlay.MaterialFiles.Material3.Black" parent="">
+        <item name="colorSurface">@android:color/black</item>
+    </style>
 </resources>

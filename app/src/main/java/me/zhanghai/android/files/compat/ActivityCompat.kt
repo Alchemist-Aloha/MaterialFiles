@@ -16,8 +16,9 @@ fun Activity.recreateCompat() {
     ActivityCompat.recreate(this)
 }
 
-fun Activity.setThemeCompat(@StyleRes resid: Int) {
+fun Activity.setThemeCompat(@StyleRes resid: Int, applyOverlays: () -> Unit) {
     setTheme(resid)
+    applyOverlays()
     val surfaceColor = getColorByAttr(com.google.android.material.R.attr.colorSurface)
     if (surfaceColor != 0 && Color.alpha(surfaceColor) == 0xFF) {
         @Suppress("DEPRECATION")

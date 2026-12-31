@@ -126,6 +126,12 @@ object Settings {
             R.string.pref_key_file_list_animation, R.bool.pref_default_value_file_list_animation
         )
 
+    val FILE_LIST_HIDE_TOOLBAR_ON_SCROLL: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_hide_toolbar_on_scroll,
+            R.bool.pref_default_value_file_list_hide_toolbar_on_scroll
+        )
+
     val FILE_NAME_ELLIPSIZE: SettingLiveData<TextUtils.TruncateAt> =
         EnumSettingLiveData(
             R.string.pref_key_file_name_ellipsize, R.string.pref_default_value_file_name_ellipsize,

@@ -24,7 +24,8 @@
 - 及时更新的文件列表：服务器上的内容在别处被更改后，已打开的文件夹会自动刷新。
 - 文件操作修复：修复了移动、替换或重命名时文件丢失或位置错误的多个问题，以及上传失败后残留不完整文件的问题。
 - 文件图标：使用 [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) 的文件和文件夹图标，根据文件名、扩展名或文件夹名选择。
-- Material 3 Expressive：在所有 Android 版本上默认使用新版设计，包括展开式新建菜单、分组的设置列表、圆角菜单和选中效果，以及新的加载指示器。在设置中关闭“质感设计 3”可恢复原来的外观和主题颜色。
+- Material 3 Expressive：在所有 Android 版本上默认使用新版设计，包括展开式新建菜单、分组的设置列表、圆角菜单和选中效果，以及新的加载指示器。主题色同样适用于新版设计，默认在 Android 12+ 上跟随壁纸颜色。在设置中关闭“质感设计 3”可恢复原来的外观。
+- 顶部栏：滚动文件列表时默认保持不动。在设置中打开“滚动时隐藏顶部栏”可恢复原来的行为。
 - 无跟踪：移除了 Firebase Analytics 和 Crashlytics。
 - 更少的依赖：需要 Android 8.0+（原为 6.0+），因此可以用系统功能替代多个依赖库，其余的大多已更新。
 - 更小的 APK：可以选择为每种 CPU 类型单独构建发行版 APK：`./gradlew assembleRelease -PenableAbiSplits=true`。

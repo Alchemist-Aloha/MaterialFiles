@@ -600,6 +600,7 @@
     </string-array>
     <string name="settings_black_night_mode">黑色夜間模式</string>
     <string name="settings_file_list_animation_title">檔案列表動畫</string>
+    <string name="settings_file_list_hide_toolbar_on_scroll_title">捲動時隱藏頂端列</string>
     <string name="settings_file_name_ellipsize_title">顯示長檔案名稱</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>省略開頭</item>
