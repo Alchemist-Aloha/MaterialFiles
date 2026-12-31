@@ -1,0 +1,53 @@
+name: Nightly
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+
+    # Forks don't have the signing key.
+    if: github.repository_owner == 'Alchemist-Aloha'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@v4
+      with:
+        submodules: true
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+    - name: Set up signing key
+      env:
+        SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+      run: |
+        # Without the same key every time, a build cannot be installed over the previous one.
+        if [[ -z "${SIGNING_KEY_BASE64}" ]]; then
+          echo '::error::Secret SIGNING_KEY_BASE64 is not set'
+          exit 1
+        fi
+        base64 -d <<<"${SIGNING_KEY_BASE64}" >"${RUNNER_TEMP}/signing.jks"
+    - name: Build with Gradle
+      env:
+        STORE_FILE: ${{ runner.temp }}/signing.jks
+        STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      run: ./gradlew testDebugUnitTest assembleRelease
+    - name: Publish release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        time="$(date -u +'%Y-%m-%d %H:%M:%S')"
+        tag="nightly-$(date -u -d "${time}" +'%Y%m%d-%H%M%S')"
+        apk="MFEX-${tag}.apk"
+        mv app/build/outputs/apk/release/app-release.apk "${apk}"
+        gh release create "${tag}" "${apk}" --prerelease --target "${GITHUB_SHA}" \
+          --title "MFEX Nightly ${time} UTC" --notes "Built from ${GITHUB_SHA}."

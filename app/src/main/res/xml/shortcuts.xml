@@ -15,7 +15,7 @@
 
         <intent
             android:action="me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
-            android:targetPackage="me.zhanghai.android.files" />
+            android:targetPackage="io.github.alchemistaloha.mfex" />
     </shortcut>
 
     <shortcut
@@ -25,6 +25,6 @@
 
         <intent
             android:action="me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER"
-            android:targetPackage="me.zhanghai.android.files" />
+            android:targetPackage="io.github.alchemistaloha.mfex" />
     </shortcut>
 </shortcuts>

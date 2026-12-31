@@ -1,16 +1,16 @@
-# Material Files
+# Material Files Extended (MFEX)
 
-[![Android CI 状态](https://github.com/zhanghai/MaterialFiles/workflows/Android%20CI/badge.svg)](https://github.com/zhanghai/MaterialFiles/actions) [![GitHub 发行版](https://img.shields.io/github/v/release/zhanghai/MaterialFiles)](https://github.com/zhanghai/MaterialFiles/releases) [![许可证](https://img.shields.io/github/license/zhanghai/MaterialFiles?color=blue)](LICENSE)
+[![每夜构建状态](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/nightly.yml/badge.svg)](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/nightly.yml) [![许可证](https://img.shields.io/github/license/Alchemist-Aloha/MaterialFiles?color=blue)](LICENSE)
 
 一个开源的 Material Design 文件管理器，适用于 Android 8.0+。
 
-[<img alt="下载应用，请到 Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/zh-cn_badge_web_generic.png" width="240">](https://play.google.com/store/apps/details?id=me.zhanghai.android.files) [<img alt="下载应用，请到 F-Droid" src="https://fdroid.gitlab.io/artwork/badge/get-it-on-zh-cn.png" width="240">](https://f-droid.org/packages/me.zhanghai.android.files) [<img alt="下载应用，请到 GitHub" src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" width="240">](https://github.com/zhanghai/MaterialFiles/releases/latest/download/app-release-universal.apk)
+[下载每夜构建版](https://github.com/Alchemist-Aloha/MaterialFiles/releases)，每次推送到 `master` 时自动构建。
 
 [在 Transifex 上帮助翻译](https://www.transifex.com/zhanghai/MaterialFiles/)（[搜索 Android 和 GNOME 的翻译](https://translations.zhanghai.me/)、[微软语言资源](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources)、[MIME 类型翻译](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po)）
 
 ## 此分支的更改
 
-这是 [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialFiles) 的一个分支。上方的徽章和下载链接指向原版应用，其中不包含以下更改：
+这是 [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialFiles) 的一个分支。它可以与原版应用同时安装。与原版相比有以下更改：
 
 - SFTP 和 SMB 速度：传输时同时发送多个请求，文件夹加载更快并且边加载边显示，搜索时同时读取多个文件夹。
 - 流式播放：在其他应用中播放远程文件更流畅，减少不必要的读取，并且可以从连接中断中恢复。
