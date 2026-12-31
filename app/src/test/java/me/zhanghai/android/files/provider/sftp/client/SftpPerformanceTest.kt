@@ -1168,7 +1168,9 @@ class SftpPerformanceTest {
             """.trimIndent() + "\n"
             Files.writeString(configPath, config)
 
-            sshdProcess = ProcessBuilder("/usr/bin/sshd", "-D", "-e", "-f", configPath.toString())
+            // Debian and Ubuntu only have it in /usr/sbin.
+            val sshdPath = listOf("/usr/bin/sshd", "/usr/sbin/sshd").first { File(it).exists() }
+            sshdProcess = ProcessBuilder(sshdPath, "-D", "-e", "-f", configPath.toString())
                 .redirectErrorStream(true)
                 .start()
 
