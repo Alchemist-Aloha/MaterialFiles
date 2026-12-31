@@ -63,7 +63,10 @@ class SettingsActivity : AppActivity(), OnThemeChangedListener, OnNightModeChang
         restart()
     }
 
-    private fun restart() {
+    fun restart() {
+        if (isRestarting) {
+            return
+        }
         val savedInstanceState = Bundle().apply {
             onSaveInstanceState(this)
         }

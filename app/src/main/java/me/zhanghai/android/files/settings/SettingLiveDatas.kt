@@ -207,7 +207,7 @@ class EnumSettingLiveData<E : Enum<*>?>(
     @StringRes defaultValueRes: Int,
     enumClass: Class<E>
 ) : SettingLiveData<E>(nameSuffix, keyRes, keySuffix, defaultValueRes) {
-    private val enumValues = enumClass.enumConstants!!
+    val enumValues = enumClass.enumConstants!!
 
     constructor(
         @StringRes keyRes: Int,

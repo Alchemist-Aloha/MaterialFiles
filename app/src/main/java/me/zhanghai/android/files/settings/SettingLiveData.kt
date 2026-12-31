@@ -21,7 +21,7 @@ abstract class SettingLiveData<T>(
     @AnyRes private val defaultValueRes: Int
 ) : LiveData<T>(), OnSharedPreferenceChangeListener {
     private val sharedPreferences = getSharedPreferences(nameSuffix)
-    private val key = getKey(keyRes, keySuffix)
+    val key = getKey(keyRes, keySuffix)
     private var defaultValue: T? = null
 
     constructor(@StringRes keyRes: Int, @AnyRes defaultValueRes: Int) : this(
@@ -34,16 +34,6 @@ abstract class SettingLiveData<T>(
         // Only a weak reference is stored so we don't need to worry about unregistering.
         sharedPreferences.registerOnSharedPreferenceChangeListener(this)
     }
-
-    private fun getSharedPreferences(nameSuffix: String?): SharedPreferences =
-        if (nameSuffix == null) {
-            defaultSharedPreferences
-        } else {
-            val name = "${PreferenceManagerCompat.getDefaultSharedPreferencesName(application)
-            }_$nameSuffix"
-            val mode = PreferenceManagerCompat.defaultSharedPreferencesMode
-            application.getSharedPreferences(name, mode)
-        }
 
     private fun getKey(@StringRes keyRes: Int, keySuffix: String?): String {
         val key = application.getString(keyRes)
@@ -74,4 +64,16 @@ abstract class SettingLiveData<T>(
     }
 
     protected abstract fun putValue(sharedPreferences: SharedPreferences, key: String, value: T)
+
+    companion object {
+        fun getSharedPreferences(nameSuffix: String?): SharedPreferences =
+            if (nameSuffix == null) {
+                defaultSharedPreferences
+            } else {
+                val name = "${PreferenceManagerCompat.getDefaultSharedPreferencesName(application)
+                }_$nameSuffix"
+                val mode = PreferenceManagerCompat.defaultSharedPreferencesMode
+                application.getSharedPreferences(name, mode)
+            }
+    }
 }

@@ -804,6 +804,14 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">Show thumbnail for PDF documents</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">Might make the app unstable on older versions of Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Read remote files for thumbnail</string>
+    <string name="settings_backup_title">Backup</string>
+    <string name="settings_export_title">Export settings</string>
+    <string name="settings_export_summary">Includes servers, but not passwords or keys</string>
+    <string name="settings_export_success">Settings exported</string>
+    <string name="settings_import_title">Import settings</string>
+    <string name="settings_import_message">This replaces all current settings and servers. Imported servers have no passwords or keys, so you need to enter them again.</string>
+    <string name="settings_import_success">Settings imported. Enter server passwords and keys again.</string>
+    <string name="settings_import_error">This isn\'t a valid settings file</string>
 
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>

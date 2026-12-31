@@ -23,9 +23,7 @@ import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.Response
 import net.schmizz.sshj.sftp.SFTPClient
 import net.schmizz.sshj.sftp.SFTPException
-import net.schmizz.sshj.transport.TransportException
 import net.schmizz.sshj.transport.verification.PromiscuousVerifier
-import net.schmizz.sshj.userauth.UserAuthException
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.Collections
@@ -451,10 +449,8 @@ object Client {
             }
             try {
                 sshClient.auth(authority.username, authentication.toAuthMethod())
-            } catch (e: UserAuthException) {
-                sshClient.closeSafe()
-                throw ClientException(e)
-            } catch (e: TransportException) {
+            } catch (e: IOException) {
+                // This includes a missing or invalid private key.
                 sshClient.closeSafe()
                 throw ClientException(e)
             }

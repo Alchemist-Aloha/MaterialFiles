@@ -106,4 +106,18 @@
             android:title="@string/settings_read_remote_files_for_thumbnail_title"
             android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
     </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_backup_title">
+
+        <Preference
+            android:key="@string/pref_key_export_settings"
+            android:title="@string/settings_export_title"
+            android:summary="@string/settings_export_summary"
+            android:persistent="false" />
+
+        <Preference
+            android:key="@string/pref_key_import_settings"
+            android:title="@string/settings_import_title"
+            android:persistent="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

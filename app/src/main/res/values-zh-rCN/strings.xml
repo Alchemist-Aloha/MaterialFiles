@@ -632,6 +632,14 @@
     <string name="settings_show_pdf_thumbnail_pre_28_title">显示 PDF 文档缩略图</string>
     <string name="settings_show_pdf_thumbnail_pre_28_summary">可能导致应用在旧版 Android 上不稳定</string>
     <string name="settings_read_remote_files_for_thumbnail_title">读取远程文件以显示缩略图</string>
+    <string name="settings_backup_title">备份</string>
+    <string name="settings_export_title">导出设置</string>
+    <string name="settings_export_summary">包含服务器，但不包含密码和密钥</string>
+    <string name="settings_export_success">设置已导出</string>
+    <string name="settings_import_title">导入设置</string>
+    <string name="settings_import_message">这将替换当前的所有设置和服务器。导入的服务器不含密码和密钥，需要重新输入。</string>
+    <string name="settings_import_success">设置已导入，请重新输入服务器密码和密钥</string>
+    <string name="settings_import_error">这不是有效的设置文件</string>
 
     <string name="about_title">关于</string>
     <string name="about_version_title">版本</string>
