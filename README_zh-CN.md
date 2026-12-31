@@ -1,6 +1,6 @@
 # Material Files Extended (MFEX)
 
-[![每夜构建状态](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/nightly.yml/badge.svg)](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/nightly.yml) [![许可证](https://img.shields.io/github/license/Alchemist-Aloha/MaterialFiles?color=blue)](LICENSE)
+[![发布构建状态](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/release.yml/badge.svg)](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/release.yml) [![许可证](https://img.shields.io/github/license/Alchemist-Aloha/MaterialFiles?color=blue)](LICENSE)
 
 一个开源的 Material Design 文件管理器，适用于 Android 8.0+。
 

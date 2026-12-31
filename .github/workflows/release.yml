@@ -1,4 +1,4 @@
-name: Nightly
+name: Release
 
 on:
   push:
@@ -46,8 +46,8 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: |
         time="$(date -u +'%Y-%m-%d %H:%M:%S')"
-        tag="nightly-$(date -u -d "${time}" +'%Y%m%d-%H%M%S')"
+        tag="$(date -u -d "${time}" +'%Y%m%d-%H%M%S')"
         apk="MFEX-${tag}.apk"
         mv app/build/outputs/apk/release/app-release.apk "${apk}"
-        gh release create "${tag}" "${apk}" --prerelease --target "${GITHUB_SHA}" \
-          --title "MFEX Nightly ${time} UTC" --notes "Built from ${GITHUB_SHA}."
+        gh release create "${tag}" "${apk}" --latest --target "${GITHUB_SHA}" \
+          --title "MFEX ${time} UTC" --notes "Built from ${GITHUB_SHA}."

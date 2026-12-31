@@ -2,11 +2,11 @@
 
 [本文中文版](README_zh-CN.md)
 
-[![Nightly build status](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/nightly.yml/badge.svg)](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/nightly.yml) [![License](https://img.shields.io/github/license/Alchemist-Aloha/MaterialFiles?color=blue)](LICENSE)
+[![Release build status](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/release.yml/badge.svg)](https://github.com/Alchemist-Aloha/MaterialFiles/actions/workflows/release.yml) [![License](https://img.shields.io/github/license/Alchemist-Aloha/MaterialFiles?color=blue)](LICENSE)
 
 An open source Material Design file manager, for Android 8.0+.
 
-[Download nightly builds](https://github.com/Alchemist-Aloha/MaterialFiles/releases), built from every push to `master`.
+[Download the latest release](https://github.com/Alchemist-Aloha/MaterialFiles/releases/latest), built from every push to `master`.
 
 [Help translation on Transifex](https://www.transifex.com/zhanghai/MaterialFiles/) ([Search Android & GNOME translations](https://translations.zhanghai.me/), [Microsoft language resources](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources), [MIME type translations](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po))
 
