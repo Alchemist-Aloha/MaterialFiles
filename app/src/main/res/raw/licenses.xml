@@ -195,4 +195,18 @@
         <copyright>Copyright 2025 Material Extensions</copyright>
         <license>MIT License</license>
     </notice>
+
+    <notice>
+        <name>sora-editor</name>
+        <url>https://github.com/Rosemoe/sora-editor</url>
+        <copyright>Copyright 2020 Rosemoe</copyright>
+        <license>GNU Lesser General Public License 2.1</license>
+    </notice>
+
+    <notice>
+        <name>TextMate Grammars &amp; Themes</name>
+        <url>https://github.com/shikijs/textmate-grammars-themes</url>
+        <copyright>Copyright 2021 Pine Wu, Copyright 2023 Anthony Fu</copyright>
+        <license>MIT License</license>
+    </notice>
 </notices>

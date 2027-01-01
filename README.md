@@ -19,6 +19,7 @@ This is a fork of [zhanghai/MaterialFiles](https://github.com/zhanghai/MaterialF
 - FTP and WebDAV reliability: Added FTP timeouts, detection of incomplete FTP transfers, and a fix for WebDAV uploads that could hang.
 - Archives and sorting: ZIP files open without reading through the whole archive, archives with many files extract faster, and large folders sort faster.
 - Image viewer: Swipe through the images inside an archive. Images on servers or in archives are cached and loaded ahead, and ones that fail to load can be retried.
+- Syntax highlighting: The text editor uses [sora-editor](https://github.com/Rosemoe/sora-editor) with bundled TextMate grammars from [textmate-grammars-themes](https://github.com/shikijs/textmate-grammars-themes) for 100+ common code and config formats. Supports automatic detection with a manual language picker, line numbers, pinch-to-zoom, toggleable word wrap, light and dark themes matching Material 3, and files up to 10 MB.
 - Markdown preview: The text editor can show `.md` files rendered, with GitHub-style tables, task lists and alerts. It doesn't run scripts or load anything from the internet, including remote images.
 - Videos in mpv: Opening a video in mpv-android or mpvEx also adds the other videos in the folder as a playlist.
 - Remote thumbnails: Kept on disk, so they don't have to be downloaded again.

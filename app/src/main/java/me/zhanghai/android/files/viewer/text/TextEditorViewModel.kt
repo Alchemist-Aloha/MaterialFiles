@@ -6,7 +6,6 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Context
-import android.os.Parcelable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.nio.file.Path
@@ -127,6 +126,10 @@ class TextEditorViewModel(file: Path) : ViewModel() {
 
     val isPreviewingMarkdown = MutableStateFlow(false)
 
+    val syntaxSelection = MutableStateFlow<SyntaxSelection>(SyntaxSelection.Auto)
+
+    val isWordWrap = MutableStateFlow(true)
+
     private val _writeFileState =
         MutableStateFlow<ActionState<Pair<Path, String>, Unit>>(ActionState.Ready())
     val writeFileState = _writeFileState.asStateFlow()
@@ -163,19 +166,35 @@ class TextEditorViewModel(file: Path) : ViewModel() {
         }
     }
 
-    private var editTextSavedState: Parcelable? = null
+    private var editorSavedState: EditorSavedState? = null
 
-    fun setEditTextSavedState(editTextSavedState: Parcelable?) {
-        this.editTextSavedState = editTextSavedState
+    fun setEditorSavedState(editorSavedState: EditorSavedState?) {
+        this.editorSavedState = editorSavedState
     }
 
-    fun removeEditTextSavedState(): Parcelable? {
-        val savedState = editTextSavedState
-        editTextSavedState = null
+    fun removeEditorSavedState(): EditorSavedState? {
+        val savedState = editorSavedState
+        editorSavedState = null
         return savedState
     }
 
+    sealed class SyntaxSelection {
+        data object Auto : SyntaxSelection()
+        data object PlainText : SyntaxSelection()
+        data class Explicit(val languageId: String) : SyntaxSelection()
+    }
+
+    data class EditorSavedState(
+        val text: String,
+        val leftLine: Int,
+        val leftColumn: Int,
+        val rightLine: Int,
+        val rightColumn: Int,
+        val scrollX: Int,
+        val scrollY: Int
+    )
+
     companion object {
-        private const val MAX_FILE_SIZE = 1024 * 1024.toLong()
+        private const val MAX_FILE_SIZE = 10 * 1024 * 1024L
     }
 }

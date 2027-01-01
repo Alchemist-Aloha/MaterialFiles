@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -20,19 +21,23 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import io.github.rosemoe.sora.event.ContentChangeEvent
+import io.github.rosemoe.sora.event.ScrollEvent
+import io.github.rosemoe.sora.lang.EmptyLanguage
+import io.github.rosemoe.sora.widget.component.EditorAutoCompletion
+import java.nio.charset.Charset
 import java.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromPath
-import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
 import me.zhanghai.android.files.util.ParcelableArgs
@@ -41,11 +46,14 @@ import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.hideSoftInput
+import me.zhanghai.android.files.util.isLightTheme
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.viewModels
-import java.nio.charset.Charset
+import me.zhanghai.android.files.viewer.text.TextEditorViewModel.EditorSavedState
+import me.zhanghai.android.files.viewer.text.TextEditorViewModel.SyntaxSelection
 
 class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     ConfirmCloseDialogFragment.Listener {
@@ -61,6 +69,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+    private var isEditorReleased = false
+
+    private var syntaxJob: Job? = null
+    private var appliedLanguageScope: String? = null
+    private var hasAppliedLanguage = false
+    private var detectedLanguage: SyntaxLanguage? = null
 
     // Created on first use because WebView is slow to start.
     private var markdownView: MarkdownView? = null
@@ -89,6 +103,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
             launch { viewModel.writeFileState.collect { onWriteFileStateChanged(it) } }
             launch { viewModel.isPreviewingMarkdown.collect { updateMarkdownPreview() } }
+            launch {
+                viewModel.syntaxSelection.collect {
+                    updateSyntaxHighlight()
+                    updateSyntaxMenuItems()
+                }
+            }
+            launch { viewModel.isWordWrap.collect { onWordWrapChanged(it) } }
         }
     }
 
@@ -112,30 +133,81 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
         this.argsFile = argsFile
 
+        isEditorReleased = false
+        hasAppliedLanguage = false
+        appliedLanguageScope = null
+
         val activity = requireActivity() as AppCompatActivity
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         }
 
-        // TODO: Move reload-prevent here so that we can also handle save-as, etc. Or maybe just get
-        //  rid of the mPathLiveData in TextEditorViewModel.
-        ThemedFastScroller.create(binding.scrollView)
-        // Manually save and restore state in view model to avoid TransactionTooLargeException.
-        binding.textEdit.isSaveEnabled = false
-        val textEditSavedState = viewModel.removeEditTextSavedState()
-        if (textEditSavedState != null) {
-            binding.textEdit.onRestoreInstanceState(textEditSavedState)
+        val context = requireContext()
+        val margin = resources.getDimension(R.dimen.screen_edge_margin) / 2f
+        binding.textEdit.apply {
+            colorScheme = TextMateSyntaxManager.createColorScheme(context)
+            typefaceText = Typeface.MONOSPACE
+            typefaceLineNumber = Typeface.MONOSPACE
+            setTextSize(14f)
+            isLineNumberEnabled = true
+            setPinLineNumber(true)
+            isWordwrap = viewModel.isWordWrap.value
+            setScalable(true)
+            setHighlightCurrentLine(true)
+            setHighlightCurrentBlock(false)
+            setBlockLineEnabled(false)
+            setHighlightBracketPair(true)
+            setDividerWidth(0f)
+            setLineNumberMarginLeft(margin)
+            setDividerMargin(margin, margin)
+            getComponent(EditorAutoCompletion::class.java).isEnabled = false
+            setEdgeEffectColor(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
         }
-        binding.textEdit.doAfterTextChanged {
-            if (isSettingText) {
-                return@doAfterTextChanged
+
+        // Manually save and restore state in view model to avoid TransactionTooLargeException.
+        val editorSavedState = viewModel.removeEditorSavedState()
+        if (editorSavedState != null) {
+            isSettingText = true
+            binding.textEdit.setText(editorSavedState.text)
+            isSettingText = false
+            val content = binding.textEdit.text
+            if (content.lineCount > 0) {
+                val leftLine = editorSavedState.leftLine.coerceIn(0, content.lineCount - 1)
+                val leftColumn = editorSavedState.leftColumn.coerceIn(
+                    0, content.getColumnCount(leftLine)
+                )
+                val rightLine = editorSavedState.rightLine.coerceIn(0, content.lineCount - 1)
+                val rightColumn = editorSavedState.rightColumn.coerceIn(
+                    0, content.getColumnCount(rightLine)
+                )
+                binding.textEdit.setSelectionRegion(
+                    leftLine, leftColumn, rightLine, rightColumn, false
+                )
+            }
+            binding.textEdit.post {
+                if (!isEditorReleased) {
+                    binding.textEdit.scroller.startScroll(
+                        0, 0, editorSavedState.scrollX, editorSavedState.scrollY, 0
+                    )
+                    binding.textEdit.scroller.abortAnimation()
+                    updateAppBarLifted()
+                }
+            }
+        }
+
+        binding.textEdit.subscribeEvent(ContentChangeEvent::class.java) { event, _ ->
+            if (isSettingText || event.action == ContentChangeEvent.ACTION_SET_NEW_TEXT) {
+                return@subscribeEvent
             }
             // Might happen if the animation is running and user is quick enough.
             if (viewModel.textState.value !is DataState.Success) {
-                return@doAfterTextChanged
+                return@subscribeEvent
             }
             viewModel.isTextChanged.value = true
+        }
+        binding.textEdit.subscribeEvent(ScrollEvent::class.java) { _, _ ->
+            updateAppBarLifted()
         }
 
         // TODO: Request storage permission if not granted.
@@ -144,13 +216,31 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
+        if (this::binding.isInitialized && !isEditorReleased
+            && viewModel.textState.value is DataState.Success) {
+            val cursor = binding.textEdit.cursor
+            viewModel.setEditorSavedState(
+                EditorSavedState(
+                    text = binding.textEdit.text.toString(),
+                    leftLine = cursor.leftLine,
+                    leftColumn = cursor.leftColumn,
+                    rightLine = cursor.rightLine,
+                    rightColumn = cursor.rightColumn,
+                    scrollX = binding.textEdit.offsetX,
+                    scrollY = binding.textEdit.offsetY
+                )
+            )
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
 
+        syntaxJob?.cancel()
+        syntaxJob = null
         removeMarkdownView()
+        isEditorReleased = true
+        binding.textEdit.release()
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -164,6 +254,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         updateSaveMenuItem()
         updateEncodingMenuItems()
+        updateSyntaxMenuItems()
+        updateWordWrapMenuItem()
         updatePreviewMenuItem()
     }
 
@@ -181,8 +273,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 onReload()
                 true
             }
-            Menu.FIRST -> {
+            R.id.action_word_wrap -> {
+                viewModel.isWordWrap.value = !viewModel.isWordWrap.value
+                true
+            }
+            MENU_ITEM_ID_ENCODING -> {
                 viewModel.encoding.value = Charset.forName(item.titleCondensed!!.toString())
+                true
+            }
+            MENU_ITEM_ID_SYNTAX -> {
+                viewModel.syntaxSelection.value = when (val key = item.titleCondensed!!.toString()) {
+                    SYNTAX_AUTO_KEY -> SyntaxSelection.Auto
+                    SYNTAX_PLAIN_KEY -> SyntaxSelection.PlainText
+                    else -> SyntaxSelection.Explicit(key)
+                }
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -214,6 +318,84 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         charsetItem.isChecked = true
     }
 
+    private fun onWordWrapChanged(wordWrap: Boolean) {
+        if (this::binding.isInitialized && !isEditorReleased) {
+            binding.textEdit.isWordwrap = wordWrap
+        }
+        updateWordWrapMenuItem()
+    }
+
+    private fun updateWordWrapMenuItem() {
+        if (!this::menuBinding.isInitialized) {
+            return
+        }
+        menuBinding.wordWrapItem.isChecked = viewModel.isWordWrap.value
+    }
+
+    private fun updateSyntaxHighlight() {
+        if (!this::binding.isInitialized || isEditorReleased
+            || viewModel.textState.value !is DataState.Success) {
+            return
+        }
+        val content = binding.textEdit.text
+        val detected = if (content.length <= MAX_AUTO_HIGHLIGHT_TEXT_LENGTH) {
+            val firstLine = if (content.lineCount > 0) content.getLineString(0) else null
+            TextMateSyntaxManager.index.detect(argsFile.fileName.toString(), firstLine)
+        } else {
+            null
+        }
+        detectedLanguage = detected
+        updateSyntaxMenuItems()
+        val targetLanguage = when (val selection = viewModel.syntaxSelection.value) {
+            is SyntaxSelection.Auto -> detected
+            is SyntaxSelection.PlainText -> null
+            is SyntaxSelection.Explicit -> TextMateSyntaxManager.index.findById(selection.languageId)
+        }
+        val targetScope = targetLanguage?.scopeName
+        if (hasAppliedLanguage && targetScope == appliedLanguageScope) {
+            return
+        }
+        syntaxJob?.cancel()
+        if (targetScope == null) {
+            binding.textEdit.setEditorLanguage(EmptyLanguage())
+            appliedLanguageScope = null
+            hasAppliedLanguage = true
+            return
+        }
+        val isDark = !requireContext().isLightTheme
+        syntaxJob = lifecycleScope.launch {
+            val language = TextMateSyntaxManager.createLanguage(targetScope, isDark)
+            if (!isActive || isEditorReleased) {
+                language.destroy()
+                return@launch
+            }
+            binding.textEdit.setEditorLanguage(language)
+            appliedLanguageScope = targetScope
+            hasAppliedLanguage = true
+        }
+    }
+
+    private fun updateSyntaxMenuItems() {
+        if (!this::menuBinding.isInitialized) {
+            return
+        }
+        menuBinding.syntaxAutoItem.title = if (viewModel.textState.value is DataState.Success) {
+            getString(
+                R.string.text_editor_syntax_auto_format,
+                detectedLanguage?.displayName ?: getString(R.string.text_editor_syntax_plain_text)
+            )
+        } else {
+            getString(R.string.text_editor_syntax_auto)
+        }
+        val selectedKey = when (val selection = viewModel.syntaxSelection.value) {
+            is SyntaxSelection.Auto -> SYNTAX_AUTO_KEY
+            is SyntaxSelection.PlainText -> SYNTAX_PLAIN_KEY
+            is SyntaxSelection.Explicit -> selection.languageId
+        }
+        menuBinding.syntaxSubMenu.children.find { it.titleCondensed == selectedKey }?.isChecked =
+            true
+    }
+
     private fun onTextStateChanged(state: DataState<String>) {
         updateTitle()
         when (state) {
@@ -229,6 +411,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 if (!viewModel.isTextChanged.value) {
                     setText(state.data)
                 }
+                updateSyntaxHighlight()
             }
             is DataState.Error -> {
                 state.throwable.printStackTrace()
@@ -238,6 +421,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 binding.textEdit.fadeOutUnsafe()
             }
         }
+        updateSyntaxMenuItems()
         updateMarkdownPreview()
     }
 
@@ -246,20 +430,25 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         markdownJob?.cancel()
         val previewing = viewModel.isPreviewingMarkdown.value
             && viewModel.textState.value is DataState.Success
-        binding.scrollView.isInvisible = previewing
+        binding.textEdit.isInvisible = previewing
         markdownView?.isVisible = previewing
         if (!previewing) {
+            updateAppBarLifted()
             return
         }
+        binding.textEdit.hideEditorWindows()
         binding.textEdit.hideSoftInput()
+        binding.textEdit.clearFocus()
         val markdownView = markdownView
             ?: MarkdownView(requireContext(), argsFile) {
                 removeMarkdownView()
                 viewModel.isPreviewingMarkdown.value = false
             }.also {
                 markdownView = it
-                (binding.scrollView.parent as ViewGroup).addView(it)
+                it.setOnScrollChangeListener { _, _, _, _, _ -> updateAppBarLifted() }
+                (binding.textEdit.parent as ViewGroup).addView(it)
             }
+        updateAppBarLifted()
         markdownJob = lifecycleScope.launch {
             try {
                 markdownView.setMarkdown(binding.textEdit.text.toString())
@@ -274,6 +463,18 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 
+    private fun updateAppBarLifted() {
+        if (!this::binding.isInitialized || isEditorReleased) {
+            return
+        }
+        val previewing = viewModel.isPreviewingMarkdown.value && markdownView != null
+        binding.appBarLayout.isLifted = if (previewing) {
+            (markdownView?.scrollY ?: 0) > 0
+        } else {
+            binding.textEdit.offsetY > 0
+        }
+    }
+
     private fun removeMarkdownView() {
         markdownJob?.cancel()
         markdownView?.let {
@@ -285,8 +486,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun setText(text: String?) {
         // This is also called after saving because we'll be updating our state of the unchanged
-        // text, but we don't want to call TextView.setText() again which resets things like cursor
-        // position.
+        // text, but we don't want to call setText() again which resets things like cursor position.
         if (binding.textEdit.text.toString() != text) {
             isSettingText = true
             binding.textEdit.setText(text)
@@ -378,7 +578,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val menu: Menu,
         val saveItem: MenuItem,
         val previewItem: MenuItem,
-        val encodingSubMenu: SubMenu
+        val encodingSubMenu: SubMenu,
+        val syntaxSubMenu: SubMenu,
+        val syntaxAutoItem: MenuItem,
+        val wordWrapItem: MenuItem
     ) {
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
@@ -386,15 +589,41 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 val encodingSubMenu = menu.findItem(R.id.action_encoding).subMenu!!
                 for ((charsetName, charset) in Charset.availableCharsets()) {
                     // HACK: Use titleCondensed to store charset name.
-                    encodingSubMenu.add(Menu.NONE, Menu.FIRST, Menu.NONE, charset.displayName())
-                        .titleCondensed = charsetName
+                    encodingSubMenu.add(
+                        Menu.NONE, MENU_ITEM_ID_ENCODING, Menu.NONE, charset.displayName()
+                    ).titleCondensed = charsetName
                 }
                 encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
+                val syntaxSubMenu = menu.findItem(R.id.action_syntax).subMenu!!
+                val syntaxAutoItem = syntaxSubMenu.add(
+                    Menu.NONE, MENU_ITEM_ID_SYNTAX, Menu.NONE, R.string.text_editor_syntax_auto
+                ).apply {
+                    titleCondensed = SYNTAX_AUTO_KEY
+                }
+                syntaxSubMenu.add(
+                    Menu.NONE, MENU_ITEM_ID_SYNTAX, Menu.NONE,
+                    R.string.text_editor_syntax_plain_text
+                ).titleCondensed = SYNTAX_PLAIN_KEY
+                for (language in TextMateSyntaxManager.index.visibleLanguages) {
+                    syntaxSubMenu.add(
+                        Menu.NONE, MENU_ITEM_ID_SYNTAX, Menu.NONE, language.displayName
+                    ).titleCondensed = language.id
+                }
+                syntaxSubMenu.setGroupCheckable(Menu.NONE, true, true)
                 return MenuBinding(
                     menu, menu.findItem(R.id.action_save), menu.findItem(R.id.action_preview),
-                    encodingSubMenu
+                    encodingSubMenu, syntaxSubMenu, syntaxAutoItem,
+                    menu.findItem(R.id.action_word_wrap)
                 )
             }
         }
+    }
+
+    companion object {
+        private const val MENU_ITEM_ID_ENCODING = Menu.FIRST
+        private const val MENU_ITEM_ID_SYNTAX = Menu.FIRST + 1
+        private const val SYNTAX_AUTO_KEY = "__auto__"
+        private const val SYNTAX_PLAIN_KEY = "__plain__"
+        private const val MAX_AUTO_HIGHLIGHT_TEXT_LENGTH = 2 * 1024 * 1024
     }
 }

@@ -187,6 +187,10 @@ dependencies {
     def commonmark_version = '0.33.0'
     implementation "org.commonmark:commonmark-ext-github:$commonmark_version"
     implementation "org.commonmark:commonmark-ext-heading-anchor:$commonmark_version"
+    def sora_editor_version = '0.24.7'
+    implementation platform("io.github.rosemoe:editor-bom:$sora_editor_version")
+    implementation 'io.github.rosemoe:editor'
+    implementation 'io.github.rosemoe:language-textmate'
 
     testImplementation 'junit:junit:4.13.2'
 }

@@ -1,0 +1,108 @@
+c	C	source.c	0	c		
+cpp	C++	source.cpp	0	cpp,cc,cxx,h,hh,hpp,hxx,ino		
+csharp	C#	source.cs	0	cs,csx		
+go	Go	source.go	0	go		
+java	Java	source.java	0	java		
+kotlin	Kotlin	source.kotlin	0	kt,kts,gradle.kts		
+objective-c	Objective-C	source.objc	0	m		
+objective-cpp	Objective-C++	source.objcpp	0	mm		
+rust	Rust	source.rust	0	rs		
+swift	Swift	source.swift	0	swift		swift
+dart	Dart	source.dart	0	dart		dart
+zig	Zig	source.zig	0	zig		
+asm	Assembly	source.asm.x86_64	0	asm,s,nasm		
+wasm	WebAssembly	source.wat	0	wat,wast		
+glsl	GLSL	source.glsl	0	glsl,vert,frag,geom,comp		
+wgsl	WGSL	source.wgsl	0	wgsl		
+html	HTML	text.html.basic	0	html,htm,xhtml		
+html-derivative	HTML (Derivative)	text.html.derivative	1			
+css	CSS	source.css	0	css		
+scss	SCSS	source.css.scss	0	scss		
+sass	Sass	source.sass	0	sass		
+less	Less	source.css.less	0	less		
+postcss	PostCSS	source.css.postcss	0	pcss,postcss		
+stylus	Stylus	source.stylus	0	styl		
+javascript	JavaScript	source.js	0	js,mjs,cjs		node,nodejs,deno,bun
+typescript	TypeScript	source.ts	0	ts,mts,cts,d.ts		ts-node,tsx
+jsx	JSX	source.js.jsx	0	jsx		
+tsx	TSX	source.tsx	0	tsx		
+vue	Vue	text.html.vue	0	vue		
+svelte	Svelte	source.svelte	0	svelte		
+astro	Astro	source.astro	0	astro		
+handlebars	Handlebars	text.html.handlebars	0	hbs,handlebars		
+pug	Pug	text.pug	0	pug,jade		
+twig	Twig	text.html.twig	0	twig		
+jinja	Jinja	source.jinja	0	j2,jinja,jinja2		
+jinja-html	Jinja HTML	text.html.jinja	1			
+coffee	CoffeeScript	source.coffee	0	coffee		coffee
+python	Python	source.python	0	py,pyw,pyi,pyx,wsgi,bzl,star	build,build.bazel,workspace,sconstruct,sconscript	python,python2,python3,pypy,pypy3
+ruby	Ruby	source.ruby	0	rb,rake,gemspec	gemfile,rakefile,vagrantfile,podfile,fastfile,brewfile	ruby
+php	PHP	source.php	0	php,phtml		php
+perl	Perl	source.perl	0	pl,pm,t		perl
+lua	Lua	source.lua	0	lua		lua,luajit
+shellscript	Shell	source.shell	0	sh,bash,zsh,ksh,ash,dash,csh	.bashrc,.bash_profile,.bash_aliases,.bash_logout,.profile,.zshrc,.zprofile,.zshenv,.zlogin,pkgbuild,apkbuild	sh,bash,zsh,dash,ash,ksh
+fish	Fish	source.fish	0	fish		fish
+nushell	Nushell	source.nushell	0	nu		nu
+powershell	PowerShell	source.powershell	0	ps1,psm1,psd1		pwsh,powershell
+bat	Batch	source.batchfile	0	bat,cmd		
+groovy	Groovy	source.groovy	0	groovy,gvy,gradle		groovy
+scala	Scala	source.scala	0	scala,sc,sbt		scala
+clojure	Clojure	source.clojure	0	clj,cljs,cljc,edn		
+elixir	Elixir	source.elixir	0	ex,exs		elixir
+erlang	Erlang	source.erlang	0	erl,hrl		escript
+haskell	Haskell	source.haskell	0	hs,lhs		runhaskell,runghc
+ocaml	OCaml	source.ocaml	0	ml,mli		ocaml
+fsharp	F#	source.fsharp	0	fs,fsi,fsx		
+julia	Julia	source.julia	0	jl		julia
+r	R	source.r	0	r		rscript
+awk	AWK	source.awk	0	awk		awk,gawk
+tcl	Tcl	source.tcl	0	tcl		tclsh,wish
+viml	Vim Script	source.viml	0	vim,vimrc	.vimrc	
+nix	Nix	source.nix	0	nix		
+solidity	Solidity	source.solidity	0	sol		
+gdscript	GDScript	source.gdscript	0	gd		
+json	JSON	source.json	0	json,arb,webmanifest	.babelrc,.eslintrc,.prettierrc,composer.lock	
+jsonc	JSONC	source.json.comments	0	jsonc	tsconfig.json,jsconfig.json	
+json5	JSON5	source.json5	0	json5		
+jsonl	JSON Lines	source.json.lines	0	jsonl,ndjson		
+yaml	YAML	source.yaml	0	yaml,yml		
+toml	TOML	source.toml	0	toml	cargo.lock,pipfile,poetry.lock	
+xml	XML	text.xml	0	xml,svg,plist,xsd,wsdl,xaml,axml,csproj,vbproj,fsproj,props,targets,iml		
+xsl	XSLT	text.xml.xsl	0	xsl,xslt		
+ini	INI / Config	source.ini	0	ini,cfg,conf,properties,prop,rc,cnf	.editorconfig,.gitconfig,.gitmodules,.npmrc,.gitignore,.dockerignore,.npmignore	
+dotenv	dotenv	source.dotenv	0	env	.env	
+csv	CSV	text.csv	0	csv		
+tsv	TSV	text.tsv	0	tsv		
+kdl	KDL	source.kdl	0	kdl		
+ron	RON	source.ron	0	ron		
+hcl	HCL	source.hcl	0	hcl		
+terraform	Terraform	source.hcl.terraform	0	tf,tfvars		
+docker	Dockerfile	source.dockerfile	0	dockerfile	dockerfile,containerfile	
+make	Makefile	source.makefile	0	mk,mak	makefile,gnumakefile	make
+cmake	CMake	source.cmake	0	cmake	cmakelists.txt	
+nginx	Nginx	source.nginx	0	nginx	nginx.conf	
+apache	Apache Conf	source.apacheconf	0	htaccess	.htaccess,httpd.conf	
+ssh-config	SSH Config	source.ssh-config	0		ssh_config,sshd_config	
+systemd	systemd	source.systemd	0	service,socket,timer,target,mount,automount,swap,path,slice,scope		
+desktop	Desktop Entry	source.desktop	0	desktop		
+reg	Windows Registry	source.reg	0	reg		
+codeowners	CODEOWNERS	text.codeowners	0		codeowners	
+http	HTTP	source.http	0	http,rest		
+sql	SQL	source.sql	0	sql		
+graphql	GraphQL	source.graphql	0	graphql,gql		
+proto	Protocol Buffers	source.proto	0	proto		
+prisma	Prisma	source.prisma	0	prisma		
+markdown	Markdown	text.html.markdown	0	md,markdown,mkd,mdown		
+mdx	MDX	source.mdx	0	mdx		
+latex	LaTeX	text.tex.latex	0	tex,sty,cls,ltx		
+tex	TeX	text.tex	1			
+bibtex	BibTeX	text.bibtex	0	bib		
+rst	reStructuredText	source.rst	0	rst		
+asciidoc	AsciiDoc	text.asciidoc	0	adoc,asciidoc		
+diff	Diff	source.diff	0	diff,patch		
+log	Log	text.log	0	log		
+regexp	RegExp	source.regexp.python	1			
+git-commit	Git Commit	text.git-commit	0		commit_editmsg,merge_msg	
+git-rebase	Git Rebase	text.git-rebase	0		git-rebase-todo	
+mermaid	Mermaid	markdown.mermaid.codeblock	0	mmd,mermaid		
+typst	Typst	source.typst	0	typ		

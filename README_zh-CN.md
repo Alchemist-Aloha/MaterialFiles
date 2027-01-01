@@ -17,6 +17,7 @@
 - FTP 和 WebDAV 可靠性：加入 FTP 超时、检测不完整的 FTP 传输，并修复 WebDAV 上传可能卡住的问题。
 - 压缩文件和排序：打开 ZIP 文件时无需读取整个压缩文件，更快地提取包含大量文件的压缩文件，更快地排序大型文件夹。
 - 图片查看器：可以滑动浏览压缩文件中的图片。服务器上或压缩文件中的图片会被缓存并提前加载，加载失败时可以重试。
+- 语法高亮：文本编辑器使用 [sora-editor](https://github.com/Rosemoe/sora-editor) 并内置来自 [textmate-grammars-themes](https://github.com/shikijs/textmate-grammars-themes) 的 TextMate 语法，覆盖 100 多种常见代码和配置格式。支持自动识别和手动选择语言、行号、双指缩放、可切换的自动换行、适配 Material 3 的浅色和深色主题，并支持最大 10 MB 的文件。
 - Markdown 预览：文本编辑器可以显示渲染后的 `.md` 文件，支持 GitHub 风格的表格、任务列表和提示框。预览不会运行脚本，也不会从互联网加载任何内容（包括远程图片）。
 - 使用 mpv 播放视频：在 mpv-android 或 mpvEx 中打开视频时，会将文件夹中的其他视频一并加入播放列表。
 - 远程缩略图：保存在磁盘上，无需重复下载。
